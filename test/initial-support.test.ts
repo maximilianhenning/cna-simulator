@@ -11,6 +11,7 @@ import {
   INITIAL_REPAIR_FACILITIES,
   INITIAL_SUPPLY_STOCKS,
   INITIAL_TRUCK_STOCKS,
+  INITIAL_TRUCK_PLACEMENT_RULES,
   MALTA_AIRCRAFT_STOCKS,
   UNLIMITED_COMMONWEALTH_SUPPLY,
 } from '../src/index.js';
@@ -89,19 +90,24 @@ test('S4 60.45 fleet uses only the corrected first paragraph', () => {
   assert.deepEqual(INITIAL_FLEET.additionalSources, [{ sourceId: 'S4', pdfPage: 4, reference: '60.45' }]);
 });
 
-test('S1 60.33/60.43 truck values match and SI-005 remains explicit', () => {
-  assert.deepEqual(findInitialSupportDataIssues(), [
-    'SI-005: commonwealth truck location Anywhere, maps does not identify the intended map sections',
-  ]);
+test('S1 60.33/60.43 truck values match and SI-005 uses the recorded A-E ruling', () => {
+  assert.deepEqual(findInitialSupportDataIssues(), []);
   const axis = INITIAL_TRUCK_STOCKS.filter(stock => stock.side === 'axis');
   assert.deepEqual(axis.reduce((sum, stock) => ({ light: sum.light + stock.light, medium: sum.medium + stock.medium, heavy: sum.heavy + stock.heavy }), { light: 0, medium: 0, heavy: 0 }), { light: 65, medium: 290, heavy: 65 });
   const ambiguous = INITIAL_TRUCK_STOCKS.find(stock => stock.issueId === 'SI-005');
   assert.ok(ambiguous);
   assert.equal(ambiguous.location.label, 'Anywhere, maps');
-  assert.deepEqual(ambiguous.location.mapSections, []);
+  assert.deepEqual(ambiguous.location.mapSections, ['A', 'B', 'C', 'D', 'E']);
+  assert.match(ambiguous.resolution ?? '', /user-directed/);
+  assert.match(ambiguous.resolution ?? '', /not official errata/);
   assert.equal(ambiguous.light, 15);
   assert.equal(ambiguous.medium, 40);
   assert.equal(ambiguous.heavy, 5);
+  assert.deepEqual(INITIAL_TRUCK_PLACEMENT_RULES.secondThirdLineSupply.allowedLocations, [
+    'friendly-combat-unit', 'supply-dump', 'major-city-town-oasis',
+  ]);
+  assert.equal(INITIAL_TRUCK_PLACEMENT_RULES.secondThirdLineSupply.stackingRulesApply, true);
+  assert.equal(INITIAL_TRUCK_PLACEMENT_RULES.airFacility.requirement, 'Place on an air facility.');
 });
 
 test('S1 60.34 Axis supplies preserve printed dashes as zero and placement rules', () => {

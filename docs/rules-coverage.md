@@ -84,7 +84,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 57.0 Commonwealth supply base | S1 PDF 76 | Strategic supply arrival and allocation | — | — | Not implemented |
 | 58.0 Abstract air rules | S1 PDF 76 | Optional Logistics Game abstraction | — | — | Optional—not canonical |
 | 59.0 Scenario introduction | S1 PDF 76–77 | Setup reading, initial air/trucks/supply | — | — | In progress |
-| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2/S4 case 60 and 4.44b | **Canonical initial deployment and scenario adjustments** | `src/scenario/campaign.ts`: modifiers; `src/scenario/italian-oa.ts`: omitted OA data; `src/scenario/initial-support.ts`: air/fleet/trucks/supply | `test/campaign-rules.test.ts`; `test/italian-oa.test.ts`; `test/initial-support.test.ts` | In progress; SI-005 open; land deployment not implemented |
+| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2/S4 case 60 and 4.44b | **Canonical initial deployment and scenario adjustments** | `src/scenario/campaign.ts`: modifiers; `src/scenario/italian-oa.ts`: omitted OA data; `src/scenario/initial-support.ts`: air/fleet/trucks/supply | `test/campaign-rules.test.ts`; `test/italian-oa.test.ts`; `test/initial-support.test.ts` | In progress; SI-005 resolved by recorded user ruling; land deployment not implemented |
 | 61.0 Scenario Group II: Desert Fox | S1 PDF 80–82 | Alternate scenario/shorter campaign start | — | — | Reference only |
 | 62.0 Scenario Group III: Crusader | S1 PDF 82–84 | Alternate scenario | — | — | Reference only |
 | 63.0 Scenario Group IV: El Alamein | S1 PDF 84–88 | Alternate scenarios | — | — | Reference only |

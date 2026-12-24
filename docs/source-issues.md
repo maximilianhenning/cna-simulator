@@ -29,12 +29,12 @@ This log records issues that must not be silently resolved from memory, geograph
 - **S2/S4, Case 60.45:** state that only the first paragraph is correct and say to ignore the information beginning with “The following units are available….”
 - **Current handling:** use one battleship, three cruisers, and seven destroyers, deployed according to the Section 30 fleet schedule. Do not use the conflicting lists.
 
-## SI-005 — Commonwealth truck placement region — UNRESOLVED
+## SI-005 — Commonwealth truck placement region — RESOLVED BY USER-DIRECTED PROJECT RULING
 
 - **S1, Case 60.43, PDF 78:** one truck row reads only “Anywhere, maps” and lists 15 Light, 40 Medium, and 5 Heavy Truck Points. High-resolution visual inspection did not reveal map-section letters after “maps.”
 - **S2/S4:** no correction for this row was found.
-- **Impact:** legal initial placement of those trucks.
-- **Current handling:** the row is preserved verbatim in `INITIAL_TRUCK_STOCKS` with `issueId: 'SI-005'`; `findInitialSupportDataIssues()` reports it. No map sections are inferred.
+- **Project ruling, 2026-12-24:** the user directed that “All map regions” works. The canonical project interpretation is any hex on game maps **A–E**. This is a project decision, **not official errata**.
+- **Current handling:** the original label and `issueId` remain for audit, `mapSections` is `A–E`, and the resolution is recorded. `findInitialSupportDataIssues()` no longer reports the row as unresolved. Case 59.43–59.45 placement, air-facility, initial-loading, and stacking restrictions still apply; the region ruling does not waive them.
 
 ## Transcription verification note
 

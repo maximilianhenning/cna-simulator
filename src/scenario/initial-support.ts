@@ -65,6 +65,7 @@ const SETUP_79: SourceReference = { sourceId: 'S1', pdfPage: 79, reference: '60.
 const LOCATION_SUMMARY: SourceReference = { sourceId: 'S1', pdfPage: 73, reference: 'Summary of Important Locations' };
 const Z501_ERRATA: SourceReference = { sourceId: 'S4', pdfPage: 4, reference: '60.32' };
 const FLEET_ERRATA: SourceReference = { sourceId: 'S4', pdfPage: 4, reference: '60.45' };
+const SI_005_RESOLUTION = 'user-directed project ruling 2026-12-24: all game map regions A-E; not official errata';
 
 function location(
   label: string,
@@ -163,15 +164,40 @@ export const INITIAL_TRUCK_STOCKS: readonly TruckStock[] = deepFreeze([
   { side: 'commonwealth', location: location('Alexandria', SETUP_78), light: 10, medium: 20, heavy: 0, source: SETUP_78 },
   {
     side: 'commonwealth',
-    location: location('Anywhere, maps', SETUP_78),
+    location: {
+      ...location('Anywhere, maps', SETUP_78, [], ['A', 'B', 'C', 'D', 'E']),
+      resolution: SI_005_RESOLUTION,
+    },
     light: 15,
     medium: 40,
     heavy: 5,
     source: SETUP_78,
     issueId: 'SI-005',
+    resolution: SI_005_RESOLUTION,
   },
   { side: 'commonwealth', location: location('Any Air Facility', SETUP_78), light: 5, medium: 30, heavy: 20, source: SETUP_78 },
 ]);
+
+export const INITIAL_TRUCK_PLACEMENT_RULES = deepFreeze({
+  firstLine: {
+    requirement: 'Assign to units in the listed hex; distribution among those units is player-selected.',
+    source: { sourceId: 'S1', pdfPage: 77, reference: '59.42' },
+  },
+  secondThirdLineSupply: {
+    allowedLocations: ['friendly-combat-unit', 'supply-dump', 'major-city-town-oasis'],
+    axisMayStartOffMap: true,
+    stackingRulesApply: true,
+    source: { sourceId: 'S1', pdfPage: 77, reference: '59.44' },
+  },
+  airFacility: {
+    requirement: 'Place on an air facility.',
+    source: { sourceId: 'S1', pdfPage: 77, reference: '59.43' },
+  },
+  initialLoads: {
+    additionalSuppliesAllowed: true,
+    source: { sourceId: 'S4', pdfPage: 4, reference: '59.45' },
+  },
+});
 
 function supply(
   side: Side,
