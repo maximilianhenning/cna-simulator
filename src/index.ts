@@ -2,6 +2,7 @@ export const PROJECT_NAME = 'cna-simulator';
 
 export * from './ai/policies.js';
 export * from './ai/runner.js';
+export * from './ai/statistics.js';
 export * from './engine/actions.js';
 export * from './engine/engine.js';
 export * from './engine/events.js';
