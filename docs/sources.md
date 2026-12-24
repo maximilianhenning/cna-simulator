@@ -2,6 +2,13 @@
 
 Accessed 2026-12-24. This project targets the original SPI *The Campaign for North Africa: The Desert War 1940–43*, not the redesigned Decision Games title *North African Campaign*.
 
+## Authoritative-access status
+
+- **Rechecked 2026-12-24:** searches for the original 1979 rulebook, publisher-hosted errata, and later 1980–1981 addenda located no rights-holder-hosted complete source and established no later official errata. This is not evidence that later errata do not exist.
+- The official Decision Games P3034 page was reopened on 2026-12-24. It again describes a redesigned, streamlined successor at “design stage,” with command-and-control cards and revised air/OOB systems; it supplies no original CNA mechanics.
+- S1/S2/S4 remain community-hosted sources with unverified distribution rights. Their existing factual transcriptions are retained with their limitations, but they are not an authoritative basis for silently filling the large remaining rules gaps.
+- **Current blocker:** completing the canonical simulator requires a legally obtained complete copy of the original rules, maps, counters, charts, OA/arrival tables, and all applicable errata, or an authorized URL to those materials. Without that input, implementing the missing mechanics would require invention or unauthorized source use.
+
 ## Primary sources
 
 ### S1 — Original 1979 component scan
