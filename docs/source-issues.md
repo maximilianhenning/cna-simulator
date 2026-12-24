@@ -78,6 +78,24 @@ Under the user's standing direction, unclear primary data is first checked again
 - **Project decision:** treat the addendum as a **minimum total of 5 expended CP after any airdrop**, not an additional 5 CP. Thus `0 → 5`, `5 → 5`, and higher existing expenditure is unchanged. This is an independent project decision under the user's standing direction, **not official errata**.
 - **Current handling:** original chart values remain unchanged in `CP_COST_ROWS`; `applyAirdropCpConsideration()` implements the minimum-total overlay. `CP_COST_PROJECT_RULINGS['SI-010']` and `test/cp-costs.test.ts` preserve the decision and boundary tests.
 
+## SI-011 — Patrol Phase eligibility conflict — RESOLVED BY INDEPENDENT PROJECT DECISION
+
+- **S1, Section 33 M, PDF 51:** permits patrols if the Phasing Player “has not engaged in Assault.”
+- **S1, Section 48 M, PDF 67:** permits patrols only “if there has been no combat in the current Operations Stage.”
+- **Community check, 2026-12-24:** exact-phrase web and BoardGameGeek searches for both patrol conditions located no community consensus. No secondary mechanic was adopted.
+- **Project decision:** the combined Land + Air + Logistics campaign uses the stricter Logistics condition, **no combat in the current Operations Stage**. The Air no-assault wording remains recorded as `alternateConditionIds` rather than being discarded. This is an independent project decision under the user's standing direction, **not official errata**.
+- **Current handling:** `src/scenario/sequence.ts` stores the selected condition, alternate, sources, and `SI-011` on the patrol node. `SEQUENCE_PROJECT_RULINGS['SI-011']` and `test/sequence.test.ts` record and verify the decision.
+
+## Sequence printing resolutions
+
+These are not independent rule changes:
+
+- **Non-phasing player label:** use Player B, supported by the Air and Land movement sequences; the Logistics sequence prints Player A in this single label.
+- **Rail movement reference:** use Case 8.7, which is the actual Rail Movement section and the Air sequence reference. Logistics Case 8.9 is Motorized Units/Trucks.
+- **Commonwealth production planning:** use one month under official S4 Case 20.72, which also matches the Air sequence; the Logistics two-month printing is superseded by that addendum.
+
+All three are encoded in `SEQUENCE_EDITORIAL_RESOLUTIONS` and tested in `test/sequence.test.ts`.
+
 ## Transcription verification note
 
 OCR is used only to locate candidate text. Dense tables, map letters, parentheses, unit identifiers, and dice ranges must be checked against rendered source pages. Ambiguities that remain after S1/S2/S4 comparison stay in this log rather than being filled by assumption.

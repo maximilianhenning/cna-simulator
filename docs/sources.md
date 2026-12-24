@@ -35,7 +35,7 @@ Important primary-text locations:
 - Capability points and cohesion: Cases 6.11–6.29, PDF pages 12–13; Case 6.3 cost summary, PDF page 96.
 - Italian unit characteristics: chart 4.46b, PDF page 136 and duplicate PDF pages 169–170; OA normal-TOE explanation, PDF page 147.
 - Close-assault loss disorganization and surrender: Cases 15.87–15.88, PDF page 25; S4 Case 15.88 clarification, PDF page 2.
-- Full Land + Air + Logistics sequence: Section 33, beginning PDF page 49; Logistics sequence in Section 48, beginning PDF page 66.
+- Full Land + Air + Logistics sequence: Section 33, PDF pages 50–51; Logistics sequence in Section 48, PDF pages 66–67; Land sequence comparison in Section 5, PDF pages 11–12.
 - Scenario Group I initial setup used by the full campaign: Section 60, PDF pages 77–80.
 - Full campaign rules: Section 64, PDF pages 88–89 (printed scenario pages 37–38).
 - Full campaign length and start: Cases 64.2–64.3, PDF page 88.
@@ -85,7 +85,7 @@ Important primary-text locations:
 - **URLs:**
   - https://boardgamegeek.com/boardgame/4815/the-campaign-for-north-africa-the-desert-war-1940
   - https://boardgamegeek.com/thread/3653400/digital-version-of-the-rules
-- **Use:** Discovery and community-consensus searches only; labeled non-authoritative. Searches for SI-009 and SI-010 located no consensus on the disputed CP entries. No mechanics are sourced from these pages.
+- **Use:** Discovery and community-consensus searches only; labeled non-authoritative. Searches for SI-009 through SI-011 located no consensus on the disputed CP and patrol entries. No mechanics are sourced from these pages.
 
 ### N3 — Wikipedia overview
 
@@ -96,7 +96,7 @@ Important primary-text locations:
 ### N4 — Reddit community discussions
 
 - **URL:** https://www.reddit.com/r/boardgames/comments/1jcl4nb/the_campaign_for_north_africa/
-- **Use:** Community-consensus searches for SI-009 and SI-010 only; labeled non-authoritative. No consensus on those CP entries was located, and no mechanics are sourced from this discussion.
+- **Use:** Community-consensus searches for SI-009 through SI-011 only; labeled non-authoritative. No consensus on those CP or patrol entries was located, and no mechanics are sourced from this discussion.
 
 ## Transcription rules
 
