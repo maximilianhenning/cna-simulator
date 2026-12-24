@@ -86,6 +86,16 @@ Under the user's standing direction, unclear primary data is first checked again
 - **Project decision:** the combined Land + Air + Logistics campaign uses the stricter Logistics condition, **no combat in the current Operations Stage**. The Air no-assault wording remains recorded as `alternateConditionIds` rather than being discarded. This is an independent project decision under the user's standing direction, **not official errata**.
 - **Current handling:** `src/scenario/sequence.ts` stores the selected condition, alternate, sources, and `SI-011` on the patrol node. `SEQUENCE_PROJECT_RULINGS['SI-011']` and `test/sequence.test.ts` record and verify the decision.
 
+## SI-012 — Engineer minefield-entry CP conflict — RESOLVED BY INDEPENDENT PROJECT DECISION
+
+- **S1, Case 6.3, PDF 96:** the general capability-point chart gives enemy-minefield engineer entry rates of **2 CP non-motorized / 4 CP motorized**.
+- **S1, Case 23.21, PDF 36:** the engineer rules instead give **3 CP non-motorized / 6 CP motorized** for enemy minefields.
+- **S1, Case 26.24, PDF 38:** the minefield-specific rule gives a flat **4 CP** for engineers entering an enemy minefield; the Terrain Effects Chart in Case 8.37, PDF 70, separately lists ordinary friendly/enemy entry as `+1/+4` and `+4/CPA` for non-motorized/motorized units.
+- **S2/S4, September 1979 errata/addenda:** no correction resolving these three engineer rates was found.
+- **Community check, 2026-12-24:** searches for the conflicting case numbers and minefield-entry rates located no established community consensus. The promising BoardGameGeek thread https://boardgamegeek.com/thread/565953/minefields could not be opened by the web tool because automated access is disallowed; it was not retried or accessed through a mirror, archive, cache, or proxy. The thread therefore supplies no adopted mechanic.
+- **Project decision:** use the minefield-specific **Case 26.24** rates for canonical play: engineers pay **0 additional CP for a friendly minefield and 4 CP for an enemy minefield**, regardless of motorization. Other units use the Case 8.37 chart rates. This is an independent project decision under the user's standing direction, **not official errata**.
+- **Current handling:** `minefieldEntryAdditionalCp()` implements the selected rates while `TERRAIN_PROJECT_RULINGS['SI-012']` preserves the Case 6.3 and Case 23.21 alternatives and the inaccessible-thread limitation. `test/terrain.test.ts` covers engineer and non-engineer, friendly and enemy, and motorized and non-motorized cases. This is an entry-cost helper only; movement legality, minefield effects, removal, and engine integration remain unimplemented.
+
 ## Sequence printing resolutions
 
 These are not independent rule changes:

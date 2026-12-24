@@ -41,6 +41,7 @@ Important primary-text locations:
 - Full campaign length and start: Cases 64.2–64.3, PDF page 88.
 - Full campaign victory and termination: Cases 64.71–64.76, PDF pages 88–89.
 - Initiative rules and ratings: Cases 7.11–7.16, PDF page 13; chart 7.2, PDF page 97.
+- Terrain Effects Chart: Case 8.37, PDF page 70, including all 27 rows and 13 note references; related breakdown, engineer, and minefield entries occur in Cases 21, 23.21 (PDF page 36), and 26.24 (PDF page 38), with the general cost chart in Case 6.3 (PDF page 96).
 - Weather rules and charts: Cases 29.1–29.7, PDF pages 41–42; chart 29.61, PDF page 101; foul-weather locations, PDF page 103.
 - Rommel beginning-of-Game-Turn initiative check: Section 31, PDF page 42.
 
@@ -69,7 +70,7 @@ Important primary-text locations:
 - **Public URL supplied for this task:** https://grognard.com/scans/CNA%20Addenda%20Sep%2079.pdf
 - **Retrieval:** The web reader could not open the public URL, so the user uploaded the four-page scanned PDF directly to this session. The upload and page images are not committed.
 - **Use:** Complete September 1979 corrections plus the omitted OA sheets referenced by Case 4.44b. Where S2 and S4 overlap, S4 is the complete copy used for verification.
-- **Verification:** OCR covered all four pages; all four rendered pages were visually inspected. Page 3 contains Sirte and Marmarica; page 4 contains Cirene and the remaining addenda. The 43 OA rows are transcribed as factual data in `src/scenario/italian-oa.ts`. Cases 29.1 and 29.61 on PDF page 2 were separately checked for the weather-chart conflict recorded as SI-007.
+- **Verification:** OCR covered all four pages; all four rendered pages were visually inspected. Page 3 contains Sirte and Marmarica; page 4 contains Cirene and the remaining addenda. The 43 OA rows are transcribed as factual data in `src/scenario/italian-oa.ts`. Case 8.37 on PDF page 1 supplies the canonical track-cost and Major City/Swamp footnote corrections transcribed in `src/scenario/terrain.ts`. Cases 29.1 and 29.61 on PDF page 2 were separately checked for the weather-chart conflict recorded as SI-007.
 - **Limitation:** Community-hosting provenance is unverified, as with S1/S2. Later addenda or errata may exist and have not yet been exhaustively identified.
 
 ## Secondary sources — non-authoritative
@@ -85,7 +86,8 @@ Important primary-text locations:
 - **URLs:**
   - https://boardgamegeek.com/boardgame/4815/the-campaign-for-north-africa-the-desert-war-1940
   - https://boardgamegeek.com/thread/3653400/digital-version-of-the-rules
-- **Use:** Discovery and community-consensus searches only; labeled non-authoritative. Searches for SI-009 through SI-011 located no consensus on the disputed CP and patrol entries. No mechanics are sourced from these pages.
+  - https://boardgamegeek.com/thread/565953/minefields
+- **Use:** Discovery and community-consensus searches only; labeled non-authoritative. Searches for SI-009 through SI-012 located no consensus on the disputed CP, patrol, and minefield entries. The minefield thread does not allow automated access, so no content or mechanic was taken from it.
 
 ### N3 — Wikipedia overview
 
@@ -96,7 +98,7 @@ Important primary-text locations:
 ### N4 — Reddit community discussions
 
 - **URL:** https://www.reddit.com/r/boardgames/comments/1jcl4nb/the_campaign_for_north_africa/
-- **Use:** Community-consensus searches for SI-009 through SI-011 only; labeled non-authoritative. No consensus on those CP or patrol entries was located, and no mechanics are sourced from this discussion.
+- **Use:** Community-consensus searches for SI-009 through SI-012 only; labeled non-authoritative. No consensus on those CP, patrol, or minefield entries was located, and no mechanics are sourced from this discussion.
 
 ## Transcription rules
 
