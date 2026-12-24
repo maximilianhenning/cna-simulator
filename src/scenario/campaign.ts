@@ -4,7 +4,7 @@ export const CNA_SCENARIO_ID = 'cna-1979-overall-campaign';
 export const CNA_RULES_VERSION = 'spi-1979+errata-1979-09';
 
 export interface SourceReference {
-  sourceId: 'S1' | 'S2';
+  sourceId: 'S1' | 'S2' | 'S4';
   pdfPage: number;
   reference: string;
 }

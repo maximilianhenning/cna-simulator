@@ -8,6 +8,7 @@ Current canonical fragments, none of which constitutes a playable scenario:
 
 - `src/scenario/convoys.ts`: S1 Cases 56.4–56.5 data and capacity calculation; tests in `test/campaign-rules.test.ts`.
 - `src/scenario/campaign.ts`: S1 Cases 60.6–60.7 modifiers and 64.2–64.3, 64.73–64.76 data/pure helpers; tests in `test/campaign-rules.test.ts`. Supply-line evaluation and engine termination are not implemented.
+- `src/scenario/italian-oa.ts`: 43 visually verified S4/S1 OA rows for Sirte, Marmarica, and Cirene; tests in `test/italian-oa.test.ts`. Characteristics-chart resolution and formation mechanics are not implemented.
 - `src/engine/*`: generic deterministic engine infrastructure tested only by the explicitly synthetic module in `test/engine.test.ts`; no CNA rules module exists.
 
 Status meanings:
@@ -26,7 +27,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 1.0 Introduction | S1 PDF 4 | Scale and game identity | — | — | Reference only |
 | 2.0 How to play | S1 PDF 4–5 | Setup and combined-game structure | — | — | In progress |
 | 3.0 Glossary and unit definitions | S1 PDF 5–7 | All unit/state terminology | — | — | Not implemented |
-| 4.0 Game equipment and OA system | S1 PDF 7–11; charts PDF 96–179 | Maps, counters, charts, OA/arrival data, logs | — | — | Not implemented |
+| 4.0 Game equipment and OA system | S1 PDF 7–11; charts PDF 96–179; S4 PDF 3–4 | Maps, counters, charts, OA/arrival data, logs | `src/scenario/italian-oa.ts`: three omitted OA sheets only | `test/italian-oa.test.ts`: 43 OA rows | In progress; remaining equipment/OA data not implemented |
 | 5.0 Land sequence of play | S1 PDF 11–12 | Explicit stages/phases/segments | — | — | Not implemented |
 | 6.0 Capability points and cohesion | S1 PDF 12–13 | CPA, expenditure, disorganization | — | — | Not implemented |
 | 7.0 Initiative | S1 PDF 13; chart PDF 97 | Ratings, die rolls, Player A/B | — | — | Not implemented |
@@ -82,13 +83,13 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 57.0 Commonwealth supply base | S1 PDF 76 | Strategic supply arrival and allocation | — | — | Not implemented |
 | 58.0 Abstract air rules | S1 PDF 76 | Optional Logistics Game abstraction | — | — | Optional—not canonical |
 | 59.0 Scenario introduction | S1 PDF 76–77 | Setup reading, initial air/trucks/supply | — | — | In progress |
-| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2 case 60 | **Canonical initial deployment and scenario adjustments** | `src/scenario/campaign.ts`: 60.6–60.7 modifiers only | `test/campaign-rules.test.ts`: initial modifiers | **Blocked by SI-001/SI-002; otherwise in progress** |
+| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2/S4 case 60 and 4.44b | **Canonical initial deployment and scenario adjustments** | `src/scenario/campaign.ts`: 60.6–60.7 modifiers; `src/scenario/italian-oa.ts`: omitted division OA data | `test/campaign-rules.test.ts`; `test/italian-oa.test.ts` | **Blocked by SI-001; otherwise in progress** |
 | 61.0 Scenario Group II: Desert Fox | S1 PDF 80–82 | Alternate scenario/shorter campaign start | — | — | Reference only |
 | 62.0 Scenario Group III: Crusader | S1 PDF 82–84 | Alternate scenario | — | — | Reference only |
 | 63.0 Scenario Group IV: El Alamein | S1 PDF 84–88 | Alternate scenarios | — | — | Reference only |
 | 64.0 Overall campaign | S1 PDF 88–89; S2 case 63 where applicable | **111 turns, Section 60 start, termination and victory** | `src/scenario/campaign.ts`: 64.2–64.3, 64.73–64.76 data/pure helpers only | `test/campaign-rules.test.ts`: S1 64 boundaries/data | In progress; no engine termination or supply tracing |
 | 65.0 Conclusion | S1 PDF 89 | No independent mechanic | — | — | Reference only |
-| September 1979 errata | S2, all case references | Corrections overlay every affected area | — | — | Not implemented |
+| September 1979 errata/addenda | S2/S4, all case references | Corrections overlay every affected area | `src/scenario/italian-oa.ts`: 4.44b OA sheets; other corrections pending | `test/italian-oa.test.ts` | In progress |
 | Later errata/addenda | Not yet established | Must be researched before canonical completion | — | — | **Open source question** |
 
 ## Required case-level expansion

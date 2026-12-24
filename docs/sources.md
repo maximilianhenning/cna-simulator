@@ -45,7 +45,7 @@ Important primary-text locations:
 - **URL:** https://www.spigames.net/db_pages/ERR_CampaignforNorthAfrica.pdf
 - **Use:** Authoritative corrections and clarifications to S1. Errata identifiers refer to the original case numbers.
 - **Verification:** Full text was readable; the PDF has four pages and all page images were inspected. Corrections must be overlaid on transcribed data and mechanics, with both base and errata references retained.
-- **Limitation:** The same community-hosting provenance limitation as S1 applies. Later addenda or errata may exist and have not yet been exhaustively identified. Case 4.44b refers to omitted Sirte/Cirene/Marmarica OA sheets, but those sheets are not present in this four-page PDF or the 192-page component scan; see [source-issues.md](source-issues.md).
+- **Limitation:** The same community-hosting provenance limitation as S1 applies. This copy is an incomplete duplicate of the September 1979 addenda: Case 4.44b refers to omitted Sirte/Cirene/Marmarica OA sheets that are not present here or in S1. The complete user-supplied S4 copy contains them; see [source-issues.md](source-issues.md).
 
 ### S3 — Current rights-holder product page
 
@@ -56,13 +56,23 @@ Important primary-text locations:
 - **Accessed status:** Pre-order, explicitly marked “design stage”; no original CNA ruleset supplied.
 - **Decision:** Not used as a substitute for the requested original 1979 overall campaign.
 
+### S4 — Complete original SPI addenda, September 1979
+
+- **Title:** *Campaign for North Africa — Addenda: As of September 1979*
+- **Publisher/origin:** Original SPI addenda booklet
+- **Public URL supplied for this task:** https://grognard.com/scans/CNA%20Addenda%20Sep%2079.pdf
+- **Retrieval:** The web reader could not open the public URL, so the user uploaded the four-page scanned PDF directly to this session. The upload and page images are not committed.
+- **Use:** Complete September 1979 corrections plus the omitted OA sheets referenced by Case 4.44b. Where S2 and S4 overlap, S4 is the complete copy used for verification.
+- **Verification:** OCR covered all four pages; all four rendered pages were visually inspected. Page 3 contains Sirte and Marmarica; page 4 contains Cirene and the remaining addenda. The 43 OA rows are transcribed as factual data in `src/scenario/italian-oa.ts`.
+- **Limitation:** Community-hosting provenance is unverified, as with S1/S2. Later addenda or errata may exist and have not yet been exhaustively identified.
+
 ## Secondary sources — non-authoritative
 
 ### N1 — SPI Games resource page
 
 - **Title:** *Campaign for North Africa*
 - **URL:** https://www.spigames.net/campaign_for_north_africa.htm
-- **Use:** Discovery and component overview only. Dates and descriptions are not authoritative where S1/S2 provide the original text.
+- **Use:** Discovery and component overview only. Dates and descriptions are not authoritative where S1/S2/S4 provide the original text.
 
 ### N2 — BoardGameGeek game and rules threads
 
@@ -79,9 +89,9 @@ Important primary-text locations:
 
 ## Transcription rules
 
-1. S1 and S2 are the mechanical baseline; N1–N3 never override them.
+1. S1 is the base mechanical text; S2 and S4 are the September 1979 errata/addenda baseline, with S4 used as the complete addenda copy. N1–N3 never override them.
 2. Every data record must carry a source ID and PDF page/case or chart reference.
-3. Errata take precedence over the base printing and must be represented as separate, traceable records.
+3. Errata/addenda take precedence over the base printing and must be represented as separate, traceable records.
 4. OCR output is untrusted until checked against the page image, especially for maps, counters, parentheses, dice ranges, and multi-row tables.
 5. Ambiguities must be logged and resolved from primary material or asked about; they must not be filled in from memory or another wargame.
 6. No scanned artwork, maps, counters, PDFs, OCR transcripts, or substantial copyrighted rule prose may be committed.
