@@ -32,6 +32,8 @@ PDF bookmark/page map:
 Important primary-text locations:
 
 - Land sequence of play: Section 5, PDF pages 11–12.
+- Capability points and cohesion: Cases 6.11–6.29, PDF pages 12–13; Case 6.3 cost summary, PDF page 96.
+- Close-assault loss disorganization and surrender: Cases 15.87–15.88, PDF page 25; S4 Case 15.88 clarification, PDF page 2.
 - Full Land + Air + Logistics sequence: Section 33, beginning PDF page 49; Logistics sequence in Section 48, beginning PDF page 66.
 - Scenario Group I initial setup used by the full campaign: Section 60, PDF pages 77–80.
 - Full campaign rules: Section 64, PDF pages 88–89 (printed scenario pages 37–38).

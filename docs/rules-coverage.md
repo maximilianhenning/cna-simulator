@@ -8,6 +8,7 @@ Current canonical fragments, none of which constitutes a playable scenario:
 
 - `src/scenario/convoys.ts`: S1 Cases 56.4–56.5 data and capacity calculation; tests in `test/campaign-rules.test.ts`.
 - `src/scenario/campaign.ts`: S1 Cases 60.6–60.7 modifiers and 64.2–64.3, 64.73–64.76 data/pure helpers; tests in `test/campaign-rules.test.ts`. Supply-line evaluation and engine termination are not implemented.
+- `src/scenario/cohesion.ts`: S1 Cases 6.11–6.16, 6.21–6.24, 6.26–6.27 and 15.87–15.88 pure CPA/cohesion helpers, with S4’s surrender clarification; tests in `test/cohesion.test.ts`, including official Examples 6.14, 6.22, and 6.27. SI-008 is resolved by recorded user ruling. The Case 6.3 cost chart, motorization, morale, nested formation aggregation, ammunition surrender, and engine state transitions are not implemented.
 - `src/scenario/initiative.ts`: S1 Cases 7.11–7.16, chart 7.2, the Section 60 first-turn modifier, and the Section 31 Rommel initiative check; tests in `test/initiative.test.ts`, including the official Case 7.14 example. This is not yet connected to a CNA rules module.
 - `src/scenario/weather.ts`: S1/S4 Cases 29.1 and 29.61 season/weather determination, chart 29.7 locations, and the Case 29.41/29.46/29.52 delta and Mediterranean exceptions; tests in `test/weather.test.ts`. SI-007 is resolved by recorded user ruling. Hot-weather supply losses, movement, construction, breakdown, aviation, well, wadi, river, and delta movement effects are not implemented.
 - `src/scenario/italian-oa.ts`: 43 visually verified S4/S1 OA rows for Sirte, Marmarica, and Cirene; tests in `test/italian-oa.test.ts`. Characteristics-chart resolution and formation mechanics are not implemented.
@@ -34,7 +35,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 3.0 Glossary and unit definitions | S1 PDF 5–7 | All unit/state terminology | — | — | Not implemented |
 | 4.0 Game equipment and OA system | S1 PDF 7–11; charts PDF 96–179; S4 PDF 3–4 | Maps, counters, charts, OA/arrival data, logs | `src/scenario/italian-oa.ts`: three omitted OA sheets only | `test/italian-oa.test.ts`: 43 OA rows | In progress; remaining equipment/OA data not implemented |
 | 5.0 Land sequence of play | S1 PDF 11–12 | Explicit stages/phases/segments | — | — | Not implemented |
-| 6.0 Capability points and cohesion | S1 PDF 12–13 | CPA, expenditure, disorganization | — | — | Not implemented |
+| 6.0 Capability points and cohesion | S1 PDF 12–13; cost chart PDF 96 | CPA, expenditure, DP/RP, disabled units, largest-unit cohesion | `src/scenario/cohesion.ts`: effective/parent CPA, incremental expenditure/reset, DP/RP, idle/victory RP, action restrictions, largest-unit averaging; rule IDs `cna.6.11`, `cna.6.15`, `cna.6.16`, `cna.6.21`–`cna.6.24.2`, `cna.6.26`, `cna.6.27` | `test/cohesion.test.ts`: official 6.14/6.22/6.27 golden examples, boundaries, exact halves under SI-008, invalid state | In progress; 6.3 costs, 6.17 motorization, 6.25 morale, 6.28 nested aggregation and engine integration not implemented |
 | 7.0 Initiative | S1 PDF 13; chart PDF 97; S1 PDF 79 Case 60.6 | Ratings, die rolls, ties, first-turn initiative, Player A/B | `src/scenario/initiative.ts`: chart ratings, deterministic determination/tie rerolls, declaration, first-turn override; rule IDs `cna.7.2`, `cna.7.14`, `cna.7.11` | `test/initiative.test.ts`: official 7.14 golden example, boundaries, ties, invalid rolls, seeded restore | In progress; no CNA engine integration |
 | 8.0 Land movement | S1 PDF 13–16 | Terrain, continual movement, reaction, rail, trucks | — | — | Not implemented |
 | 9.0 Stacking | S1 PDF 16–17; chart PDF 97 | Stacking points and restrictions | — | — | Not implemented |
@@ -43,7 +44,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 12.0 Barrage | S1 PDF 19–21; chart PDF 97 | Plotting, targets, artillery CRT | — | — | Not implemented |
 | 13.0 Retreat before assault | S1 PDF 21 | Eligibility, movement, effects | — | — | Not implemented |
 | 14.0 Anti-armor combat | S1 PDF 21–22; chart PDF 97 | Fire, armor loss, captured equipment, CRT | — | — | Not implemented |
-| 15.0 Close assault | S1 PDF 22–26; charts PDF 97 ff. | Assignment, probes, assault CRT, losses, surrender | — | — | Not implemented |
+| 15.0 Close assault | S1 PDF 22–26; charts PDF 97 ff.; S4 PDF 2 Case 15.88 | Assignment, probes, assault CRT, losses, surrender | `src/scenario/cohesion.ts`: 15.87 loss-threshold DP and 15.88 cohesion-only assault surrender threshold; rule IDs `cna.15.87`, `cna.15.88` | `test/cohesion.test.ts`: exact 30% boundary and assault/adjacency distinction | In progress; assignment, probes, CRT, other loss/surrender causes and resolution not implemented |
 | 16.0 Patrols and reconnaissance | S1 PDF 26–27; chart PDF 97 | Patrols, dummy formations, reconnaissance | — | — | Not implemented |
 | 17.0 Morale | S1 PDF 27–28 | Ratings, adjustments, training, surrender | — | — | Not implemented |
 | 18.0 Reserve status | S1 PDF 28 | Designation, release, effects | — | — | Not implemented |

@@ -52,6 +52,13 @@ This log records issues that must not be silently resolved from memory, geograph
 - **Project ruling:** the user explicitly selected the season-named rows using **Case 29.1**, ignoring the backwards printed Game-Turn columns. Final Game-Turn 111 is treated as Winter. This resolves both the addenda endpoint conflict in favor of Case 29.1 and the missing final-turn row as a project decision, **not official errata**.
 - **Current handling:** `seasonForGameTurn()` implements the Case 29.1 cycle, `WEATHER_PROJECT_RULINGS['SI-007']` records the final-turn decision, and `determineWeather()` attaches `SI-007` to turn-111 results. `test/weather.test.ts` covers every season boundary, all valid two-die results, and turn 111. `findWeatherDataIssues()` returns no unresolved data issues.
 
+## SI-008 — Exact-half tied-unit cohesion averages — RESOLVED BY USER-DIRECTED PROJECT RULING
+
+- **S1, Case 6.27, PDF 13:** tied largest units add their cohesion levels and divide by the number of contributing counters. The official example rounds `-2 / 3` to `-1`, but neither the case nor its example defines an exact-half result such as `-1 / 2` or `+1 / 2`.
+- **S2/S4, September 1979 errata/addenda:** no rounding clarification for Case 6.27 was found.
+- **Project ruling:** the user explicitly selected rounding exact halves **away from zero**, with all other fractions rounded to the nearest integer. Thus `-0.5` becomes `-1` and `+0.5` becomes `+1`. This is a project decision, **not official errata**.
+- **Current handling:** `battleCohesion()` uses integer quotient/remainder arithmetic rather than floating-point rounding, normalizes rounded zero to `0`, and preserves the individual input unit records. `COHESION_PROJECT_RULINGS['SI-008']` records the decision. `test/cohesion.test.ts` covers the official example, positive and negative exact halves, non-half fractions, and unique-largest-unit behavior.
+
 ## Transcription verification note
 
 OCR is used only to locate candidate text. Dense tables, map letters, parentheses, unit identifiers, and dice ranges must be checked against rendered source pages. Ambiguities that remain after S1/S2/S4 comparison stay in this log rather than being filled by assumption.
