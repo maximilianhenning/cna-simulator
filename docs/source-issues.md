@@ -43,6 +43,15 @@ This log records issues that must not be silently resolved from memory, geograph
 - **Project ruling, 2026-12-24:** the user selected “Parent + subordinate”: `XXVI Cp` is the parent of `4/1AR`, and XXI Corps Artillery is counted once. The canonical project data therefore contains one `4/1AR` counter with `parentUnitLabel: 'XXVI Cp'`, one `XXVI Cp`, and one `XXI Cp`. This is a project decision, **not official errata**.
 - **Current handling:** all seven printed entries remain in `printedEntries` for audit, while `units` contains the six distinct counters. `findInitialDeploymentDataIssues()` validates the parent link and no longer reports the issue as unresolved.
 
+## SI-007 — Weather chart alignment and final Game-Turn 111 — RESOLVED BY USER-DIRECTED PROJECT RULING
+
+- **S1, Case 64.2, PDF 88:** both campaign games end with completion of the third Operations Stage of Game-Turn 111.
+- **S1, Case 29.1, PDF 41:** Spring runs from March III through June II, Summer from June III through September II, Fall from September III through December II, and Winter from December III through March II.
+- **S1, chart 29.61, PDF 101:** the printed Game-Turn ranges are misaligned with the named season rows, and the last printed range ends at Game-Turn 110 rather than 111. The printed ranges are retained in `WEATHER_TABLE` for audit, not used as the canonical season mapping.
+- **S4, Cases 29.1 and 29.61, PDF 2:** Case 29.61 says the chart is “completely backwards” and refers to Case 29.1. The addenda is internally inconsistent: Case 29.1 says Spring is March III–June II, while the Case 29.61 parenthetical says March IV–June III.
+- **Project ruling:** the user explicitly selected the season-named rows using **Case 29.1**, ignoring the backwards printed Game-Turn columns. Final Game-Turn 111 is treated as Winter. This resolves both the addenda endpoint conflict in favor of Case 29.1 and the missing final-turn row as a project decision, **not official errata**.
+- **Current handling:** `seasonForGameTurn()` implements the Case 29.1 cycle, `WEATHER_PROJECT_RULINGS['SI-007']` records the final-turn decision, and `determineWeather()` attaches `SI-007` to turn-111 results. `test/weather.test.ts` covers every season boundary, all valid two-die results, and turn 111. `findWeatherDataIssues()` returns no unresolved data issues.
+
 ## Transcription verification note
 
 OCR is used only to locate candidate text. Dense tables, map letters, parentheses, unit identifiers, and dice ranges must be checked against rendered source pages. Ambiguities that remain after S1/S2/S4 comparison stay in this log rather than being filled by assumption.

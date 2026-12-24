@@ -8,6 +8,8 @@ Current canonical fragments, none of which constitutes a playable scenario:
 
 - `src/scenario/convoys.ts`: S1 Cases 56.4–56.5 data and capacity calculation; tests in `test/campaign-rules.test.ts`.
 - `src/scenario/campaign.ts`: S1 Cases 60.6–60.7 modifiers and 64.2–64.3, 64.73–64.76 data/pure helpers; tests in `test/campaign-rules.test.ts`. Supply-line evaluation and engine termination are not implemented.
+- `src/scenario/initiative.ts`: S1 Cases 7.11–7.16, chart 7.2, the Section 60 first-turn modifier, and the Section 31 Rommel initiative check; tests in `test/initiative.test.ts`, including the official Case 7.14 example. This is not yet connected to a CNA rules module.
+- `src/scenario/weather.ts`: S1/S4 Cases 29.1 and 29.61 season/weather determination, chart 29.7 locations, and the Case 29.41/29.46/29.52 delta and Mediterranean exceptions; tests in `test/weather.test.ts`. SI-007 is resolved by recorded user ruling. Hot-weather supply losses, movement, construction, breakdown, aviation, well, wadi, river, and delta movement effects are not implemented.
 - `src/scenario/italian-oa.ts`: 43 visually verified S4/S1 OA rows for Sirte, Marmarica, and Cirene; tests in `test/italian-oa.test.ts`. Characteristics-chart resolution and formation mechanics are not implemented.
 - `src/scenario/initial-support.ts`: visually verified S1/S4 initial aircraft, pilots, fleet, trucks, supplies, repair facilities, and coastal-shipping data; tests in `test/initial-support.test.ts`. SI-005 is resolved by recorded user ruling; land deployment is separate.
 - `src/scenario/initial-facilities.ts`: 60 expanded S1 facility records and standard capacities from Cases 36.1–36.4; tests in `test/initial-facilities.test.ts`. Current capacity/damage and facility mechanics are not implemented.
@@ -33,7 +35,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 4.0 Game equipment and OA system | S1 PDF 7–11; charts PDF 96–179; S4 PDF 3–4 | Maps, counters, charts, OA/arrival data, logs | `src/scenario/italian-oa.ts`: three omitted OA sheets only | `test/italian-oa.test.ts`: 43 OA rows | In progress; remaining equipment/OA data not implemented |
 | 5.0 Land sequence of play | S1 PDF 11–12 | Explicit stages/phases/segments | — | — | Not implemented |
 | 6.0 Capability points and cohesion | S1 PDF 12–13 | CPA, expenditure, disorganization | — | — | Not implemented |
-| 7.0 Initiative | S1 PDF 13; chart PDF 97 | Ratings, die rolls, Player A/B | — | — | Not implemented |
+| 7.0 Initiative | S1 PDF 13; chart PDF 97; S1 PDF 79 Case 60.6 | Ratings, die rolls, ties, first-turn initiative, Player A/B | `src/scenario/initiative.ts`: chart ratings, deterministic determination/tie rerolls, declaration, first-turn override; rule IDs `cna.7.2`, `cna.7.14`, `cna.7.11` | `test/initiative.test.ts`: official 7.14 golden example, boundaries, ties, invalid rolls, seeded restore | In progress; no CNA engine integration |
 | 8.0 Land movement | S1 PDF 13–16 | Terrain, continual movement, reaction, rail, trucks | — | — | Not implemented |
 | 9.0 Stacking | S1 PDF 16–17; chart PDF 97 | Stacking points and restrictions | — | — | Not implemented |
 | 10.0 Zones of control | S1 PDF 17–18 | ZOC, holding off, combat requirements | — | — | Not implemented |
@@ -55,9 +57,9 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 26.0 Minefields | S1 PDF 38–39 | Types, entry, effects, removal | — | — | Not implemented |
 | 27.0 Desert raiders and commandos | S1 PDF 39–40; raid charts PDF 97 ff. | LRDG, commandos, spotting, raids | — | — | Not implemented |
 | 28.0 Prisoners | S1 PDF 40–41 | Guards, escapes, captured equipment | — | — | Not implemented |
-| 29.0 Weather | S1 PDF 41–42; weather charts PDF 97 ff. | Weather, seasons, sand/rain, location | — | — | Not implemented |
+| 29.0 Weather | S1 PDF 41–42; charts PDF 101, 103; S4 PDF 2 Cases 29.1/29.61 | Seasons, sequential dice, weather/location tables, map/hex exceptions and all weather effects | `src/scenario/weather.ts`: determination, named-season table under S4, locations, delta/Mediterranean exceptions; rule IDs `cna.29.1`, `cna.29.61`, `cna.29.7`, `cna.29.31`, `cna.29.41`, `cna.29.46`, `cna.29.52` | `test/weather.test.ts`: every chart boundary, all 36 dice/season via validator, all locations, exceptions, invalid rolls, seeded restore | In progress; SI-007 resolved by user ruling; supply, movement, construction, breakdown, aviation, well/wadi/river/delta effects not implemented |
 | 30.0 Commonwealth Mediterranean fleet | S1 PDF 41–43; naval charts PDF 175 ff. | Ships, bombardment, damage, raids, transport | — | — | Not implemented |
-| 31.0 Rommel | S1 PDF 42 | Counter, effects, raids | — | — | Not implemented |
+| 31.0 Rommel | S1 PDF 42 | Counter, effects, beginning-of-turn check, raids | `src/scenario/initiative.ts`: two-die Germany check and initiative override only; rule ID `cna.31.0.initiative` | `test/initiative.test.ts`: present/absent, 12/not-12, invalid dice | In progress; presence state/return handling, counter movement/combat and raids not implemented |
 | 32.0 Abstract logistics and air | S1 PDF 43–47 | Optional Land Game abstraction | — | — | Optional—not canonical |
 | 33.0 Air sequence of play | S1 PDF 49–51 | Combined Land/Air/Logistics phase structure | — | — | Not implemented |
 | 34.0 Aircraft | S1 PDF 51–52; aircraft charts PDF 144 ff. | Individual planes, pilots, squadrons, arrivals | — | — | Not implemented |

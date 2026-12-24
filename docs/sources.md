@@ -37,6 +37,9 @@ Important primary-text locations:
 - Full campaign rules: Section 64, PDF pages 88–89 (printed scenario pages 37–38).
 - Full campaign length and start: Cases 64.2–64.3, PDF page 88.
 - Full campaign victory and termination: Cases 64.71–64.76, PDF pages 88–89.
+- Initiative rules and ratings: Cases 7.11–7.16, PDF page 13; chart 7.2, PDF page 97.
+- Weather rules and charts: Cases 29.1–29.7, PDF pages 41–42; chart 29.61, PDF page 101; foul-weather locations, PDF page 103.
+- Rommel beginning-of-Game-Turn initiative check: Section 31, PDF page 42.
 
 ### S2 — Original SPI errata, September 1979
 
@@ -63,7 +66,7 @@ Important primary-text locations:
 - **Public URL supplied for this task:** https://grognard.com/scans/CNA%20Addenda%20Sep%2079.pdf
 - **Retrieval:** The web reader could not open the public URL, so the user uploaded the four-page scanned PDF directly to this session. The upload and page images are not committed.
 - **Use:** Complete September 1979 corrections plus the omitted OA sheets referenced by Case 4.44b. Where S2 and S4 overlap, S4 is the complete copy used for verification.
-- **Verification:** OCR covered all four pages; all four rendered pages were visually inspected. Page 3 contains Sirte and Marmarica; page 4 contains Cirene and the remaining addenda. The 43 OA rows are transcribed as factual data in `src/scenario/italian-oa.ts`.
+- **Verification:** OCR covered all four pages; all four rendered pages were visually inspected. Page 3 contains Sirte and Marmarica; page 4 contains Cirene and the remaining addenda. The 43 OA rows are transcribed as factual data in `src/scenario/italian-oa.ts`. Cases 29.1 and 29.61 on PDF page 2 were separately checked for the weather-chart conflict recorded as SI-007.
 - **Limitation:** Community-hosting provenance is unverified, as with S1/S2. Later addenda or errata may exist and have not yet been exhaustively identified.
 
 ## Secondary sources — non-authoritative
