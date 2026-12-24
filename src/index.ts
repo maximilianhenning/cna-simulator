@@ -13,3 +13,5 @@ export * from './scenario/italian-oa.js';
 export * from './scenario/initial-support.js';
 export * from './scenario/initial-facilities.js';
 export * from './scenario/initial-deployment.js';
+export * from './scenario/initiative.js';
+export * from './scenario/weather.js';

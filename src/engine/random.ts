@@ -5,7 +5,11 @@ export interface RandomState {
   drawCount: number;
 }
 
-export class SeededRandom {
+export interface DieRoller {
+  die(sides?: number): number;
+}
+
+export class SeededRandom implements DieRoller {
   private state: RandomState;
 
   constructor(state: RandomState | string) {
