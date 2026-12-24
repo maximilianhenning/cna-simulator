@@ -85,7 +85,7 @@ Important primary-text locations:
 - **URLs:**
   - https://boardgamegeek.com/boardgame/4815/the-campaign-for-north-africa-the-desert-war-1940
   - https://boardgamegeek.com/thread/3653400/digital-version-of-the-rules
-- **Use:** Discovery only; labeled non-authoritative. Automated page reading was blocked, and no mechanics are sourced from these pages.
+- **Use:** Discovery and community-consensus searches only; labeled non-authoritative. Searches for SI-009 and SI-010 located no consensus on the disputed CP entries. No mechanics are sourced from these pages.
 
 ### N3 — Wikipedia overview
 
@@ -93,9 +93,14 @@ Important primary-text locations:
 - **URL:** https://en.wikipedia.org/wiki/The_Campaign_for_North_Africa
 - **Use:** Non-authoritative historical/contextual cross-check only. No rule, chart, setup, or victory value is implemented from this source.
 
+### N4 — Reddit community discussions
+
+- **URL:** https://www.reddit.com/r/boardgames/comments/1jcl4nb/the_campaign_for_north_africa/
+- **Use:** Community-consensus searches for SI-009 and SI-010 only; labeled non-authoritative. No consensus on those CP entries was located, and no mechanics are sourced from this discussion.
+
 ## Transcription rules
 
-1. S1 is the base mechanical text; S2 and S4 are the September 1979 errata/addenda baseline, with S4 used as the complete addenda copy. N1–N3 never override them.
+1. S1 is the base mechanical text; S2 and S4 are the September 1979 errata/addenda baseline, with S4 used as the complete addenda copy. N1–N4 never override them.
 2. Every data record must carry a source ID and PDF page/case or chart reference.
 3. Errata/addenda take precedence over the base printing and must be represented as separate, traceable records.
 4. OCR output is untrusted until checked against the page image, especially for maps, counters, parentheses, dice ranges, and multi-row tables.

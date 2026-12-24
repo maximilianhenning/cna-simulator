@@ -61,6 +61,23 @@ Under the user's standing direction, unclear primary data is first checked again
 - **Project ruling:** the user explicitly selected rounding exact halves **away from zero**, with all other fractions rounded to the nearest integer. Thus `-0.5` becomes `-1` and `+0.5` becomes `+1`. This is a project decision, **not official errata**.
 - **Current handling:** `battleCohesion()` uses integer quotient/remainder arithmetic rather than floating-point rounding, normalizes rounded zero to `0`, and preserves the individual input unit records. `COHESION_PROJECT_RULINGS['SI-008']` records the decision. `test/cohesion.test.ts` covers the official example, positive and negative exact halves, non-half fractions, and unique-largest-unit behavior.
 
+## SI-009 — Grouped supply-dump construction costs — RESOLVED BY INDEPENDENT PROJECT DECISION
+
+- **S1, Case 6.3, PDF 96:** the compressed printed row reads `Construct a Real or Dummy/Non-Dump Supply Dump` with cost `3/2`. It is not typographically clear whether this is a fraction or grouped alternatives.
+- **S1, Case 24.9, PDF 37:** explicitly requires three CP for a real supply dump and three CP for a dummy supply dump; it also permits supplies in a hex without a constructed dump.
+- **Community check, 2026-12-24:** exact-phrase web searches and BoardGameGeek/Reddit searches for the row, `Non-Dump`, `3/2`, and dummy-dump CP costs located no community consensus. No secondary mechanic was adopted.
+- **Project decision:** interpret the grouping as **real or dummy dump = 3 CP; non-dump = 2 CP**, not 1.5 CP. This is an independent project decision under the user's standing direction, **not official errata**.
+- **Current handling:** `CP_COST_ROWS` preserves one printed row ID with `real-or-dummy` and `non-dump` variants. `CP_COST_PROJECT_RULINGS['SI-009']` records the decision and `test/cp-costs.test.ts` verifies both values and their audit metadata.
+
+## SI-010 — Airdrop chart costs versus Addenda 42.47 — RESOLVED BY INDEPENDENT PROJECT DECISION
+
+- **S1, Case 6.3, PDF 96:** lists paradrop paratroops at `0` CP and paradrop commandos at `5` CP.
+- **S1, Case 42.47, PDF 60:** says airdropped combat units may not voluntarily exceed their CPA in the drop Operations Stage.
+- **S4, Case 42.47 addition, PDF 2:** says units that have been airdropped are considered to have used `5` CP already. The interaction with the chart's `0` and `5` values is not explicit.
+- **Community check, 2026-12-24:** searches for Case 42.47, the exact addendum phrase, and airdropped-unit five-CP discussions located no community consensus. No secondary mechanic was adopted.
+- **Project decision:** treat the addendum as a **minimum total of 5 expended CP after any airdrop**, not an additional 5 CP. Thus `0 → 5`, `5 → 5`, and higher existing expenditure is unchanged. This is an independent project decision under the user's standing direction, **not official errata**.
+- **Current handling:** original chart values remain unchanged in `CP_COST_ROWS`; `applyAirdropCpConsideration()` implements the minimum-total overlay. `CP_COST_PROJECT_RULINGS['SI-010']` and `test/cp-costs.test.ts` preserve the decision and boundary tests.
+
 ## Transcription verification note
 
 OCR is used only to locate candidate text. Dense tables, map letters, parentheses, unit identifiers, and dice ranges must be checked against rendered source pages. Ambiguities that remain after S1/S2/S4 comparison stay in this log rather than being filled by assumption.

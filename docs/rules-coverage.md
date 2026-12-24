@@ -8,7 +8,8 @@ Current canonical fragments, none of which constitutes a playable scenario:
 
 - `src/scenario/convoys.ts`: S1 Cases 56.4–56.5 data and capacity calculation; tests in `test/campaign-rules.test.ts`.
 - `src/scenario/campaign.ts`: S1 Cases 60.6–60.7 modifiers and 64.2–64.3, 64.73–64.76 data/pure helpers; tests in `test/campaign-rules.test.ts`. Supply-line evaluation and engine termination are not implemented.
-- `src/scenario/cohesion.ts`: S1 Cases 6.11–6.16, 6.21–6.24, 6.26–6.27 and 15.87–15.88 pure CPA/cohesion helpers, with S4’s surrender clarification; tests in `test/cohesion.test.ts`, including official Examples 6.14, 6.22, and 6.27. SI-008 is resolved by recorded user ruling. The Case 6.3 cost chart, motorization, morale, nested formation aggregation, ammunition surrender, and engine state transitions are not implemented.
+- `src/scenario/cohesion.ts`: S1 Cases 6.11–6.16, 6.21–6.24, 6.26–6.27 and 15.87–15.88 pure CPA/cohesion helpers, with S4’s surrender clarification; tests in `test/cohesion.test.ts`, including official Examples 6.14, 6.22, and 6.27. SI-008 is resolved by recorded user ruling. Motorization, morale, nested formation aggregation, ammunition surrender, and engine state transitions are not implemented.
+- `src/scenario/cp-costs.ts`: all 36 S1 Case 6.3 printed cost rows normalized into 37 records, related case references, supply-dump rounding, defender rebate, and airdrop overlay helpers; tests in `test/cp-costs.test.ts`. SI-009 and SI-010 are independent project decisions after unsuccessful community-consensus searches, not official errata. TEC evaluation, commando choice selection, fractional CP state, and full action integration are not implemented.
 - `src/scenario/initiative.ts`: S1 Cases 7.11–7.16, chart 7.2, the Section 60 first-turn modifier, and the Section 31 Rommel initiative check; tests in `test/initiative.test.ts`, including the official Case 7.14 example. This is not yet connected to a CNA rules module.
 - `src/scenario/weather.ts`: S1/S4 Cases 29.1 and 29.61 season/weather determination, chart 29.7 locations, and the Case 29.41/29.46/29.52 delta and Mediterranean exceptions; tests in `test/weather.test.ts`. SI-007 is resolved by recorded user ruling. Hot-weather supply losses, movement, construction, breakdown, aviation, well, wadi, river, and delta movement effects are not implemented.
 - `src/scenario/italian-oa.ts`: 43 visually verified S4/S1 OA rows for Sirte, Marmarica, and Cirene; tests in `test/italian-oa.test.ts`. Formation mechanics are not implemented.
@@ -36,7 +37,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 3.0 Glossary and unit definitions | S1 PDF 5–7 | All unit/state terminology | — | — | Not implemented |
 | 4.0 Game equipment and OA system | S1 PDF 7–11; charts PDF 96–179; S4 PDF 3–4 | Maps, counters, charts, OA/arrival data, logs | `src/scenario/italian-oa.ts`: three omitted OA sheets; `src/scenario/italian-characteristics.ts`: five required chart rows and normal-TOE resolver | `test/italian-oa.test.ts`: 43 OA rows; `test/italian-characteristics.test.ts`: duplicate-chart values and all 29 normal-TOE resolutions | In progress; remaining equipment, maps, counters, characteristics and OA data not implemented |
 | 5.0 Land sequence of play | S1 PDF 11–12 | Explicit stages/phases/segments | — | — | Not implemented |
-| 6.0 Capability points and cohesion | S1 PDF 12–13; cost chart PDF 96 | CPA, expenditure, DP/RP, disabled units, largest-unit cohesion | `src/scenario/cohesion.ts`: effective/parent CPA, incremental expenditure/reset, DP/RP, idle/victory RP, action restrictions, largest-unit averaging; rule IDs `cna.6.11`, `cna.6.15`, `cna.6.16`, `cna.6.21`–`cna.6.24.2`, `cna.6.26`, `cna.6.27` | `test/cohesion.test.ts`: official 6.14/6.22/6.27 golden examples, boundaries, exact halves under SI-008, invalid state | In progress; 6.3 costs, 6.17 motorization, 6.25 morale, 6.28 nested aggregation and engine integration not implemented |
+| 6.0 Capability points and cohesion | S1 PDF 12–13; cost chart PDF 96 | CPA, all 6.3 costs, DP/RP, disabled units, largest-unit cohesion | `src/scenario/cohesion.ts`: CPA/cohesion helpers; `src/scenario/cp-costs.ts`: all 36 printed cost rows as 37 normalized records, rebate/rounding/airdrop helpers and `cna.6.3.*` rule IDs | `test/cohesion.test.ts`: official examples and boundaries; `test/cp-costs.test.ts`: every cost row, rebate/rounding boundaries, SI-009/SI-010 | In progress; TEC evaluation, commando choices, fractional CP state, 6.17 motorization, 6.25 morale, 6.28 nested aggregation and engine integration not implemented |
 | 7.0 Initiative | S1 PDF 13; chart PDF 97; S1 PDF 79 Case 60.6 | Ratings, die rolls, ties, first-turn initiative, Player A/B | `src/scenario/initiative.ts`: chart ratings, deterministic determination/tie rerolls, declaration, first-turn override; rule IDs `cna.7.2`, `cna.7.14`, `cna.7.11` | `test/initiative.test.ts`: official 7.14 golden example, boundaries, ties, invalid rolls, seeded restore | In progress; no CNA engine integration |
 | 8.0 Land movement | S1 PDF 13–16 | Terrain, continual movement, reaction, rail, trucks | — | — | Not implemented |
 | 9.0 Stacking | S1 PDF 16–17; chart PDF 97 | Stacking points and restrictions | — | — | Not implemented |
@@ -49,12 +50,12 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 16.0 Patrols and reconnaissance | S1 PDF 26–27; chart PDF 97 | Patrols, dummy formations, reconnaissance | — | — | Not implemented |
 | 17.0 Morale | S1 PDF 27–28 | Ratings, adjustments, training, surrender | — | — | Not implemented |
 | 18.0 Reserve status | S1 PDF 28 | Designation, release, effects | — | — | Not implemented |
-| 19.0 Organization and reorganization | S1 PDF 28–31; formation charts PDF 173–175 | Assignment/attachment, TOE, battle groups | — | — | Not implemented |
+| 19.0 Organization and reorganization | S1 PDF 28–31; formation charts PDF 173–175 | Assignment/attachment, TOE, battle groups | `src/scenario/cp-costs.ts`: attachment/detachment/replacement CP rows and payers only | `test/cp-costs.test.ts`: parent-action costs and sources | In progress; organization mechanics and formation charts not implemented |
 | 20.0 Reinforcements/replacements/withdrawals | S1 PDF 31–32; production charts PDF 175 ff. | Arrivals, RP, production, withdrawals | — | — | Not implemented |
 | 21.0 Breakdown | S1 PDF 32–34 | Vehicle checks, effects, capture, towing | — | — | Not implemented |
 | 22.0 Repair | S1 PDF 34–35 | Field/facility repair and recovery units | — | — | Not implemented |
 | 23.0 Engineers | S1 PDF 35 | Capabilities and restrictions | — | — | Not implemented |
-| 24.0 Construction | S1 PDF 36–38 | Mines, fortifications, roads, rail, air/repair facilities, dumps | — | — | Not implemented |
+| 24.0 Construction | S1 PDF 36–38 | Mines, fortifications, roads, rail, air/repair facilities, dumps | `src/scenario/cp-costs.ts`: real/dummy/non-dump supply-dump CP data only; SI-009 | `test/cp-costs.test.ts`: grouped cost decision and Case 24.9 reference | In progress; construction mechanics not implemented |
 | 25.0 Fortifications | S1 PDF 38 | Levels and effects | — | — | Not implemented |
 | 26.0 Minefields | S1 PDF 38–39 | Types, entry, effects, removal | — | — | Not implemented |
 | 27.0 Desert raiders and commandos | S1 PDF 39–40; raid charts PDF 97 ff. | LRDG, commandos, spotting, raids | — | — | Not implemented |
@@ -72,7 +73,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 39.0 Missions | S1 PDF 55–56 | Assignment and mission decision space | — | — | Not implemented |
 | 40.0 Fighter combat | S1 PDF 56–58 | CAP, interception, fighter combat | — | — | Not implemented |
 | 41.0 Bombing missions | S1 PDF 58–60; bombing charts PDF 96 ff. | Land/naval/convoy bombing and effects | — | — | Not implemented |
-| 42.0 Non-combat missions | S1 PDF 60–61 | Recon, transport, airdrop, supply | — | — | Not implemented |
+| 42.0 Non-combat missions | S1 PDF 60–61; S4 PDF 2 Case 42.47 | Recon, transport, airdrop, supply | `src/scenario/cp-costs.ts`: chart airdrop costs and minimum-5-CP overlay helper only; SI-010 | `test/cp-costs.test.ts`: original 0/5 values and overlay boundaries | In progress; mission mechanics not implemented |
 | 43.0 Axis Italian/Aegean air bases | S1 PDF 60–61 | Off-map bases and availability | — | — | Not implemented |
 | 44.0 Malta | S1 PDF 61–62; Malta charts PDF 178 | Malta raids, facilities, strategic availability | — | — | Not implemented |
 | 45.0 Air-to-air combat | S1 PDF 62–64; charts PDF 96 ff. | Maneuver, kills, recovery, extended range | — | — | Not implemented |
@@ -84,7 +85,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 51.0 Stores | S1 PDF 68 | Usage and shortage effects | — | — | Not implemented |
 | 52.0 Water | S1 PDF 68–69; S2 case 52 | Wells, pipelines, oases, usage, shortage, pasta rule | — | — | Not implemented |
 | 53.0 Trucks and transport | S1 PDF 69–70 | Truck lines, loading, restrictions, abandonment | — | — | Not implemented |
-| 54.0 Supply coordination | S1 PDF 69–74; S2 case 54 | Dumps, trucks, rail, equivalent weights, demolition | — | — | Not implemented |
+| 54.0 Supply coordination | S1 PDF 69–74; S2 case 54 | Dumps, trucks, rail, equivalent weights, demolition | `src/scenario/cp-costs.ts`: one-third-CPA dump-demolition base helper only | `test/cp-costs.test.ts`: rounding boundaries and Case 54.14 link | In progress; supply coordination and demolition mechanics not implemented |
 | 55.0 Ports and supply | S1 PDF 74–75; S2 case 55 | Capacity, efficiency, harbor blocking | — | — | Not implemented |
 | 56.0 Axis naval convoys | S1 PDF 75–76; charts PDF 179; S2 case 56 | Routes, cargo, coastal shipping, convoy capacity | `src/scenario/convoys.ts`: 56.4–56.5 only | `test/campaign-rules.test.ts`: S1 56.4–56.5 | In progress |
 | 57.0 Commonwealth supply base | S1 PDF 76 | Strategic supply arrival and allocation | — | — | Not implemented |
