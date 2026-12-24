@@ -10,3 +10,4 @@ export * from './engine/types.js';
 export * from './scenario/campaign.js';
 export * from './scenario/convoys.js';
 export * from './scenario/italian-oa.js';
+export * from './scenario/initial-support.js';

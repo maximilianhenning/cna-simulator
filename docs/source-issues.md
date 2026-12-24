@@ -29,6 +29,13 @@ This log records issues that must not be silently resolved from memory, geograph
 - **S2/S4, Case 60.45:** state that only the first paragraph is correct and say to ignore the information beginning with “The following units are available….”
 - **Current handling:** use one battleship, three cruisers, and seven destroyers, deployed according to the Section 30 fleet schedule. Do not use the conflicting lists.
 
+## SI-005 — Commonwealth truck placement region — UNRESOLVED
+
+- **S1, Case 60.43, PDF 78:** one truck row reads only “Anywhere, maps” and lists 15 Light, 40 Medium, and 5 Heavy Truck Points. High-resolution visual inspection did not reveal map-section letters after “maps.”
+- **S2/S4:** no correction for this row was found.
+- **Impact:** legal initial placement of those trucks.
+- **Current handling:** the row is preserved verbatim in `INITIAL_TRUCK_STOCKS` with `issueId: 'SI-005'`; `findInitialSupportDataIssues()` reports it. No map sections are inferred.
+
 ## Transcription verification note
 
 OCR is used only to locate candidate text. Dense tables, map letters, parentheses, unit identifiers, and dice ranges must be checked against rendered source pages. Ambiguities that remain after S1/S2/S4 comparison stay in this log rather than being filled by assumption.
