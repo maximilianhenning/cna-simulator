@@ -9,7 +9,8 @@ Current canonical fragments, none of which constitutes a playable scenario:
 - `src/scenario/convoys.ts`: S1 Cases 56.4–56.5 data and capacity calculation; tests in `test/campaign-rules.test.ts`.
 - `src/scenario/campaign.ts`: S1 Cases 60.6–60.7 modifiers and 64.2–64.3, 64.73–64.76 data/pure helpers; tests in `test/campaign-rules.test.ts`. Supply-line evaluation and engine termination are not implemented.
 - `src/scenario/italian-oa.ts`: 43 visually verified S4/S1 OA rows for Sirte, Marmarica, and Cirene; tests in `test/italian-oa.test.ts`. Characteristics-chart resolution and formation mechanics are not implemented.
-- `src/scenario/initial-support.ts`: visually verified S1/S4 initial aircraft, pilots, fleet, trucks, supplies, repair facilities, and coastal-shipping data; tests in `test/initial-support.test.ts`. SI-005 remains open and land deployment/facility data is separate.
+- `src/scenario/initial-support.ts`: visually verified S1/S4 initial aircraft, pilots, fleet, trucks, supplies, repair facilities, and coastal-shipping data; tests in `test/initial-support.test.ts`. SI-005 is resolved by recorded user ruling; land deployment is separate.
+- `src/scenario/initial-facilities.ts`: 60 expanded S1 facility records and standard capacities from Cases 36.1–36.4; tests in `test/initial-facilities.test.ts`. Current capacity/damage and facility mechanics are not implemented.
 - `src/engine/*`: generic deterministic engine infrastructure tested only by the explicitly synthetic module in `test/engine.test.ts`; no CNA rules module exists.
 
 Status meanings:
@@ -60,7 +61,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 33.0 Air sequence of play | S1 PDF 49–51 | Combined Land/Air/Logistics phase structure | — | — | Not implemented |
 | 34.0 Aircraft | S1 PDF 51–52; aircraft charts PDF 144 ff. | Individual planes, pilots, squadrons, arrivals | — | — | Not implemented |
 | 35.0 Squadron ground support units | S1 PDF 52–53 | SGSU capacity, supply, movement | — | — | Not implemented |
-| 36.0 Air facilities | S1 PDF 53–54 | Airfields, capacity, damage, construction | — | — | Not implemented |
+| 36.0 Air facilities | S1 PDF 53–54, 79 | Airfields, capacity, damage, construction | `src/scenario/initial-facilities.ts`: initial registry and standard capacities only | `test/initial-facilities.test.ts` | In progress; damage/construction/current capacity not implemented |
 | 37.0 Flight | S1 PDF 54–55 | Routes, range, fuel, scramble/interception | — | — | Not implemented |
 | 38.0 Aircraft maintenance | S1 PDF 54–55 | Readiness, damage, repair, refit | — | — | Not implemented |
 | 39.0 Missions | S1 PDF 55–56 | Assignment and mission decision space | — | — | Not implemented |
@@ -84,7 +85,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 57.0 Commonwealth supply base | S1 PDF 76 | Strategic supply arrival and allocation | — | — | Not implemented |
 | 58.0 Abstract air rules | S1 PDF 76 | Optional Logistics Game abstraction | — | — | Optional—not canonical |
 | 59.0 Scenario introduction | S1 PDF 76–77 | Setup reading, initial air/trucks/supply | — | — | In progress |
-| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2/S4 case 60 and 4.44b | **Canonical initial deployment and scenario adjustments** | `src/scenario/campaign.ts`: modifiers; `src/scenario/italian-oa.ts`: omitted OA data; `src/scenario/initial-support.ts`: air/fleet/trucks/supply | `test/campaign-rules.test.ts`; `test/italian-oa.test.ts`; `test/initial-support.test.ts` | In progress; SI-005 resolved by recorded user ruling; land deployment not implemented |
+| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2/S4 case 60 and 4.44b | **Canonical initial deployment and scenario adjustments** | `src/scenario/campaign.ts`: modifiers; `src/scenario/italian-oa.ts`: omitted OA data; `src/scenario/initial-support.ts`: air/fleet/trucks/supply; `src/scenario/initial-facilities.ts`: facilities | `test/campaign-rules.test.ts`; `test/italian-oa.test.ts`; `test/initial-support.test.ts`; `test/initial-facilities.test.ts` | In progress; land deployment and OA linking not implemented |
 | 61.0 Scenario Group II: Desert Fox | S1 PDF 80–82 | Alternate scenario/shorter campaign start | — | — | Reference only |
 | 62.0 Scenario Group III: Crusader | S1 PDF 82–84 | Alternate scenario | — | — | Reference only |
 | 63.0 Scenario Group IV: El Alamein | S1 PDF 84–88 | Alternate scenarios | — | — | Reference only |
