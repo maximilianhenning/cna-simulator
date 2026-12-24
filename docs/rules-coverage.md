@@ -2,7 +2,7 @@
 
 ## Status
 
-**The simulator is incomplete and the official campaign is not yet playable.** Deterministic engine primitives, synthetic-tested checkpoints/replay, and isolated canonical data/helpers exist. The official setup, complete campaign mechanics, AI policies, and full-game validation have not been implemented. Source decisions and any remaining blockers are tracked in [source-issues.md](source-issues.md).
+**The simulator is incomplete and the official campaign is not yet playable.** Deterministic engine primitives, synthetic-tested checkpoints/replay, generic autonomous/batch infrastructure, and isolated canonical data/helpers exist. The official setup, complete campaign mechanics, canonical CNA AI policies, and full-game validation have not been implemented. Source decisions and any remaining blockers are tracked in [source-issues.md](source-issues.md). The generic `src/ai/*` runner and reports are tested only with synthetic modules and are not canonical rules coverage or balance evidence.
 
 Current canonical fragments, none of which constitutes a playable scenario:
 
@@ -28,7 +28,7 @@ Status meanings:
 - **Optional—not canonical:** an abstraction or alternate scenario not selected for the requested canonical full campaign. This is not an implemented feature.
 - **Reference only:** introductory, concluding, or alternate-scenario material with no independent canonical mechanic.
 
-Canonical interpretation for the requested simulator: original SPI 1979 rules plus September 1979 errata; full campaign from Game-Turn 1, Operations Stage 1 (third week of September 1940), using Section 60 setup; complete Land + Air + Logistics games without substituting the abstract supply/air systems; three Operations Stages per Game-Turn; termination under Section 64. Optional abstractions in Sections 32, 47, and 58 and alternate start/scenario groups are not canonical shortcuts.
+Provisional canonical interpretation for the requested simulator: original SPI 1979 rules plus September 1979 errata; full campaign from Game-Turn 1, Operations Stage 1 (third week of September 1940), using Section 60 setup; complete Land + Air + Logistics games without substituting the abstract supply/air systems; three Operations Stages per Game-Turn; termination under Section 64. Optional abstractions in Sections 32, 47, and 58 and alternate start/scenario groups are not canonical shortcuts. This baseline remains provisional because the S5 January/February 1980 errata lead has not been retrieved and checked.
 
 Source references use the PDF page numbers registered in [sources.md](sources.md). Every implementation task must expand the relevant section into individual cases/charts and add code and test links before it can be marked complete.
 

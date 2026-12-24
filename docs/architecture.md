@@ -2,7 +2,7 @@
 
 ## Status boundary
 
-This document describes the infrastructure that exists now, not a completed CNA rules engine. `src/engine/*` is generic and tested with an explicitly synthetic rules module. `src/scenario/*` contains source-linked data and pure helpers. There is not yet a `RulesModule` for the official CNA campaign, so no official initial state can currently be advanced through the campaign sequence.
+This document describes the infrastructure that exists now, not a completed CNA rules engine. `src/engine/*` and `src/ai/*` are generic and tested with explicitly synthetic rules modules. `src/scenario/*` contains source-linked data and pure helpers. There is not yet a `RulesModule` for the official CNA campaign, so no official initial state can currently be advanced through the campaign sequence.
 
 ## Rules-module boundary
 
@@ -39,10 +39,18 @@ Save format `cna-simulator-save`, version 1, contains:
 
 Validation checks canonical action IDs, event-chain integrity, RNG state, hashes, base invariants, and—when a module is supplied—module identity and invariants. Loading through `loadEngine` also replays every recorded action from the official initial state and compares actions, events, final state, and final RNG state. Any mismatch raises a divergence error. Direct checkpoint restoration is available at the lower-level engine API, but canonical save loading uses replay verification.
 
+## Generic autonomous and batch infrastructure
+
+`src/ai/policies.ts` defines policies that select an ID from the same legal-action list used by human play. The random-legal policy deterministically hashes the game seed and current state hash into a separate policy RNG; it does not consume the rules engine's random stream. The lexical policy is a deterministic generic baseline, not a CNA heuristic. Applied actions remain in the ordinary replay history.
+
+`src/ai/runner.ts` executes a policy until the rules module concludes or an explicit limit/stall occurs. Action limits, absent legal actions, repeated illegal selections, consecutive passes, and policy exceptions produce `unfinished`, never a win, loss, or draw. Reports include applied and illegal actions, stalls, pass counts, non-infrastructure rule-event counts, RNG draws, final state, and final state hash.
+
+`src/ai/batch.ts` preserves per-seed reports and requires code revision, command, rules-coverage status, limitations, seeds, policies, and limits. Side wins and losses, draws, and unfinished games are distinct. Wilson 95% side-win and draw intervals use concluded games as their denominator; unfinished rate uses all seeds, and win-rate intervals are null when no game concluded. `src/ai/statistics.ts` implements and tests that interval independently. Current batch tests are synthetic infrastructure checks, not CNA self-play or balance evidence. See [balance-reporting.md](balance-reporting.md).
+
 ## CNA scenario fragments
 
 Existing modules transcribe selected campaign/victory data, convoy capacity, capability costs, cohesion helpers, initiative, weather, terrain-chart rows, initial deployment/support/facilities, and three omitted Italian OA sheets. The combined sequence registry records 64 source-linked nodes, but it is data rather than an executable phase graph. These fragments do not constitute an official setup or playable scenario.
 
 ## Required canonical additions
 
-The complete implementation still needs a data-driven official map and OA/setup, executable phase graph, all land/air/naval/logistics actions and transitions, CNA-specific invariants and views, CLI inspection/control, checkpointed autonomous policies, full-campaign reporting, and integration/replay/soak tests. Those additions must remain separate from this generic infrastructure and must not introduce canonical shortcuts or AI-only exemptions.
+The complete implementation still needs a data-driven official map and OA/setup, executable phase graph, all land/air/naval/logistics actions and transitions, CNA-specific invariants and views, CLI inspection/control, canonical side-specific CNA policies, campaign-specific victory/supply/loss metrics on top of the generic batch runner, and full-campaign integration/replay/soak tests. Those additions must remain separate from this generic infrastructure and must not introduce canonical shortcuts or AI-only exemptions.
