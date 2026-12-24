@@ -1,5 +1,6 @@
 export const PROJECT_NAME = 'cna-simulator';
 
+export * from './ai/batch.js';
 export * from './ai/policies.js';
 export * from './ai/runner.js';
 export * from './ai/statistics.js';
