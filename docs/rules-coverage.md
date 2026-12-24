@@ -1,0 +1,107 @@
+# Rules coverage and traceability
+
+## Status
+
+**The simulator is incomplete.** This is the initial coverage baseline, not a claim of rules completeness. No campaign mechanics, official setup, AI policy, save/replay system, or full-game validation has been implemented yet.
+
+Status meanings:
+
+- **Not implemented:** no canonical engine code or tests exist for the rule area.
+- **In progress:** source analysis has started, but canonical code/tests are absent or incomplete.
+- **Optional—not canonical:** an abstraction or alternate scenario not selected for the requested canonical full campaign. This is not an implemented feature.
+- **Reference only:** introductory, concluding, or alternate-scenario material with no independent canonical mechanic.
+
+Canonical interpretation for the requested simulator: original SPI 1979 rules plus September 1979 errata; full campaign from Game-Turn 1, Operations Stage 1 (third week of September 1940), using Section 60 setup; complete Land + Air + Logistics games without substituting the abstract supply/air systems; three Operations Stages per Game-Turn; termination under Section 64. Optional abstractions in Sections 32, 47, and 58 and alternate start/scenario groups are not canonical shortcuts.
+
+Source references use the PDF page numbers registered in [sources.md](sources.md). Every implementation task must expand the relevant section into individual cases/charts and add code and test links before it can be marked complete.
+
+| Rule area | Primary source | Canonical scope | Implementation | Tests | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1.0 Introduction | S1 PDF 4 | Scale and game identity | — | — | Reference only |
+| 2.0 How to play | S1 PDF 4–5 | Setup and combined-game structure | — | — | In progress |
+| 3.0 Glossary and unit definitions | S1 PDF 5–7 | All unit/state terminology | — | — | Not implemented |
+| 4.0 Game equipment and OA system | S1 PDF 7–11; charts PDF 96–179 | Maps, counters, charts, OA/arrival data, logs | — | — | Not implemented |
+| 5.0 Land sequence of play | S1 PDF 11–12 | Explicit stages/phases/segments | — | — | Not implemented |
+| 6.0 Capability points and cohesion | S1 PDF 12–13 | CPA, expenditure, disorganization | — | — | Not implemented |
+| 7.0 Initiative | S1 PDF 13; chart PDF 97 | Ratings, die rolls, Player A/B | — | — | Not implemented |
+| 8.0 Land movement | S1 PDF 13–16 | Terrain, continual movement, reaction, rail, trucks | — | — | Not implemented |
+| 9.0 Stacking | S1 PDF 16–17; chart PDF 97 | Stacking points and restrictions | — | — | Not implemented |
+| 10.0 Zones of control | S1 PDF 17–18 | ZOC, holding off, combat requirements | — | — | Not implemented |
+| 11.0 Combat system | S1 PDF 18–19; chart PDF 97 | Combat ratings and strength calculations | — | — | Not implemented |
+| 12.0 Barrage | S1 PDF 19–21; chart PDF 97 | Plotting, targets, artillery CRT | — | — | Not implemented |
+| 13.0 Retreat before assault | S1 PDF 21 | Eligibility, movement, effects | — | — | Not implemented |
+| 14.0 Anti-armor combat | S1 PDF 21–22; chart PDF 97 | Fire, armor loss, captured equipment, CRT | — | — | Not implemented |
+| 15.0 Close assault | S1 PDF 22–26; charts PDF 97 ff. | Assignment, probes, assault CRT, losses, surrender | — | — | Not implemented |
+| 16.0 Patrols and reconnaissance | S1 PDF 26–27; chart PDF 97 | Patrols, dummy formations, reconnaissance | — | — | Not implemented |
+| 17.0 Morale | S1 PDF 27–28 | Ratings, adjustments, training, surrender | — | — | Not implemented |
+| 18.0 Reserve status | S1 PDF 28 | Designation, release, effects | — | — | Not implemented |
+| 19.0 Organization and reorganization | S1 PDF 28–31; formation charts PDF 173–175 | Assignment/attachment, TOE, battle groups | — | — | Not implemented |
+| 20.0 Reinforcements/replacements/withdrawals | S1 PDF 31–32; production charts PDF 175 ff. | Arrivals, RP, production, withdrawals | — | — | Not implemented |
+| 21.0 Breakdown | S1 PDF 32–34 | Vehicle checks, effects, capture, towing | — | — | Not implemented |
+| 22.0 Repair | S1 PDF 34–35 | Field/facility repair and recovery units | — | — | Not implemented |
+| 23.0 Engineers | S1 PDF 35 | Capabilities and restrictions | — | — | Not implemented |
+| 24.0 Construction | S1 PDF 36–38 | Mines, fortifications, roads, rail, air/repair facilities, dumps | — | — | Not implemented |
+| 25.0 Fortifications | S1 PDF 38 | Levels and effects | — | — | Not implemented |
+| 26.0 Minefields | S1 PDF 38–39 | Types, entry, effects, removal | — | — | Not implemented |
+| 27.0 Desert raiders and commandos | S1 PDF 39–40; raid charts PDF 97 ff. | LRDG, commandos, spotting, raids | — | — | Not implemented |
+| 28.0 Prisoners | S1 PDF 40–41 | Guards, escapes, captured equipment | — | — | Not implemented |
+| 29.0 Weather | S1 PDF 41–42; weather charts PDF 97 ff. | Weather, seasons, sand/rain, location | — | — | Not implemented |
+| 30.0 Commonwealth Mediterranean fleet | S1 PDF 41–43; naval charts PDF 175 ff. | Ships, bombardment, damage, raids, transport | — | — | Not implemented |
+| 31.0 Rommel | S1 PDF 42 | Counter, effects, raids | — | — | Not implemented |
+| 32.0 Abstract logistics and air | S1 PDF 43–47 | Optional Land Game abstraction | — | — | Optional—not canonical |
+| 33.0 Air sequence of play | S1 PDF 49–51 | Combined Land/Air/Logistics phase structure | — | — | Not implemented |
+| 34.0 Aircraft | S1 PDF 51–52; aircraft charts PDF 144 ff. | Individual planes, pilots, squadrons, arrivals | — | — | Not implemented |
+| 35.0 Squadron ground support units | S1 PDF 52–53 | SGSU capacity, supply, movement | — | — | Not implemented |
+| 36.0 Air facilities | S1 PDF 53–54 | Airfields, capacity, damage, construction | — | — | Not implemented |
+| 37.0 Flight | S1 PDF 54–55 | Routes, range, fuel, scramble/interception | — | — | Not implemented |
+| 38.0 Aircraft maintenance | S1 PDF 54–55 | Readiness, damage, repair, refit | — | — | Not implemented |
+| 39.0 Missions | S1 PDF 55–56 | Assignment and mission decision space | — | — | Not implemented |
+| 40.0 Fighter combat | S1 PDF 56–58 | CAP, interception, fighter combat | — | — | Not implemented |
+| 41.0 Bombing missions | S1 PDF 58–60; bombing charts PDF 96 ff. | Land/naval/convoy bombing and effects | — | — | Not implemented |
+| 42.0 Non-combat missions | S1 PDF 60–61 | Recon, transport, airdrop, supply | — | — | Not implemented |
+| 43.0 Axis Italian/Aegean air bases | S1 PDF 60–61 | Off-map bases and availability | — | — | Not implemented |
+| 44.0 Malta | S1 PDF 61–62; Malta charts PDF 178 | Malta raids, facilities, strategic availability | — | — | Not implemented |
+| 45.0 Air-to-air combat | S1 PDF 62–64; charts PDF 96 ff. | Maneuver, kills, recovery, extended range | — | — | Not implemented |
+| 46.0 Anti-aircraft fire | S1 PDF 64–65; flak charts PDF 96 ff. | Flak restrictions, fire, adjustments | — | — | Not implemented |
+| 47.0 Abstract logistics | S1 PDF 64–66 | Optional Air Game abstraction | — | — | Optional—not canonical |
+| 48.0 Logistics sequence of play | S1 PDF 66–67 | Full logistics stages and phases | — | — | Not implemented |
+| 49.0 Fuel | S1 PDF 67; S2 case 49 | Consumption, transport, evaporation/spillage | — | — | Not implemented |
+| 50.0 Ammunition | S1 PDF 67–68; S2 case 50 | Consumption and depletion | — | — | Not implemented |
+| 51.0 Stores | S1 PDF 68 | Usage and shortage effects | — | — | Not implemented |
+| 52.0 Water | S1 PDF 68–69; S2 case 52 | Wells, pipelines, oases, usage, shortage, pasta rule | — | — | Not implemented |
+| 53.0 Trucks and transport | S1 PDF 69–70 | Truck lines, loading, restrictions, abandonment | — | — | Not implemented |
+| 54.0 Supply coordination | S1 PDF 69–74; S2 case 54 | Dumps, trucks, rail, equivalent weights, demolition | — | — | Not implemented |
+| 55.0 Ports and supply | S1 PDF 74–75; S2 case 55 | Capacity, efficiency, harbor blocking | — | — | Not implemented |
+| 56.0 Axis naval convoys | S1 PDF 75–76; charts PDF 178; S2 case 56 | Routes, cargo, coastal shipping, convoy capacity | — | — | Not implemented |
+| 57.0 Commonwealth supply base | S1 PDF 76 | Strategic supply arrival and allocation | — | — | Not implemented |
+| 58.0 Abstract air rules | S1 PDF 76 | Optional Logistics Game abstraction | — | — | Optional—not canonical |
+| 59.0 Scenario introduction | S1 PDF 76–77 | Setup reading, initial air/trucks/supply | — | — | In progress |
+| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2 case 60 | **Canonical initial deployment and scenario adjustments** | — | — | In progress |
+| 61.0 Scenario Group II: Desert Fox | S1 PDF 80–82 | Alternate scenario/shorter campaign start | — | — | Reference only |
+| 62.0 Scenario Group III: Crusader | S1 PDF 82–84 | Alternate scenario | — | — | Reference only |
+| 63.0 Scenario Group IV: El Alamein | S1 PDF 84–88 | Alternate scenarios | — | — | Reference only |
+| 64.0 Overall campaign | S1 PDF 88–89; S2 case 63 where applicable | **111 turns, Section 60 start, termination and victory** | — | — | In progress |
+| 65.0 Conclusion | S1 PDF 89 | No independent mechanic | — | — | Reference only |
+| September 1979 errata | S2, all case references | Corrections overlay every affected area | — | — | Not implemented |
+| Later errata/addenda | Not yet established | Must be researched before canonical completion | — | — | **Open source question** |
+
+## Required case-level expansion
+
+Before any section can be marked implemented, its row must be replaced or supplemented with entries for every applicable primary/secondary case and every chart/table/exception. Each entry needs:
+
+1. S1/S2 case or chart identifier and PDF page.
+2. Canonical applicability decision, including optional-rule reasoning.
+3. Engine module and internal rule ID.
+4. Positive, negative, boundary, and golden/synthetic test identification.
+5. Validation status and any ambiguity resolution.
+
+## Validation gates
+
+- [ ] Complete maps, counters, OA/arrival charts, and Section 60 setup transcribed and independently checked.
+- [ ] September 1979 errata overlaid and later errata research resolved.
+- [ ] Every canonical case/chart linked to code and tests above.
+- [ ] Human and AI actions share one legal-action generator and validator.
+- [ ] Versioned checkpoints, seeded RNG, append-only events, and divergence-checking replay implemented.
+- [ ] At least one full 111-turn-or-earlier-terminal campaign completed from official setup and replayed deterministically.
+- [ ] Full-campaign AI batch reports include unfinished games, limitations, sample sizes, and uncertainty.
+- [ ] No action-limit result is reported as a draw, victory, or successful validation.

@@ -1,0 +1,87 @@
+# CNA source registry
+
+Accessed 2026-12-24. This project targets the original SPI *The Campaign for North Africa: The Desert War 1940–43*, not the redesigned Decision Games title *North African Campaign*.
+
+## Primary sources
+
+### S1 — Original 1979 component scan
+
+- **Title:** *The Campaign for North Africa: The Desert War 1940–43*
+- **Publisher / edition:** Simulations Publications, Inc. (SPI), copyright 1979; original edition
+- **Design / development:** Richard Berg / Martin Goldberger
+- **URL supplied for this task:** https://www.spigames.net/PDFv2/CampaignNorthAfrica.pdf
+- **Host:** spigames.net, a community SPI resource; this is not represented here as rights-holder hosting
+- **Format:** 192-page scanned PDF, 129 MiB; PDF creation metadata dated 2014-08-03
+- **Use:** Primary rule and scenario text, charts, order of battle, counters, logs, and maps. Only factual data required for simulation may be transcribed into the repository. The PDF, page images, OCR output, and substantial rule text are not committed.
+- **Verification:** Downloaded successfully and page count/bookmarks inspected. OCR covered PDF pages 1–180. Maps and counters require visual transcription because OCR is not reliable for their graphics and dense tables.
+- **Access/provenance limitation:** No rights-holder authorization statement was established during research. The original SPI text is primary source material, but the community host's distribution rights are unverified. No access control was bypassed. Canonical completion requires this provenance limitation to remain documented and all transcribed values to be checked against the page images.
+
+PDF bookmark/page map:
+
+| PDF pages | Component |
+| --- | --- |
+| 1–47 | `cnaa1`: Land Game Rules of Play, including outline, rules, examples, and addenda |
+| 48–95 | `cnaa2`: Air and Logistics Game Rules of Play, scenario groups 60–65, designer's notes, and bibliography |
+| 96–111 | `cnab1`: Charts and Tables Common to Both Players |
+| 112–143 | `cnab3`: Commonwealth charts, organization/arrival data, and production data |
+| 144–179 | `cnab4`: Axis charts, organization/arrival data, aircraft data, and production data |
+| 180–181 | `cnab5`, `cnab6`: Log/control sheets |
+| 182–187 | `cnac`: Counter sections |
+| 188–192 | `cnama`–`cnamd`, `cname`: Five map sections; exact labels and hex data require visual verification |
+
+Important primary-text locations:
+
+- Land sequence of play: Section 5, PDF pages 11–12.
+- Full Land + Air + Logistics sequence: Section 33, beginning PDF page 49; Logistics sequence in Section 48, beginning PDF page 66.
+- Scenario Group I initial setup used by the full campaign: Section 60, PDF pages 77–80.
+- Full campaign rules: Section 64, PDF pages 88–89 (printed scenario pages 37–38).
+- Full campaign length and start: Cases 64.2–64.3, PDF page 88.
+- Full campaign victory and termination: Cases 64.71–64.76, PDF pages 88–89.
+
+### S2 — Original SPI errata, September 1979
+
+- **Title:** *Campaign for North Africa Errata (As of September 1979)*
+- **Publisher/origin:** Original SPI errata text hosted by spigames.net
+- **URL:** https://www.spigames.net/db_pages/ERR_CampaignforNorthAfrica.pdf
+- **Use:** Authoritative corrections and clarifications to S1. Errata identifiers refer to the original case numbers.
+- **Verification:** Full text was readable. Corrections must be overlaid on transcribed data and mechanics, with both base and errata references retained.
+- **Limitation:** The same community-hosting provenance limitation as S1 applies. Later addenda or errata may exist and have not yet been exhaustively identified.
+
+### S3 — Current rights-holder product page
+
+- **Title:** *North African Campaign*, product code P3034
+- **Publisher:** Decision Games
+- **URL:** https://shop.decisiongames.com/ProductDetails.php?ProductCode=P3034
+- **Use:** Confirms the current redesigned product is a different, streamlined game with command-and-control cards and a revised air war/OOB.
+- **Accessed status:** Pre-order, explicitly marked “design stage”; no original CNA ruleset supplied.
+- **Decision:** Not used as a substitute for the requested original 1979 overall campaign.
+
+## Secondary sources — non-authoritative
+
+### N1 — SPI Games resource page
+
+- **Title:** *Campaign for North Africa*
+- **URL:** https://www.spigames.net/campaign_for_north_africa.htm
+- **Use:** Discovery and component overview only. Dates and descriptions are not authoritative where S1/S2 provide the original text.
+
+### N2 — BoardGameGeek game and rules threads
+
+- **URLs:**
+  - https://boardgamegeek.com/boardgame/4815/the-campaign-for-north-africa-the-desert-war-1940
+  - https://boardgamegeek.com/thread/3653400/digital-version-of-the-rules
+- **Use:** Discovery only; labeled non-authoritative. Automated page reading was blocked, and no mechanics are sourced from these pages.
+
+### N3 — Wikipedia overview
+
+- **Title:** *The Campaign for North Africa*
+- **URL:** https://en.wikipedia.org/wiki/The_Campaign_for_North_Africa
+- **Use:** Non-authoritative historical/contextual cross-check only. No rule, chart, setup, or victory value is implemented from this source.
+
+## Transcription rules
+
+1. S1 and S2 are the mechanical baseline; N1–N3 never override them.
+2. Every data record must carry a source ID and PDF page/case or chart reference.
+3. Errata take precedence over the base printing and must be represented as separate, traceable records.
+4. OCR output is untrusted until checked against the page image, especially for maps, counters, parentheses, dice ranges, and multi-row tables.
+5. Ambiguities must be logged and resolved from primary material or asked about; they must not be filled in from memory or another wargame.
+6. No scanned artwork, maps, counters, PDFs, OCR transcripts, or substantial copyrighted rule prose may be committed.
