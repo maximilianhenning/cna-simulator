@@ -13,6 +13,7 @@ export * from './scenario/cp-costs.js';
 export * from './scenario/cohesion.js';
 export * from './scenario/italian-oa.js';
 export * from './scenario/italian-characteristics.js';
+export * from './scenario/sequence.js';
 export * from './scenario/initial-support.js';
 export * from './scenario/initial-facilities.js';
 export * from './scenario/initial-deployment.js';
