@@ -4,7 +4,7 @@ Accessed 2026-12-24. This project targets the original SPI *The Campaign for Nor
 
 ## Authoritative-access status
 
-- **Rechecked 2026-12-24:** searches for the original 1979 rulebook, publisher-hosted errata, and later 1980–1981 addenda located no rights-holder-hosted complete source and established no later official errata. This is not evidence that later errata do not exist.
+- **Rechecked 2026-12-24:** searches for the original 1979 rulebook, publisher-hosted errata, and later 1980–1981 addenda located no rights-holder-hosted complete source. They did locate a previously unrecorded later-errata lead: the N1 article index lists *Strategy & Tactics* #78 (January/February 1980), page 37, “Errata / Addenda Available Updates,” by Eric Goldberg. The article text was not available through the accessible index, so its contents and applicability are unverified and no mechanics were taken from it.
 - The official Decision Games P3034 page was reopened on 2026-12-24. It again describes a redesigned, streamlined successor at “design stage,” with command-and-control cards and revised air/OOB systems; it supplies no original CNA mechanics.
 - S1/S2/S4 remain community-hosted sources with unverified distribution rights. Their existing factual transcriptions are retained with their limitations, but they are not an authoritative basis for silently filling the large remaining rules gaps.
 - **Current blocker:** completing the canonical simulator requires a legally obtained complete copy of the original rules, maps, counters, charts, OA/arrival tables, and all applicable errata, or an authorized URL to those materials. Without that input, implementing the missing mechanics would require invention or unauthorized source use.
@@ -78,7 +78,15 @@ Important primary-text locations:
 - **Retrieval:** The web reader could not open the public URL, so the user uploaded the four-page scanned PDF directly to this session. The upload and page images are not committed.
 - **Use:** Complete September 1979 corrections plus the omitted OA sheets referenced by Case 4.44b. Where S2 and S4 overlap, S4 is the complete copy used for verification.
 - **Verification:** OCR covered all four pages; all four rendered pages were visually inspected. Page 3 contains Sirte and Marmarica; page 4 contains Cirene and the remaining addenda. The 43 OA rows are transcribed as factual data in `src/scenario/italian-oa.ts`. Case 8.37 on PDF page 1 supplies the canonical track-cost and Major City/Swamp footnote corrections transcribed in `src/scenario/terrain.ts`. Cases 29.1 and 29.61 on PDF page 2 were separately checked for the weather-chart conflict recorded as SI-007.
-- **Limitation:** Community-hosting provenance is unverified, as with S1/S2. Later addenda or errata may exist and have not yet been exhaustively identified.
+- **Limitation:** Community-hosting provenance is unverified, as with S1/S2. The S5 lead below means later addenda or errata may exist and must be resolved before canonical completion.
+
+### S5 — Later errata lead in *Strategy & Tactics* #78 — NOT RETRIEVED
+
+- **Title:** “Errata / Addenda Available Updates”
+- **Publisher/origin:** SPI, *Strategy & Tactics* #78, January/February 1980, page 37; author listed as Eric Goldberg
+- **Discovery URL:** https://www.spigames.net/campaign_for_north_africa.htm (N1 article index)
+- **Use:** Source-discovery lead only. The accessible N1 page lists the article but does not link its text, and the site's errata menu links only the September 1979 CNA errata (S2). Searches did not locate an accessible copy of this article.
+- **Verification/status:** Bibliographic lead verified against N1; article contents, exact CNA corrections, and canonical applicability are **unverified**. No rule or data in the repository is sourced to S5. This is an open canonical-source blocker, not evidence that the article contains no applicable corrections.
 
 ## Secondary sources — non-authoritative
 
@@ -86,7 +94,7 @@ Important primary-text locations:
 
 - **Title:** *Campaign for North Africa*
 - **URL:** https://www.spigames.net/campaign_for_north_africa.htm
-- **Use:** Discovery and component overview only. Dates and descriptions are not authoritative where S1/S2/S4 provide the original text.
+- **Use:** Discovery and component overview only. Dates and descriptions are not authoritative where S1/S2/S4 provide the original text. The article index supplies the S5 bibliographic lead but not its text.
 
 ### N2 — BoardGameGeek game and rules threads
 

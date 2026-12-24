@@ -100,7 +100,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 64.0 Overall campaign | S1 PDF 88–89; S2 case 63 where applicable | **111 turns, Section 60 start, termination and victory** | `src/scenario/campaign.ts`: 64.2–64.3, 64.73–64.76 data/pure helpers only | `test/campaign-rules.test.ts`: S1 64 boundaries/data | In progress; no engine termination or supply tracing |
 | 65.0 Conclusion | S1 PDF 89 | No independent mechanic | — | — | Reference only |
 | September 1979 errata/addenda | S2/S4, all case references | Corrections overlay every affected area | `src/scenario/italian-oa.ts`: 4.44b OA sheets; other corrections pending | `test/italian-oa.test.ts` | In progress |
-| Later errata/addenda | Not yet established | Must be researched before canonical completion | — | — | **Open source question** |
+| Later errata/addenda | S5 lead: *Strategy & Tactics* #78, Jan/Feb 1980, p. 37; article text not retrieved | Must be obtained and checked before canonical completion | — | — | **Open source blocker; no mechanics sourced** |
 
 ## Required case-level expansion
 
