@@ -44,8 +44,8 @@ Important primary-text locations:
 - **Publisher/origin:** Original SPI errata text hosted by spigames.net
 - **URL:** https://www.spigames.net/db_pages/ERR_CampaignforNorthAfrica.pdf
 - **Use:** Authoritative corrections and clarifications to S1. Errata identifiers refer to the original case numbers.
-- **Verification:** Full text was readable. Corrections must be overlaid on transcribed data and mechanics, with both base and errata references retained.
-- **Limitation:** The same community-hosting provenance limitation as S1 applies. Later addenda or errata may exist and have not yet been exhaustively identified.
+- **Verification:** Full text was readable; the PDF has four pages and all page images were inspected. Corrections must be overlaid on transcribed data and mechanics, with both base and errata references retained.
+- **Limitation:** The same community-hosting provenance limitation as S1 applies. Later addenda or errata may exist and have not yet been exhaustively identified. Case 4.44b refers to omitted Sirte/Cirene/Marmarica OA sheets, but those sheets are not present in this four-page PDF or the 192-page component scan; see [source-issues.md](source-issues.md).
 
 ### S3 — Current rights-holder product page
 

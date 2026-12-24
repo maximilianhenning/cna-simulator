@@ -2,7 +2,13 @@
 
 ## Status
 
-**The simulator is incomplete.** This is the initial coverage baseline, not a claim of rules completeness. No campaign mechanics, official setup, AI policy, save/replay system, or full-game validation has been implemented yet.
+**The simulator is incomplete and the official campaign is not yet playable.** Deterministic engine primitives, synthetic-tested checkpoints/replay, and isolated canonical data/helpers exist. The official setup, complete campaign mechanics, AI policies, and full-game validation have not been implemented. Open source blockers are tracked in [source-issues.md](source-issues.md).
+
+Current canonical fragments, none of which constitutes a playable scenario:
+
+- `src/scenario/convoys.ts`: S1 Cases 56.4–56.5 data and capacity calculation; tests in `test/campaign-rules.test.ts`.
+- `src/scenario/campaign.ts`: S1 Cases 60.6–60.7 modifiers and 64.2–64.3, 64.73–64.76 data/pure helpers; tests in `test/campaign-rules.test.ts`. Supply-line evaluation and engine termination are not implemented.
+- `src/engine/*`: generic deterministic engine infrastructure tested only by the explicitly synthetic module in `test/engine.test.ts`; no CNA rules module exists.
 
 Status meanings:
 
@@ -72,15 +78,15 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 53.0 Trucks and transport | S1 PDF 69–70 | Truck lines, loading, restrictions, abandonment | — | — | Not implemented |
 | 54.0 Supply coordination | S1 PDF 69–74; S2 case 54 | Dumps, trucks, rail, equivalent weights, demolition | — | — | Not implemented |
 | 55.0 Ports and supply | S1 PDF 74–75; S2 case 55 | Capacity, efficiency, harbor blocking | — | — | Not implemented |
-| 56.0 Axis naval convoys | S1 PDF 75–76; charts PDF 178; S2 case 56 | Routes, cargo, coastal shipping, convoy capacity | — | — | Not implemented |
+| 56.0 Axis naval convoys | S1 PDF 75–76; charts PDF 179; S2 case 56 | Routes, cargo, coastal shipping, convoy capacity | `src/scenario/convoys.ts`: 56.4–56.5 only | `test/campaign-rules.test.ts`: S1 56.4–56.5 | In progress |
 | 57.0 Commonwealth supply base | S1 PDF 76 | Strategic supply arrival and allocation | — | — | Not implemented |
 | 58.0 Abstract air rules | S1 PDF 76 | Optional Logistics Game abstraction | — | — | Optional—not canonical |
 | 59.0 Scenario introduction | S1 PDF 76–77 | Setup reading, initial air/trucks/supply | — | — | In progress |
-| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2 case 60 | **Canonical initial deployment and scenario adjustments** | — | — | In progress |
+| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2 case 60 | **Canonical initial deployment and scenario adjustments** | `src/scenario/campaign.ts`: 60.6–60.7 modifiers only | `test/campaign-rules.test.ts`: initial modifiers | **Blocked by SI-001/SI-002; otherwise in progress** |
 | 61.0 Scenario Group II: Desert Fox | S1 PDF 80–82 | Alternate scenario/shorter campaign start | — | — | Reference only |
 | 62.0 Scenario Group III: Crusader | S1 PDF 82–84 | Alternate scenario | — | — | Reference only |
 | 63.0 Scenario Group IV: El Alamein | S1 PDF 84–88 | Alternate scenarios | — | — | Reference only |
-| 64.0 Overall campaign | S1 PDF 88–89; S2 case 63 where applicable | **111 turns, Section 60 start, termination and victory** | — | — | In progress |
+| 64.0 Overall campaign | S1 PDF 88–89; S2 case 63 where applicable | **111 turns, Section 60 start, termination and victory** | `src/scenario/campaign.ts`: 64.2–64.3, 64.73–64.76 data/pure helpers only | `test/campaign-rules.test.ts`: S1 64 boundaries/data | In progress; no engine termination or supply tracing |
 | 65.0 Conclusion | S1 PDF 89 | No independent mechanic | — | — | Reference only |
 | September 1979 errata | S2, all case references | Corrections overlay every affected area | — | — | Not implemented |
 | Later errata/addenda | Not yet established | Must be researched before canonical completion | — | — | **Open source question** |

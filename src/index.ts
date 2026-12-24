@@ -7,3 +7,5 @@ export * from './engine/json.js';
 export * from './engine/persistence.js';
 export * from './engine/random.js';
 export * from './engine/types.js';
+export * from './scenario/campaign.js';
+export * from './scenario/convoys.js';
