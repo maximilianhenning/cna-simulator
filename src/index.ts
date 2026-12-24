@@ -1,6 +1,9 @@
 export const PROJECT_NAME = 'cna-simulator';
 
 export * from './engine/actions.js';
+export * from './engine/engine.js';
+export * from './engine/events.js';
 export * from './engine/json.js';
+export * from './engine/persistence.js';
 export * from './engine/random.js';
 export * from './engine/types.js';

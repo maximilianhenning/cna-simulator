@@ -72,6 +72,12 @@ export function validateEngineState(state: EngineState): void {
     if (typeof decision.ruleId !== 'string' || decision.ruleId.length === 0) {
       throw new StateInvariantError(`pending decision ${decision.id} has no rule ID`);
     }
+    if (!['axis', 'commonwealth', 'system'].includes(decision.actor)) {
+      throw new StateInvariantError(`pending decision ${decision.id} has an invalid actor`);
+    }
+    if (typeof decision.payload !== 'object' || decision.payload === null || Array.isArray(decision.payload)) {
+      throw new StateInvariantError(`pending decision ${decision.id} payload must be an object`);
+    }
   }
   if (state.status === 'active' && state.result !== null) {
     throw new StateInvariantError('an active state cannot have a result');
@@ -85,6 +91,12 @@ export function validateEngineState(state: EngineState): void {
     }
     if (typeof state.result.reasonRuleId !== 'string' || state.result.reasonRuleId.length === 0) {
       throw new StateInvariantError('a result must cite its reason rule ID');
+    }
+    if (!['axis', 'commonwealth', 'draw'].includes(state.result.winner)) {
+      throw new StateInvariantError(`invalid result winner ${state.result.winner}`);
+    }
+    if (state.pendingDecisions.length !== 0) {
+      throw new StateInvariantError('a concluded state cannot have pending decisions');
     }
     for (const side of ['axis', 'commonwealth'] as const) {
       const points = state.result.victoryPoints[side];
