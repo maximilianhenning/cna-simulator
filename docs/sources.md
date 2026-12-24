@@ -33,6 +33,7 @@ Important primary-text locations:
 
 - Land sequence of play: Section 5, PDF pages 11–12.
 - Capability points and cohesion: Cases 6.11–6.29, PDF pages 12–13; Case 6.3 cost summary, PDF page 96.
+- Italian unit characteristics: chart 4.46b, PDF page 136 and duplicate PDF pages 169–170; OA normal-TOE explanation, PDF page 147.
 - Close-assault loss disorganization and surrender: Cases 15.87–15.88, PDF page 25; S4 Case 15.88 clarification, PDF page 2.
 - Full Land + Air + Logistics sequence: Section 33, beginning PDF page 49; Logistics sequence in Section 48, beginning PDF page 66.
 - Scenario Group I initial setup used by the full campaign: Section 60, PDF pages 77–80.
@@ -98,5 +99,5 @@ Important primary-text locations:
 2. Every data record must carry a source ID and PDF page/case or chart reference.
 3. Errata/addenda take precedence over the base printing and must be represented as separate, traceable records.
 4. OCR output is untrusted until checked against the page image, especially for maps, counters, parentheses, dice ranges, and multi-row tables.
-5. Ambiguities must be logged and resolved from primary material or asked about; they must not be filled in from memory or another wargame.
+5. Ambiguities must be logged. Check duplicate primary-source printings and zoomed page reads first. If the primary material remains unclear, community consensus may be used only as non-authoritative evidence; if none exists, an explicit project decision may be made under the user's standing direction. Community interpretations and project decisions must never be presented as official errata.
 6. No scanned artwork, maps, counters, PDFs, OCR transcripts, or substantial copyrighted rule prose may be committed.

@@ -2,6 +2,8 @@
 
 This log records issues that must not be silently resolved from memory, geography, secondary summaries, or another wargame.
 
+Under the user's standing direction, unclear primary data is first checked against duplicate printings and zoomed source reads. If it remains unclear, community consensus may be sought and recorded as non-authoritative evidence; if no consensus exists, an explicit project decision may be made and recorded here. Neither community interpretations nor project decisions are official errata.
+
 ## SI-001 — Benghazi hex conflict — RESOLVED BY USER-DIRECTED PROJECT RULING
 
 - **S1, Summary of Important Locations, PDF 73:** visually verified as `A4827`.
@@ -15,7 +17,7 @@ This log records issues that must not be silently resolved from memory, geograph
 - **S2, Case 4.44b, errata PDF page 1:** states that OA sheets for the entire Italian Sirte, Cirene, and Marmarica divisions were left out. The S2 copy does not contain the referenced sheets.
 - **S4, complete September 1979 Addenda:** page 3 contains Sirte and Marmarica; page 4 contains Cirene. All three tables were visually verified.
 - **S1, PDF 149:** supplies the ID code and TOE for the attached LXII(L) and LXIII(L) tank battalions whose addenda rows leave those columns blank.
-- **Current handling:** all 43 factual OA rows are transcribed in `src/scenario/italian-oa.ts`, with source references and validation in `test/italian-oa.test.ts`. `N` remains a normal-TOE reference to the characteristics charts rather than an invented numeric strength. This closes the missing-source blocker; linking the remaining characteristics and setup mechanics is still implementation work.
+- **Current handling:** all 43 factual OA rows are transcribed in `src/scenario/italian-oa.ts`, with source references and validation in `test/italian-oa.test.ts`. The five required characteristics rows (`b`, `u`, `bb`, `aaa`, `bbb`) are cross-checked between S1 PDF 136 and PDF 169–170 in `src/scenario/italian-characteristics.ts`; zoomed primary-source reads resolve headquarters `b` as Close Assault `0/(1)` and maximum TOE `(1)`. All 29 normal-TOE OA units now resolve to their printed chart maximums with parentheses preserved. This closes the missing-source and normal-TOE blockers for these formations; the remaining characteristics rows and setup mechanics are still implementation work.
 
 ## SI-003 — Italian flying-boat identifier — RESOLVED BY ERRATA
 
