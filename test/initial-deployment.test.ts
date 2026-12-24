@@ -10,19 +10,26 @@ import {
   INITIAL_DEPLOYMENT_GROUPS,
 } from '../src/index.js';
 
-test('S1 60.31/60.41 contains 41 deployment groups with only SI-006 unresolved', () => {
+test('S1 60.31/60.41 contains 41 deployment groups with no unresolved data issues', () => {
   assert.equal(INITIAL_DEPLOYMENT_GROUPS.length, 41);
   assert.equal(INITIAL_DEPLOYMENT_GROUPS.filter(group => group.side === 'axis').length, 26);
   assert.equal(INITIAL_DEPLOYMENT_GROUPS.filter(group => group.side === 'commonwealth').length, 15);
-  const issues = findInitialDeploymentDataIssues();
-  assert.equal(issues.length, 1);
-  assert.match(issues[0] ?? '', /SI-006/);
-  assert.match(issues[0] ?? '', /XXVI Cp 4\/1AR/);
-  assert.match(issues[0] ?? '', /XXI Cp \(Ar\)/);
+  assert.deepEqual(findInitialDeploymentDataIssues(), []);
   for (const group of INITIAL_DEPLOYMENT_GROUPS) {
     assert.equal(group.source.pdfPage, 78);
     assert.ok(Object.values(group.trucks).every(value => Number.isSafeInteger(value) && value >= 0));
   }
+});
+
+test('SI-006 uses one 4/1AR under XXVI Cp and one XXI Cp while preserving printed entries', () => {
+  const group = getDeploymentGroup('axis:anywhere-libya');
+  assert.deepEqual(group.printedEntries, ['1/1AR', '2/1AR', '3/1AR', '4/1AR', 'XXI Cp', 'XXVI Cp 4/1AR', 'XXI Cp (Ar)']);
+  assert.deepEqual(group.units.map(unit => unit.label), ['1/1AR', '2/1AR', '3/1AR', '4/1AR', 'XXI Cp', 'XXVI Cp']);
+  assert.equal(group.units.filter(unit => unit.label === '4/1AR').length, 1);
+  assert.equal(group.units.filter(unit => unit.label === 'XXI Cp').length, 1);
+  assert.equal(group.units.find(unit => unit.label === '4/1AR')?.parentUnitLabel, 'XXVI Cp');
+  assert.match(group.resolution ?? '', /user-directed/);
+  assert.match(group.resolution ?? '', /not official errata/);
 });
 
 test('zoomed source reading and OA cross-references preserve Axis deployment identities', () => {

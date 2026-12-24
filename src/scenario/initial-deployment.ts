@@ -8,6 +8,7 @@ export interface DeploymentUnit {
   modifiers: readonly string[];
   canonicalRef: string | null;
   additionalSources: readonly SourceReference[];
+  parentUnitLabel: string | null;
 }
 
 export interface DeploymentGroup {
@@ -21,6 +22,7 @@ export interface DeploymentGroup {
   source: SourceReference;
   issueId?: string;
   resolution?: string;
+  printedEntries?: readonly string[];
 }
 
 const AXIS_SOURCE: SourceReference = { sourceId: 'S1', pdfPage: 78, reference: '60.31' };
@@ -32,8 +34,14 @@ function location(source: SourceReference, label: string, hexes: readonly string
   return { label, hexes, mapSections, offMap, source };
 }
 
-function unit(label: string, modifiers: readonly string[] = [], canonicalRef: string | null = null, additionalSources: readonly SourceReference[] = []): DeploymentUnit {
-  return { label, modifiers, canonicalRef, additionalSources };
+function unit(
+  label: string,
+  modifiers: readonly string[] = [],
+  canonicalRef: string | null = null,
+  additionalSources: readonly SourceReference[] = [],
+  parentUnitLabel: string | null = null,
+): DeploymentUnit {
+  return { label, modifiers, canonicalRef, additionalSources, parentUnitLabel };
 }
 
 function group(
@@ -132,15 +140,16 @@ export const INITIAL_DEPLOYMENT_GROUPS: readonly DeploymentGroup[] = deepFreeze(
   ]),
   {
     ...group('axis:anywhere-libya', 'axis', AXIS_SOURCE, location(AXIS_SOURCE, 'Anywhere in Libya'), 'Anywhere in Libya', [
-      unit('1/1AR'),
-      unit('2/1AR'),
-      unit('3/1AR'),
-      unit('4/1AR'),
-      unit('XXI Cp'),
-      unit('XXVI Cp 4/1AR'),
-      unit('XXI Cp (Ar)', ['Ar']),
+      unit('1/1AR', ['Ar']),
+      unit('2/1AR', ['Ar']),
+      unit('3/1AR', ['Ar']),
+      unit('4/1AR', ['Ar'], null, [], 'XXVI Cp'),
+      unit('XXI Cp', ['Ar']),
+      unit('XXVI Cp', ['Ar']),
     ]),
     issueId: 'SI-006',
+    resolution: 'user-directed project ruling 2026-12-24: XXVI Cp is parent of one 4/1AR counter and XXI Cp is counted once; not official errata',
+    printedEntries: ['1/1AR', '2/1AR', '3/1AR', '4/1AR', 'XXI Cp', 'XXVI Cp 4/1AR', 'XXI Cp (Ar)'],
   },
   group('axis:within-3-c0716', 'axis', AXIS_SOURCE, location(AXIS_SOURCE, 'Within 3 Hexes of C0716', ['C0716']), 'Within 3 Hexes of C0716', [
     unit('Saharan Det', ['I']),
@@ -284,6 +293,9 @@ export function findInitialDeploymentDataIssues(): string[] {
         issues.push(`duplicate deployment unit ID ${id}`);
       }
       unitIds.add(id);
+      if (unit.parentUnitLabel !== null && !group.units.some(candidate => candidate.label === unit.parentUnitLabel)) {
+        issues.push(`${id}: parent unit ${unit.parentUnitLabel} is missing`);
+      }
     }
     for (const [kind, value] of Object.entries(group.trucks)) {
       if (!Number.isSafeInteger(value) || value < 0) {
