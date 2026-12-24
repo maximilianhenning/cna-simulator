@@ -53,13 +53,15 @@ test('S1 64.73 geographical victory data matches the visually verified table', (
   }
 });
 
-test('Benghazi source conflict remains visible to scenario validation', () => {
-  const issues = findCampaignDataIssues();
-  assert.equal(issues.length, 1);
-  assert.match(issues[0] ?? '', /benghazi/);
-  assert.match(issues[0] ?? '', /A4827/);
-  assert.match(issues[0] ?? '', /B4827/);
-  assert.match(issues[0] ?? '', /60\.31/);
+test('Benghazi uses the recorded user ruling and retains the conflict for audit', () => {
+  assert.deepEqual(findCampaignDataIssues(), []);
+  const benghazi = VICTORY_LOCATIONS.find(location => location.id === 'benghazi');
+  assert.ok(benghazi);
+  assert.deepEqual(benghazi.hexes, ['A4827']);
+  assert.deepEqual(benghazi.conflictingHexes, ['B4827']);
+  assert.equal(benghazi.conflictSource?.reference, '60.31');
+  assert.match(benghazi.resolution ?? '', /user-directed/);
+  assert.match(benghazi.resolution ?? '', /not official errata/);
 });
 
 test('S1 64.73 scores only eligible occupations and rejects invalid control', () => {

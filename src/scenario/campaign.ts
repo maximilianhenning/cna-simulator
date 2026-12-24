@@ -24,6 +24,7 @@ export interface VictoryLocation {
   locationSource: SourceReference;
   conflictingHexes: readonly string[];
   conflictSource: SourceReference | null;
+  resolution?: string;
 }
 
 export const CAMPAIGN_START: CampaignPosition = { turn: 1, operationStage: 1 };
@@ -69,6 +70,7 @@ export const VICTORY_LOCATIONS: readonly VictoryLocation[] = [
     locationSource: locationSource(),
     conflictingHexes: ['B4827'],
     conflictSource: { sourceId: 'S1', pdfPage: 78, reference: '60.31' },
+    resolution: 'user-directed project ruling 2026-12-24: use A4827; B4827 is retained as a conflicting misprint, not official errata',
   },
 ];
 
@@ -157,7 +159,7 @@ export const WITHDRAWAL_RETURN_PENALTY = 2;
 export function findCampaignDataIssues(): string[] {
   const issues: string[] = [];
   for (const location of VICTORY_LOCATIONS) {
-    if (location.conflictingHexes.length > 0) {
+    if (location.conflictingHexes.length > 0 && location.resolution === undefined) {
       issues.push(
         `${location.id}: ${location.locationSource.reference} PDF ${location.locationSource.pdfPage} prints ${location.hexes.join('/')}, ` +
         `but ${location.conflictSource?.reference ?? 'another source'} PDF ${location.conflictSource?.pdfPage ?? '?'} prints ${location.conflictingHexes.join('/')}`,

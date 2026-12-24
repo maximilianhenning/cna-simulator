@@ -2,13 +2,13 @@
 
 This log records issues that must not be silently resolved from memory, geography, secondary summaries, or another wargame.
 
-## SI-001 — Benghazi hex conflict — UNRESOLVED
+## SI-001 — Benghazi hex conflict — RESOLVED BY USER-DIRECTED PROJECT RULING
 
 - **S1, Summary of Important Locations, PDF 73:** visually verified as `A4827`.
 - **S1, Case 60.31, PDF 78:** visually verified as `B4827` for the initial Benghazi Garrison deployment.
 - **S2/S4, September 1979 errata/addenda, Case 60.31:** correct a duplicated XXI Corps Artillery entry; neither resolves the Benghazi hex.
-- **Impact:** canonical initial deployment, geographical occupation, and supply-route validation.
-- **Current handling:** `VICTORY_LOCATIONS` retains the location-summary value and the conflicting value with both source references. `findCampaignDataIssues()` reports the conflict. No canonical initial setup may be generated until this is resolved.
+- **Project ruling, 2026-12-24:** the user explicitly selected `A4827` from the location summary for the canonical Section 60 setup. This is a project decision, **not official errata**.
+- **Current handling:** `VICTORY_LOCATIONS` uses `A4827`, retains `B4827` and both source references for audit, and records the user-directed resolution. `findCampaignDataIssues()` no longer reports this as unresolved.
 
 ## SI-002 — Omitted Italian division OA sheets — RESOLVED BY S4
 
