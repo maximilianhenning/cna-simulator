@@ -36,6 +36,13 @@ This log records issues that must not be silently resolved from memory, geograph
 - **Project ruling, 2026-12-24:** the user directed that “All map regions” works. The canonical project interpretation is any hex on game maps **A–E**. This is a project decision, **not official errata**.
 - **Current handling:** the original label and `issueId` remain for audit, `mapSections` is `A–E`, and the resolution is recorded. `findInitialSupportDataIssues()` no longer reports the row as unresolved. Case 59.43–59.45 placement, air-facility, initial-loading, and stacking restrictions still apply; the region ruling does not waive them.
 
+## SI-006 — “Anywhere in Libya” deployment grouping — UNRESOLVED
+
+- **S1, Case 60.31, PDF 78:** the row reads `1/1AR; 2/1AR; 3/1AR; 4/1AR; XXI Cp; XXVI Cp 4/1AR; XXI Cp (Ar)`. The lack of a separator in `XXVI Cp 4/1AR` is present in the scan and repeated OCR/image reads.
+- **S2/S4, Case 60.31:** note that XXI Corps Artillery is listed twice, but do not explain the run-together `XXVI Cp 4/1AR` entry or explicitly identify which XXI entry to omit.
+- **Impact:** exact initial unit membership and prevention of duplicate deployment of one counter.
+- **Current handling:** `axis:anywhere-libya` preserves every printed entry, including the run-together label and both XXI entries, with `issueId: 'SI-006'`. `findInitialDeploymentDataIssues()` reports it. No split, parent assignment, or deduplication is inferred.
+
 ## Transcription verification note
 
 OCR is used only to locate candidate text. Dense tables, map letters, parentheses, unit identifiers, and dice ranges must be checked against rendered source pages. Ambiguities that remain after S1/S2/S4 comparison stay in this log rather than being filled by assumption.

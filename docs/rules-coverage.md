@@ -11,6 +11,7 @@ Current canonical fragments, none of which constitutes a playable scenario:
 - `src/scenario/italian-oa.ts`: 43 visually verified S4/S1 OA rows for Sirte, Marmarica, and Cirene; tests in `test/italian-oa.test.ts`. Characteristics-chart resolution and formation mechanics are not implemented.
 - `src/scenario/initial-support.ts`: visually verified S1/S4 initial aircraft, pilots, fleet, trucks, supplies, repair facilities, and coastal-shipping data; tests in `test/initial-support.test.ts`. SI-005 is resolved by recorded user ruling; land deployment is separate.
 - `src/scenario/initial-facilities.ts`: 60 expanded S1 facility records and standard capacities from Cases 36.1–36.4; tests in `test/initial-facilities.test.ts`. Current capacity/damage and facility mechanics are not implemented.
+- `src/scenario/initial-deployment.ts`: 41 S1 land-deployment groups with original labels and first-line trucks; tests in `test/initial-deployment.test.ts`. SI-006 remains open and OA expansion/linking is not implemented.
 - `src/engine/*`: generic deterministic engine infrastructure tested only by the explicitly synthetic module in `test/engine.test.ts`; no CNA rules module exists.
 
 Status meanings:
@@ -85,7 +86,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 57.0 Commonwealth supply base | S1 PDF 76 | Strategic supply arrival and allocation | — | — | Not implemented |
 | 58.0 Abstract air rules | S1 PDF 76 | Optional Logistics Game abstraction | — | — | Optional—not canonical |
 | 59.0 Scenario introduction | S1 PDF 76–77 | Setup reading, initial air/trucks/supply | — | — | In progress |
-| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2/S4 case 60 and 4.44b | **Canonical initial deployment and scenario adjustments** | `src/scenario/campaign.ts`: modifiers; `src/scenario/italian-oa.ts`: omitted OA data; `src/scenario/initial-support.ts`: air/fleet/trucks/supply; `src/scenario/initial-facilities.ts`: facilities | `test/campaign-rules.test.ts`; `test/italian-oa.test.ts`; `test/initial-support.test.ts`; `test/initial-facilities.test.ts` | In progress; land deployment and OA linking not implemented |
+| 60.0 Scenario Group I: The Italians | S1 PDF 77–80; S2/S4 case 60 and 4.44b | **Canonical initial deployment and scenario adjustments** | `src/scenario/campaign.ts`: modifiers; `src/scenario/italian-oa.ts`: omitted OA data; `src/scenario/initial-support.ts`: air/fleet/trucks/supply; `src/scenario/initial-facilities.ts`: facilities; `src/scenario/initial-deployment.ts`: land groups | `test/campaign-rules.test.ts`; `test/italian-oa.test.ts`; `test/initial-support.test.ts`; `test/initial-facilities.test.ts`; `test/initial-deployment.test.ts` | In progress; SI-006 open; OA linking not implemented |
 | 61.0 Scenario Group II: Desert Fox | S1 PDF 80–82 | Alternate scenario/shorter campaign start | — | — | Reference only |
 | 62.0 Scenario Group III: Crusader | S1 PDF 82–84 | Alternate scenario | — | — | Reference only |
 | 63.0 Scenario Group IV: El Alamein | S1 PDF 84–88 | Alternate scenarios | — | — | Reference only |

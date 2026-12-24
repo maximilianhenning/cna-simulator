@@ -12,3 +12,4 @@ export * from './scenario/convoys.js';
 export * from './scenario/italian-oa.js';
 export * from './scenario/initial-support.js';
 export * from './scenario/initial-facilities.js';
+export * from './scenario/initial-deployment.js';
