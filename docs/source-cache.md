@@ -10,11 +10,11 @@ The raw PDFs, rendered pages, and OCR transcripts are **untracked local working 
 
 - S1: 192-page original rulebook/components PDF, SHA-256 registered in the manifest.
 - S2: four-page September 1979 errata PDF, SHA-256 registered in the manifest.
-- Rulebook: one PNG and one OCR text file per original PDF page, plus a combined transcript with original page markers.
-- Errata: per-page Markdown and a combined transcript produced by `ocr_document`.
-- New rulebook images use 200 DPI and Tesseract 5.5.0 English OCR. Twenty-one earlier completed pages retain 300 DPI images and TSV coordinate output. Existing outputs are preserved by the resumable cache scripts.
+- S4: four-page complete September 1979 addenda PDF (grognard.com), SHA-256 registered in the manifest since 2026-12-25; previously available only as a one-session user upload.
+- Rulebook: one PNG and one OCR text file per original PDF page, plus a combined transcript with page markers. Regenerated 2026-12-25 at uniform 200 DPI with Tesseract 5.5.0 after a sandbox wipe (see Disaster recovery below).
+- Errata: per-page OCR text and a combined transcript (regenerated 2026-12-25 with Tesseract; originally produced by `ocr_document`).
 - Original PDF page 189 is **Map B**. Its OCR text is empty; the cached image is valid and must be transcribed visually. Counter/map pages 182–192 are flagged `requiresVisualTranscription` in the manifest.
-- S6 (added 2026-12-25): ten split component PDFs under `.cache/cna-sources/components/`, with per-page 200 DPI PNG images, Tesseract 5.5.0 English OCR text, and a per-component `transcript.md` under `.cache/cna-sources/ocr/components/<componentId>/`. Every PDF (S6.1–S6.10) and every page's image/text hashes, sizes, and dimensions are registered under the manifest's top-level `components` key.
+- S6 (added 2026-12-25): ten split component PDFs under `.cache/cna-sources/components/`, with per-page 200 DPI PNG images, Tesseract 5.5.0 English OCR text, and a per-component `transcript.md` under `.cache/cna-sources/ocr/components/<componentId>/`. Every PDF (S6.1–S6.10) and every page's image/text hashes, sizes, and dimensions are registered under the manifest's top-level `components` key. The S4 addenda derived page set is registered the same way as component `addenda-sep-1979`.
 
 OCR is untrusted until checked against the page image, especially for maps, counters, dense tables, unit identifiers, parentheses, and dice ranges. A successful cache verification proves file integrity and coverage, not rules-transcription correctness.
 
@@ -51,6 +51,17 @@ The `ocr` command is resumable: finished pages are skipped, so it can be re-run 
 - **S6.10 maps:** pages are rotated (page 1 reads best at 90°) and page 2 produced no OCR text; all pages are flagged `requiresVisualTranscription`. Hex and location data must be transcribed visually.
 - **S6.9 counters:** OCR text is partially readable, but all pages are flagged `requiresVisualTranscription` per the standing rule that counter data requires visual verification.
 
-### Fresh-sandbox limitation (2026-12-25)
+### Disaster recovery: rebuilding the whole cache in a fresh sandbox
 
-The S1/S2 **derived** OCR cache (rulebook page images/text, errata page files, both transcripts) is absent in this sandbox; only the S1/S2 source PDFs are present, hash-verified against the manifest. `npm run verify:sources` therefore reports the rulebook-pages, errata-pages, and transcript sections as FAILED while all S6 sections pass. Regenerating the S1/S2 derived cache would produce different derived-file hashes than the tracked manifest records (the original cache mixed 200/300 DPI images and TSV outputs from different tools), so it must be done as a deliberate, documented manifest re-registration — not silently overwritten.
+The `.cache/` tree is local and untracked, so it does **not** survive sandbox wipes (this happened between sessions on 2026-12-25). Everything needed to rebuild it is tracked in git: the manifest records every source URL and SHA-256, and the build script is tracked. From the repository root, with poppler-utils, tesseract-ocr (eng), and curl installed:
+
+```sh
+npm run cache:rebuild
+```
+
+This runs, in order: `cache:fetch` (downloads all 13 registered source PDFs and verifies each SHA-256 against the manifest — about 280 MB), `cache:ocr` (renders and OCRs every S4/S6 component page; resumable, re-run if interrupted), `cache:merge` (registers page metadata), `cache:rebuild-derived` (regenerates the 192 rulebook pages and 4 errata pages at uniform 200 DPI; resumable, use `--budget-ms`/`--workers` flags via the underlying script for long runs), and `verify:sources`. A full rebuild takes roughly 15–30 minutes depending on hardware.
+
+Two durability rules:
+
+- **Source PDF SHA-256 values are pinned and must never change.** `cache:fetch` fails loudly if a download does not match the manifest. If a source URL ever serves different bytes, that is a source-change event to investigate and document, not to silently accept.
+- **Derived-file hashes (page images, OCR text, transcripts) are environment-dependent.** Rebuilding with different renderer/OCR versions can produce different bytes, and `cache:merge`/`rebuild-derived` re-register them in the manifest, which then shows as a git diff. Review and commit or discard that diff deliberately; never edit source PDF hashes to make a diff go away. The 2026-12-25 full rebuild re-registered all derived hashes this way (recorded in the manifest warnings and `ocr.*.lastRebuilt`); the original mixed 200/300 DPI images, TSV coordinate outputs, and `ocr_document` errata markdown were not reproduced. Source PDF hashes, page numbering, and all transcribed factual data in `src/scenario/` are unaffected.

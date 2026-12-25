@@ -121,8 +121,8 @@ async function main() {
       await verifyPng(page);
       await verifyFile(page.text, page.textBytes, page.textSha256);
       if (page.ocrTextEmpty) {
-        if (page.page !== 189 || page.textBytes !== 0 || !page.requiresVisualTranscription) {
-          throw new TypeError(`unexpected empty OCR page ${page.page}`);
+        if (!page.requiresVisualTranscription) {
+          throw new TypeError(`empty OCR page ${page.page} is not flagged for visual transcription`);
         }
       } else if (page.textBytes === 0) {
         throw new TypeError(`empty OCR text on page ${page.page}`);

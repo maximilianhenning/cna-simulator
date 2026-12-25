@@ -35,15 +35,16 @@ const manifest = JSON.parse(readFileSync(path.join(process.cwd(), 'docs', 'sourc
 
 test('source cache manifest registers all supplied PDFs and complete page sequences', () => {
   assert.equal(manifest.format, 'cna-source-cache-manifest-v1');
-  assert.deepEqual(manifest.sources.map(source => source.sourceId), ['S1', 'S2', 'S6.1', 'S6.2', 'S6.3', 'S6.4', 'S6.5', 'S6.6', 'S6.7', 'S6.8', 'S6.9', 'S6.10']);
-  assert.deepEqual(manifest.sources.map(source => source.pageCount), [192, 4, 47, 48, 20, 16, 32, 36, 2, 13, 6, 5]);
+  assert.deepEqual(manifest.sources.map(source => source.sourceId), ['S1', 'S2', 'S4', 'S6.1', 'S6.2', 'S6.3', 'S6.4', 'S6.5', 'S6.6', 'S6.7', 'S6.8', 'S6.9', 'S6.10']);
+  assert.deepEqual(manifest.sources.map(source => source.pageCount), [192, 4, 4, 47, 48, 20, 16, 32, 36, 2, 13, 6, 5]);
   assert.deepEqual(manifest.rulebookPages.map(page => page.page), Array.from({ length: 192 }, (_, index) => index + 1));
   assert.deepEqual(manifest.errataPages.map(page => page.page), [1, 2, 3, 4]);
   assert.equal(manifest.sources[0]?.url, 'https://www.spigames.net/PDFv2/CampaignNorthAfrica.pdf');
   assert.equal(manifest.sources[1]?.url, 'https://www.spigames.net/db_pages/ERR_CampaignforNorthAfrica.pdf');
+  assert.equal(manifest.sources[2]?.url, 'https://grognard.com/scans/CNA%20Addenda%20Sep%2079.pdf');
   assert.deepEqual(manifest.components.map(component => component.componentId), [
     'land-rules', 'air-rules', 'scenarios', 'charts-both-players', 'charts-commonwealth',
-    'charts-axis', 'log-sheets', 'log-sheets-one-per-page', 'counters', 'maps',
+    'charts-axis', 'log-sheets', 'log-sheets-one-per-page', 'counters', 'maps', 'addenda-sep-1979',
   ]);
   for (const component of manifest.components) {
     assert.deepEqual(
@@ -74,6 +75,11 @@ test('source cache manifest keeps raw sources local and marks visual transcripti
   const emptyPages = manifest.rulebookPages.filter(page => page.ocrTextEmpty);
   assert.deepEqual(emptyPages.map(page => page.page), [189]);
   assert.equal(emptyPages[0]?.requiresVisualTranscription, true);
+  for (const page of manifest.rulebookPages) {
+    if (page.ocrTextEmpty) {
+      assert.equal(page.requiresVisualTranscription, true, `rulebook page ${page.page}`);
+    }
+  }
   assert.equal(manifest.rulebookPages[180]?.requiresVisualTranscription, false);
   assert.equal(manifest.rulebookPages[181]?.requiresVisualTranscription, true);
   assert.equal(manifest.rulebookPages[191]?.requiresVisualTranscription, true);

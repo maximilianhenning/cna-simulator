@@ -10,7 +10,12 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/*.test.js",
-    "verify:sources": "node scripts/verify-source-cache.mjs"
+    "verify:sources": "node scripts/verify-source-cache.mjs",
+    "cache:fetch": "node scripts/build-component-cache.mjs fetch",
+    "cache:ocr": "node scripts/build-component-cache.mjs ocr",
+    "cache:merge": "node scripts/build-component-cache.mjs merge",
+    "cache:rebuild-derived": "node scripts/build-component-cache.mjs rebuild-derived",
+    "cache:rebuild": "npm run cache:fetch && npm run cache:ocr && npm run cache:merge && npm run cache:rebuild-derived && npm run verify:sources"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
