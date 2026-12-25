@@ -207,7 +207,7 @@ Visual verification of contact sheets measured classifier precision:
 
 Consequence: programmatic classes are a **triage aid, not canonical data**. Only
 visually confirmed hexes are committed, in `src/scenario/map-terrain.ts`
-(`MAP_TERRAIN_VERIFIED`, 51 pilot hexes on Map C: 23 desert, 6 clear, 5 salt-marsh,
+(`MAP_TERRAIN_VERIFIED`, 85 pilot hexes on Map C: 45 desert, 16 clear, 7 salt-marsh,
 6 rough, 5 coast, 6 sea), each with verification method, date, and source. City
 hexes (Tobruk C4807, Bardia C4321, Sollum C4021) remain untranscribed pending
 holding-box reading. Classifier corrections observed during verification
@@ -226,6 +226,9 @@ printed number) resolved all three: C0231 = Clear (channels belong to neighbors)
 C0232 = Salt Marsh, C0233 = Salt Marsh. **Workflow rule: confirm every non-Clear
 or conflicting hex with a contextual crop that shows the printed number and the
 hex boundaries; never record terrain from a tight label-centered crop alone.**
-The verified column-02 eastward transect on Map C now reads: Desert rows 01–23,
-Clear rows 24–27, Salt Marsh rows 28–30, Clear row 31, Salt Marsh rows 32–33,
-Clear row 34.
+The verified eastward transects on Map C now read: column 02 = Desert rows
+01–23, Clear 24–27, Salt Marsh 28–30, Clear 31, Salt Marsh 32–33, Clear 34;
+column 03 = Desert rows 01–22, Clear 23–31, Salt Marsh 32–33, Clear 34. Five
+column-03 hexes initially read as ambiguous from contact sheets (C0323, C0324,
+C0328, C0330, C0331) were all confirmed Clear by high-zoom contextual crops —
+neighboring terrain had bled into the tight crops.
