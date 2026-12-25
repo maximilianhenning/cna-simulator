@@ -8,8 +8,9 @@ Accessed 2026-12-24. This project targets the original SPI *The Campaign for Nor
 - The official Decision Games P3034 page was reopened on 2026-12-24. It again describes a redesigned, streamlined successor at “design stage,” with command-and-control cards and revised air/OOB systems; it supplies no original CNA mechanics.
 - S1/S2/S4 remain community-hosted sources with unverified distribution rights. Their existing factual transcriptions are retained with their limitations, but they are not an authoritative basis for silently filling the large remaining rules gaps.
 - The user subsequently supplied the S1/S2 URLs directly and directed that they be OCRed and cached for continuing factual transcription. Both documents are now downloaded and OCRed in the reusable local cache described in [source-cache.md](source-cache.md); raw scans and transcripts remain untracked.
-- **Remaining source blocker:** the S5 later-errata lead and any other applicable addenda must be resolved, and the community-hosting provenance limitation remains documented. The newly cached S1/S2 materials remove the repeated-access problem but do not establish rights-holder authorization or later-errata completeness.
+- **Historical note (superseded 2026-12-25):** an earlier revision called the S5 later-errata lead a remaining source blocker. The user waived S5 on 2026-12-25 (SI-013); see the bullet below. The community-hosting provenance limitation remains documented. The cached S1/S2 materials remove the repeated-access problem but do not establish rights-holder authorization or later-errata completeness.
 - **Rechecked 2026-12-25:** the spigames.net rules-downloads page (https://www.spigames.net/rules_downloads.htm) lists a ten-file split component set for CNA, now registered as S6 below and cached locally with per-page OCR. That page contains no CNA errata links (its errata links cover other games), so the S5 lead remains unresolved.
+- **S5 waived by user decision, 2026-12-25:** the user confirmed they cannot locate S5 either and directed the project to proceed without it. Recorded as project decision SI-013 in [source-issues.md](source-issues.md): the canonical baseline is S1 + S2/S4 (September 1979), and later-errata completeness is an accepted documented limitation, not official errata. The community-hosting provenance limitation remains documented.
 
 ## Primary sources
 
@@ -80,15 +81,15 @@ Important primary-text locations:
 - **Retrieval:** originally supplied as a one-session user upload because the web reader could not open the public URL. **Since 2026-12-25 the public URL downloads successfully via curl** and the PDF is registered in the source cache manifest (SHA-256 `293537c9…`, 4 pages) with a full derived OCR cache, so it no longer depends on a user upload. Content was spot-checked against the prior session's descriptions (page 1 title, page 3 Sirte OA sheet, page 4 remaining addenda including Case 56.29); byte-identity with the earlier user upload cannot be proven, but the content matches. The upload and page images are not committed.
 - **Use:** Complete September 1979 corrections plus the omitted OA sheets referenced by Case 4.44b. Where S2 and S4 overlap, S4 is the complete copy used for verification.
 - **Verification:** OCR covered all four pages; all four rendered pages were visually inspected. Page 3 contains Sirte and Marmarica; page 4 contains Cirene and the remaining addenda. The 43 OA rows are transcribed as factual data in `src/scenario/italian-oa.ts`. Case 8.37 on PDF page 1 supplies the canonical track-cost and Major City/Swamp footnote corrections transcribed in `src/scenario/terrain.ts`. Cases 29.1 and 29.61 on PDF page 2 were separately checked for the weather-chart conflict recorded as SI-007.
-- **Limitation:** Community-hosting provenance is unverified, as with S1/S2. The S5 lead below means later addenda or errata may exist and must be resolved before canonical completion.
+- **Limitation:** Community-hosting provenance is unverified, as with S1/S2. The S5 lead below means later addenda or errata may exist; the user waived that gap on 2026-12-25 (SI-013), so it is an accepted limitation rather than a completion blocker.
 
-### S5 — Later errata lead in *Strategy & Tactics* #78 — NOT RETRIEVED
+### S5 — Later errata lead in *Strategy & Tactics* #78 — NOT RETRIEVED; WAIVED BY USER DECISION (SI-013)
 
 - **Title:** “Errata / Addenda Available Updates”
 - **Publisher/origin:** SPI, *Strategy & Tactics* #78, January/February 1980, page 37; author listed as Eric Goldberg
 - **Discovery URL:** https://www.spigames.net/campaign_for_north_africa.htm (N1 article index)
 - **Use:** Source-discovery lead only. The accessible N1 page lists the article but does not link its text, and the site's errata menu links only the September 1979 CNA errata (S2). Searches did not locate an accessible copy of this article.
-- **Verification/status:** Bibliographic lead verified against N1; article contents, exact CNA corrections, and canonical applicability are **unverified**. No rule or data in the repository is sourced to S5. This is an open canonical-source blocker, not evidence that the article contains no applicable corrections.
+- **Verification/status:** Bibliographic lead verified against N1; article contents, exact CNA corrections, and canonical applicability are **unverified**. No rule or data in the repository is sourced to S5. On 2026-12-25 the user directed the project to proceed without S5 (project decision SI-013 in [source-issues.md](source-issues.md)); it is an accepted limitation, not evidence that the article contains no applicable corrections, and not a completion blocker.
 
 ### S6 — Split component scans, spigames.net downloads page (added 2026-12-25)
 
@@ -96,7 +97,7 @@ Important primary-text locations:
 - **Verification (2026-12-25):** all ten PDFs downloaded successfully; SHA-256 hashes, byte sizes, and page counts are registered in `docs/source-cache-manifest.json`; every page was rendered at 200 DPI and OCRed (Tesseract 5.5.0, eng) into the local cache described in [source-cache.md](source-cache.md). The PDFs are image-only scans with no text layer. Page counts match the S1 component breakdown (for example, Land Rules = 47 pages = S1 PDF pages 1–47), so these files are the **same original printing divided into separate components** — duplicate-printing cross-checks, not errata-integrated editions. No mechanics have been transcribed from S6 yet.
 - **Use:** substantially easier visual transcription of maps, counters, and charts than the 129 MiB combined scan, and duplicate-printing comparison for OCR ambiguities (transcription rule 5 in this document).
 - **Known scan defects:** S6.7 composite log-sheet pages mix orientations within a page (top half upside down; OCR partially garbled, pages flagged for visual transcription; the S6.8 one-per-page variant is upright). S6.10 map pages are rotated and flagged for visual transcription. Details in [source-cache.md](source-cache.md#known-s6-scan-orientation-defects-found-2026-12-25).
-- **Limitation:** same community-hosting provenance as S1/S2/S4; no rights-holder authorization established. S6 does not resolve the S5 later-errata blocker.
+- **Limitation:** same community-hosting provenance as S1/S2/S4; no rights-holder authorization established. S6 does not resolve the S5 later-errata gap, which the user waived on 2026-12-25 (SI-013).
 
 | Source ID | Component | URL | Pages |
 | --- | --- | --- | --- |

@@ -28,7 +28,7 @@ Status meanings:
 - **Optional—not canonical:** an abstraction or alternate scenario not selected for the requested canonical full campaign. This is not an implemented feature.
 - **Reference only:** introductory, concluding, or alternate-scenario material with no independent canonical mechanic.
 
-Provisional canonical interpretation for the requested simulator: original SPI 1979 rules plus September 1979 errata; full campaign from Game-Turn 1, Operations Stage 1 (third week of September 1940), using Section 60 setup; complete Land + Air + Logistics games without substituting the abstract supply/air systems; three Operations Stages per Game-Turn; termination under Section 64. Optional abstractions in Sections 32, 47, and 58 and alternate start/scenario groups are not canonical shortcuts. This baseline remains provisional because the S5 January/February 1980 errata lead has not been retrieved and checked.
+Provisional canonical interpretation for the requested simulator: original SPI 1979 rules plus September 1979 errata; full campaign from Game-Turn 1, Operations Stage 1 (third week of September 1940), using Section 60 setup; complete Land + Air + Logistics games without substituting the abstract supply/air systems; three Operations Stages per Game-Turn; termination under Section 64. Optional abstractions in Sections 32, 47, and 58 and alternate start/scenario groups are not canonical shortcuts. The S5 January/February 1980 later-errata lead was waived by user decision on 2026-12-25 (SI-013 in [source-issues.md](source-issues.md)); later-errata completeness is an accepted documented limitation, so this baseline is canonical for the project unless S5 content surfaces later.
 
 Source references use the PDF page numbers registered in [sources.md](sources.md). Every implementation task must expand the relevant section into individual cases/charts and add code and test links before it can be marked complete.
 
@@ -100,7 +100,7 @@ Source references use the PDF page numbers registered in [sources.md](sources.md
 | 64.0 Overall campaign | S1 PDF 88–89; S2 case 63 where applicable | **111 turns, Section 60 start, termination and victory** | `src/scenario/campaign.ts`: 64.2–64.3, 64.73–64.76 data/pure helpers only | `test/campaign-rules.test.ts`: S1 64 boundaries/data | In progress; no engine termination or supply tracing |
 | 65.0 Conclusion | S1 PDF 89 | No independent mechanic | — | — | Reference only |
 | September 1979 errata/addenda | S2/S4, all case references | Corrections overlay every affected area | `src/scenario/italian-oa.ts`: 4.44b OA sheets; other corrections pending | `test/italian-oa.test.ts` | In progress |
-| Later errata/addenda | S5 lead: *Strategy & Tactics* #78, Jan/Feb 1980, p. 37; article text not retrieved | Must be obtained and checked before canonical completion | — | — | **Open source blocker; no mechanics sourced** |
+| Later errata/addenda | S5 lead: *Strategy & Tactics* #78, Jan/Feb 1980, p. 37; article text not retrieved | Waived by user decision 2026-12-25 (SI-013); accepted limitation, overlay if content surfaces | — | — | **Waived (SI-013); no mechanics sourced** |
 
 ## Required case-level expansion
 
@@ -115,7 +115,7 @@ Before any section can be marked implemented, its row must be replaced or supple
 ## Validation gates
 
 - [ ] Complete maps, counters, OA/arrival charts, and Section 60 setup transcribed and independently checked.
-- [ ] September 1979 errata overlaid and later errata research resolved.
+- [ ] September 1979 errata overlaid; later-errata research closed by user waiver SI-013 (2026-12-25).
 - [ ] Every canonical case/chart linked to code and tests above.
 - [ ] Human and AI actions share one legal-action generator and validator.
 - [ ] Versioned checkpoints, seeded RNG, append-only events, and divergence-checking replay implemented.

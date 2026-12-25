@@ -96,6 +96,14 @@ Under the user's standing direction, unclear primary data is first checked again
 - **Project decision:** use the minefield-specific **Case 26.24** rates for canonical play: engineers pay **0 additional CP for a friendly minefield and 4 CP for an enemy minefield**, regardless of motorization. Other units use the Case 8.37 chart rates. This is an independent project decision under the user's standing direction, **not official errata**.
 - **Current handling:** `minefieldEntryAdditionalCp()` implements the selected rates while `TERRAIN_PROJECT_RULINGS['SI-012']` preserves the Case 6.3 and Case 23.21 alternatives and the inaccessible-thread limitation. `test/terrain.test.ts` covers engineer and non-engineer, friendly and enemy, and motorized and non-motorized cases. This is an entry-cost helper only; movement legality, minefield effects, removal, and engine integration remain unimplemented.
 
+## SI-013 — Later errata (S5, *Strategy & Tactics* #78) unavailable — RESOLVED BY USER-DIRECTED PROJECT DECISION
+
+- **Issue:** the N1 article index lists later CNA errata in *Strategy & Tactics* #78 (January/February 1980), page 37, "Errata / Addenda Available Updates" by Eric Goldberg (source S5). The article text could not be located through any accessible source despite repeated searches across sessions (spigames.net errata menu and downloads page, web searches). Its contents and applicability are unverified.
+- **User direction, 2026-12-25:** the user stated they cannot find S5 anywhere either and directed the project to **proceed without it**.
+- **Project decision:** the canonical rules baseline is the original SPI 1979 printing (S1) plus the September 1979 errata/addenda (S2/S4). Later-errata completeness is an **accepted, documented limitation**, not a resolved question. This is a user-directed project decision, **not official errata**, and must never be presented as evidence that no later corrections exist.
+- **Current handling:** S5 is no longer a completion blocker. docs/sources.md and docs/rules-coverage.md record the waiver. If S5 content is discovered later, it must be overlaid as errata with full source references and any affected transcriptions re-checked.
+- **Residual risk:** any mechanics altered by the missing later errata would be implemented from the September 1979 baseline until such content surfaces.
+
 ## Sequence printing resolutions
 
 These are not independent rule changes:
