@@ -207,7 +207,7 @@ Visual verification of contact sheets measured classifier precision:
 
 Consequence: programmatic classes are a **triage aid, not canonical data**. Only
 visually confirmed hexes are committed, in `src/scenario/map-terrain.ts`
-(`MAP_TERRAIN_VERIFIED`, 35 pilot hexes on Map C: 12 desert, 4 clear, 2 salt-marsh,
+(`MAP_TERRAIN_VERIFIED`, 51 pilot hexes on Map C: 23 desert, 6 clear, 5 salt-marsh,
 6 rough, 5 coast, 6 sea), each with verification method, date, and source. City
 hexes (Tobruk C4807, Bardia C4321, Sollum C4021) remain untranscribed pending
 holding-box reading. Classifier corrections observed during verification
@@ -215,3 +215,17 @@ holding-box reading. Classifier corrections observed during verification
 rough→clear, C0814/C0904 rough→desert, C0233 clear→desert, C0228/C0230
 clear→salt-marsh) are recorded here so future sessions can improve the
 classifier thresholds rather than repeat the mistakes.
+
+### Verification method lesson (2026-12-25)
+
+Tight contact-sheet crops centered on label positions produced several wrong or
+conflicting reads (C0232 read as Desert, C0233 read as both Desert and Salt Marsh,
+C0231 uncertain). Re-reading the same hexes as **high-zoom contextual crops**
+(±160 px around the predicted position, 3× upscale, showing grid lines and the
+printed number) resolved all three: C0231 = Clear (channels belong to neighbors),
+C0232 = Salt Marsh, C0233 = Salt Marsh. **Workflow rule: confirm every non-Clear
+or conflicting hex with a contextual crop that shows the printed number and the
+hex boundaries; never record terrain from a tight label-centered crop alone.**
+The verified column-02 eastward transect on Map C now reads: Desert rows 01–23,
+Clear rows 24–27, Salt Marsh rows 28–30, Clear row 31, Salt Marsh rows 32–33,
+Clear row 34.

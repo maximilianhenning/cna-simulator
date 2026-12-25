@@ -21,7 +21,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--colors", required=True)
     parser.add_argument("--image", required=True)
-    parser.add_argument("--class", dest="klass", required=True)
+    parser.add_argument("--class", dest="klass", default=None)
+    parser.add_argument("--hexes", default=None, help="comma-separated explicit hex IDs (overrides --class)")
     parser.add_argument("--limit", type=int, default=12)
     parser.add_argument("--out", required=True)
     parser.add_argument("--half-w", type=int, default=45)
@@ -30,9 +31,19 @@ def main():
     args = parser.parse_args()
 
     data = json.loads(Path(args.colors).read_text())
-    cells = [c for c in data["cells"] if c["class"] == args.klass][: args.limit]
+    if args.hexes:
+        wanted = [h.strip().upper() for h in args.hexes.split(",") if h.strip()]
+        by_id = {c["hexId"]: c for c in data["cells"]}
+        cells = [by_id[h] for h in wanted if h in by_id]
+        missing = [h for h in wanted if h not in by_id]
+        if missing:
+            print(f"warning: not in colors file: {missing}")
+    else:
+        if not args.klass:
+            raise SystemExit("either --class or --hexes is required")
+        cells = [c for c in data["cells"] if c["class"] == args.klass][: args.limit]
     if not cells:
-        raise SystemExit(f"no cells of class {args.klass}")
+        raise SystemExit("no cells selected")
 
     image = Image.open(args.image).convert("RGB")
     cw, ch = args.half_w * 2, args.half_h * 2
@@ -51,7 +62,8 @@ def main():
     sheet = sheet.resize((sheet.size[0] * 2, sheet.size[1] * 2), Image.LANCZOS)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     sheet.save(args.out)
-    print(f"wrote {args.out}: {len(cells)} cells of class {args.klass}, sheet {sheet.size}")
+    label = args.klass if not args.hexes else "explicit list"
+    print(f"wrote {args.out}: {len(cells)} cells ({label}), sheet {sheet.size}")
 
 
 if __name__ == "__main__":
