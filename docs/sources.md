@@ -7,7 +7,8 @@ Accessed 2026-12-24. This project targets the original SPI *The Campaign for Nor
 - **Rechecked 2026-12-24:** searches for the original 1979 rulebook, publisher-hosted errata, and later 1980–1981 addenda located no rights-holder-hosted complete source. They did locate a previously unrecorded later-errata lead: the N1 article index lists *Strategy & Tactics* #78 (January/February 1980), page 37, “Errata / Addenda Available Updates,” by Eric Goldberg. The article text was not available through the accessible index, so its contents and applicability are unverified and no mechanics were taken from it.
 - The official Decision Games P3034 page was reopened on 2026-12-24. It again describes a redesigned, streamlined successor at “design stage,” with command-and-control cards and revised air/OOB systems; it supplies no original CNA mechanics.
 - S1/S2/S4 remain community-hosted sources with unverified distribution rights. Their existing factual transcriptions are retained with their limitations, but they are not an authoritative basis for silently filling the large remaining rules gaps.
-- **Current blocker:** completing the canonical simulator requires a legally obtained complete copy of the original rules, maps, counters, charts, OA/arrival tables, and all applicable errata, or an authorized URL to those materials. Without that input, implementing the missing mechanics would require invention or unauthorized source use.
+- The user subsequently supplied the S1/S2 URLs directly and directed that they be OCRed and cached for continuing factual transcription. Both documents are now downloaded and OCRed in the reusable local cache described in [source-cache.md](source-cache.md); raw scans and transcripts remain untracked.
+- **Remaining source blocker:** the S5 later-errata lead and any other applicable addenda must be resolved, and the community-hosting provenance limitation remains documented. The newly cached S1/S2 materials remove the repeated-access problem but do not establish rights-holder authorization or later-errata completeness.
 
 ## Primary sources
 
@@ -20,7 +21,7 @@ Accessed 2026-12-24. This project targets the original SPI *The Campaign for Nor
 - **Host:** spigames.net, a community SPI resource; this is not represented here as rights-holder hosting
 - **Format:** 192-page scanned PDF, 129 MiB; PDF creation metadata dated 2014-08-03
 - **Use:** Primary rule and scenario text, charts, order of battle, counters, logs, and maps. Only factual data required for simulation may be transcribed into the repository. The PDF, page images, OCR output, and substantial rule text are not committed.
-- **Verification:** Downloaded successfully and page count/bookmarks inspected. OCR covered PDF pages 1–180. Maps and counters require visual transcription because OCR is not reliable for their graphics and dense tables.
+- **Verification:** Downloaded successfully and page count/bookmarks inspected. Earlier OCR covered PDF pages 1–180; the reusable local cache now covers all 192 pages with per-page images, text, original-page mapping, and SHA-256 hashes. Page 189 is Map B and has no OCR text, so it is explicitly flagged for visual transcription. Maps, counters, and dense tables still require visual verification; see [source-cache.md](source-cache.md) and `docs/source-cache-manifest.json`.
 - **Access/provenance limitation:** No rights-holder authorization statement was established during research. The original SPI text is primary source material, but the community host's distribution rights are unverified. No access control was bypassed. Canonical completion requires this provenance limitation to remain documented and all transcribed values to be checked against the page images.
 
 PDF bookmark/page map:
@@ -58,7 +59,7 @@ Important primary-text locations:
 - **Publisher/origin:** Original SPI errata text hosted by spigames.net
 - **URL:** https://www.spigames.net/db_pages/ERR_CampaignforNorthAfrica.pdf
 - **Use:** Authoritative corrections and clarifications to S1. Errata identifiers refer to the original case numbers.
-- **Verification:** Full text was readable; the PDF has four pages and all page images were inspected. Corrections must be overlaid on transcribed data and mechanics, with both base and errata references retained.
+- **Verification:** Full text was readable; the PDF has four pages and all page images were inspected in the earlier source pass. The reusable local cache now also contains all four OCR page transcripts and the combined transcript, with hashes in `docs/source-cache-manifest.json`. Corrections must be overlaid on transcribed data and mechanics, with both base and errata references retained.
 - **Limitation:** The same community-hosting provenance limitation as S1 applies. This copy is an incomplete duplicate of the September 1979 addenda: Case 4.44b refers to omitted Sirte/Cirene/Marmarica OA sheets that are not present here or in S1. The complete user-supplied S4 copy contains them; see [source-issues.md](source-issues.md).
 
 ### S3 — Current rights-holder product page

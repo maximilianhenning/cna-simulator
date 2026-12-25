@@ -15,14 +15,15 @@ npm run typecheck
 npm run build
 ```
 
-`npm test` builds the project and runs the Node test suite. At the current handoff, these checks cover the generic engine, synthetic autonomous/batch runs, and the isolated scenario helpers; they do not demonstrate full-campaign correctness.
+`npm test` builds the project and runs the Node test suite. At the current handoff, these checks cover the generic engine, synthetic autonomous/batch runs, and the isolated scenario helpers; they do not demonstrate full-campaign correctness. When the local source cache is present, `npm run verify:sources` also verifies all cached source PDFs, page images, and OCR outputs against the tracked hash manifest.
 
 ## Documentation
 
 - [Source registry and access limitations](docs/sources.md)
+- [Reusable local source cache](docs/source-cache.md)
 - [Rules coverage and validation gates](docs/rules-coverage.md)
 - [Source ambiguities and project rulings](docs/source-issues.md)
 - [Engine architecture and current boundaries](docs/architecture.md)
 - [Autonomous batch metrics and limitations](docs/balance-reporting.md)
 
-The immediate canonical-completion blocker is access to a legally obtained complete original ruleset and components, including all applicable errata. See [Authoritative-access status](docs/sources.md#authoritative-access-status). Missing official mechanics will not be replaced with invented rules or a reduced scenario.
+The user-supplied S1/S2 documents now have a reusable local OCR cache with a tracked integrity manifest. Canonical completion still requires visual transcription of the complete components and resolution of later errata, including the S5 lead. See [Authoritative-access status](docs/sources.md#authoritative-access-status). Missing official mechanics will not be replaced with invented rules or a reduced scenario.
