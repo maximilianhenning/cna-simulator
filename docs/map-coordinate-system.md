@@ -125,3 +125,54 @@ All four readable maps show **rows 1–34** (east–west extent ≈34 hexes), in
 confirming the S1 PDF 71 air-distance example's 33-hex legs between same-numbered
 hexes on adjacent maps. Extracted JSON includes predicted pixel positions for every
 cell, enabling targeted image crops for the remaining visual terrain transcription.
+
+## Terrain Key (transcribed 2026-12-25, `src/scenario/terrain-key.ts`)
+
+The map's printed **TERRAIN KEY** is on Map A (S6.10 PDF 1 at approximately
+x 5300–7063, y 1500–3400 in the 90°-clockwise view; duplicate printing on S1 PDF 188
+confirmed present with the same entries). All 32 entries are transcribed in
+`src/scenario/terrain-key.ts` with symbol descriptions and links to TEC terrain IDs.
+Headline mappings:
+
+- **Clear** = plain cream hex (covers most of the map); **Desert** = golden yellow
+  with darker orange patches (soft sand, TEC breakdown 24) — the two are easily
+  confused and must not be merged.
+- **Rock/Gravel** = cream with pebble-circle stipple (TEC "Gravel"); **Rough** =
+  brown/olive with cream patches; **Mountain** = brown/olive with gray-tan silhouette.
+- **Sea** = solid light blue; **Coast** = wavy split blue/cream (water side is
+  image-right = north); **Port** = blue with circled anchor; **Major City** = cream
+  with blue-gray blocks; **Village/Bir** = single blue dot; **Oasis** = blue palms
+  over a water patch.
+- Lines: Road = double solid black; Unfinished Road = double dashed black; Track =
+  single thick dashed black; Railroad = blue with cross-ties.
+- Edges: Ridge = brown/gold band; Escarpment = dark stippled band; Slope = brown
+  dotted band; Wadi = green wavy band; Major/Minor River = wide/narrow blue wavy.
+- Facilities: Airfield = blue triangle; Flying Boat Basin = anchor + triangle;
+  Flying Boat Alighting Area = anchor + crossed strokes; Training Area = three
+  infantry figures; Off Map Airbases = two joined rectangles.
+
+The margin next to the key also carries a full printed copy of the Terrain Effects
+Chart (Case 8.37) with CP costs, breakdown values, combat adjustments, and stacking
+limits — a duplicate printing useful for cross-checking `src/scenario/terrain.ts`.
+
+## Color-sampling feasibility (2026-12-25, findings for future sessions)
+
+- Sampling dominant colors at extracted lattice positions works mechanically, but
+  the extracted cells are **biased toward labeled land hexes**: sea hexes and city
+  hexes (Tobruk C4807, Bardia C4321, …) carry name labels instead of numbers and are
+  absent from the extraction, so a naive per-cell color census returns ~99.8% cream
+  (Clear) — a sampling bias, not a map property.
+- Lattice points are label positions, not guaranteed hex centers; an overlay check
+  showed most markers inside the correct hex but a few near edges (e.g. 4107, 4007,
+  4609). Color sampling should use small interior patches and treat edge cases as
+  ambiguous.
+- Clear vs Rock/Gravel vs Salt Marsh share cream base colors and are distinguished
+  by **pattern** (plain vs pebble stipple vs branching yellow channels), not color
+  alone; Desert vs Clear is a color/pattern distinction (golden + orange patches vs
+  plain cream). Reliable per-hex terrain classification therefore needs pattern
+  analysis or visual reading, not just color histograms.
+- Recommended pipeline for the bulk work: enumerate the full lattice per map from
+  the fitted model (including unlabeled sea/city cells), crop each hex interior,
+  classify broad color classes programmatically, then visually verify every
+  non-Clear hex and all linear features (roads, rail, tracks, wadis, escarpments)
+  against the Terrain Key above.
