@@ -176,3 +176,42 @@ limits — a duplicate printing useful for cross-checking `src/scenario/terrain.
   classify broad color classes programmatically, then visually verify every
   non-Clear hex and all linear features (roads, rail, tracks, wadis, escarpments)
   against the Terrain Key above.
+
+## Visual verification workflow and pilot results (2026-12-25)
+
+Tools (tracked, reproducible):
+
+- `scripts/sample-hex-colors.py` — enumerates the FULL lattice from a grid JSON
+  (including unlabeled sea/city cells), samples an interior patch per cell, and
+  classifies broad color classes (sea, coast-mixed, desert-golden, rough-brown,
+  vegetation, clear-cream, dark-urban, mixed). Python + Pillow/numpy are used
+  because the Node stack has no image library and new dependencies are prohibited.
+- `scripts/make-hex-contact-sheet.py` — builds labeled contact sheets of
+  hex-interior crops per class for visual verification (review aids only, never
+  committed).
+
+Map C full-lattice classification (1,938 cells): clear-cream 1,346; sea 183;
+desert-golden 175; rough-brown 97; mixed 96; coast-mixed 41. Anchor checks behaved
+sensibly (sea hexes 91–99.8% blue; city hexes Tobruk/Bardia/Sollum correctly flag
+as mixed).
+
+Visual verification of contact sheets measured classifier precision:
+
+| Class | Sample | Confirmed | Notes |
+| --- | --- | --- | --- |
+| desert-golden | 12 | 12 | C0201–C0212 all confirmed Desert (Libyan Sand Sea edge) |
+| sea | 8 | 6 | C4022/C4027 are actually Coast (boundary contamination) |
+| coast-mixed | 8 | 5 | C4324/C4524 actually Sea; C4723 actually Clear |
+| rough-brown | 12 | 6–9 | C0808 actually Clear; C0814/C0904 actually Desert; Mountain not distinguishable from crops |
+| clear-cream | 8 | 4 | C0228/C0230 actually Salt Marsh; C0233 actually Desert; C0231 uncertain |
+
+Consequence: programmatic classes are a **triage aid, not canonical data**. Only
+visually confirmed hexes are committed, in `src/scenario/map-terrain.ts`
+(`MAP_TERRAIN_VERIFIED`, 35 pilot hexes on Map C: 12 desert, 4 clear, 2 salt-marsh,
+6 rough, 5 coast, 6 sea), each with verification method, date, and source. City
+hexes (Tobruk C4807, Bardia C4321, Sollum C4021) remain untranscribed pending
+holding-box reading. Classifier corrections observed during verification
+(C4022/C4027 sea→coast, C4324/C4524 coast→sea, C4723 coast→clear, C0808
+rough→clear, C0814/C0904 rough→desert, C0233 clear→desert, C0228/C0230
+clear→salt-marsh) are recorded here so future sessions can improve the
+classifier thresholds rather than repeat the mistakes.
