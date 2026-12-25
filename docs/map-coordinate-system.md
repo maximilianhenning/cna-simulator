@@ -80,3 +80,48 @@ Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
   table as complete map content.
 - Full per-hex terrain transcription of all five maps remains outstanding (Phase 1
   bulk work); only the location registry and grid semantics are implemented so far.
+
+## Grid-label extraction tool (added 2026-12-25)
+
+`scripts/extract-map-grid.mjs` semi-automates grid skeleton extraction from the
+cached map scans. It OCRs a map image (Tesseract sparse-text TSV), robustly fits the
+decoded lattice, and writes annotated per-cell JSON to `.cache/cna-sources/grid/<section>.json`
+(untracked working data):
+
+```sh
+node scripts/extract-map-grid.mjs --section C \
+  --image .cache/cna-sources/ocr/components/maps/images/page-0003.png \
+  --rotate 90 [--scale 2] --out .cache/cna-sources/grid/C.json
+```
+
+Method and safeguards:
+
+- **x lattice**: robust median-based fit of image-x against the first pair
+  (≈108 px/column at 200 DPI, ≈216 px at 2× scale).
+- **y lattice**: flat-top hexes offset alternate columns vertically by half a row, so
+  the fit uses per-parity intercepts; the row slope is grid-searched around
+  1.05–1.25 × the x slope (flat-top geometry predicts ≈1.155; measured ≈1.16 on
+  Maps C/E), scored by tight (25 px) inlier count then median residual.
+- **Margin-table rejection**: map margins are printed on the same lattice, so
+  position alone cannot separate margin references from grid labels. The tool
+  annotates every cell with `labelVerifiedByOcr` (printed value == lattice position
+  and grid-label text height ≤ 20 px × scale) and `needsVisualCheck`; mismatches,
+  large-text tokens, duplicates, and off-lattice tokens are listed separately.
+- **City hexes** (Tobruk, Bardia, Sollum, Sidi Barrani, …) carry name labels/holding
+  boxes instead of numbers, so they are absent from OCR extraction; their positions
+  are still predictable from the fitted lattice for visual verification.
+
+Results on 2026-12-25 (S6.10 scans, 90° clockwise rotation):
+
+| Map | Scale | Cells detected | OCR-verified | Fit median residual | Notes |
+| --- | --- | --- | --- | --- | --- |
+| A | 1× | 21 | 0 | 1.9 px | scan yields almost no readable grid labels; visual transcription required |
+| B | 1× | 24 | 20 | 1.8 px | sparse but clean |
+| C | 1× | 909 | 883 | 2.5 px | columns 2–58, rows 1–34 |
+| D | 2× | 634 | 600 | 7.3 px | 2× upscale required for readable labels |
+| E | 1× | 560 | 540 | 2.1 px | columns 1–42, rows 1–34 |
+
+All four readable maps show **rows 1–34** (east–west extent ≈34 hexes), independently
+confirming the S1 PDF 71 air-distance example's 33-hex legs between same-numbered
+hexes on adjacent maps. Extracted JSON includes predicted pixel positions for every
+cell, enabling targeted image crops for the remaining visual terrain transcription.
