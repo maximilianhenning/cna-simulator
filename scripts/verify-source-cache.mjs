@@ -80,38 +80,80 @@ function assertPageSequence(pages, expectedCount, label) {
   });
 }
 
+async function verifyComponent(component) {
+  assertPageSequence(component.pages, component.pageCount, `component ${component.componentId}`);
+  for (const page of component.pages) {
+    await verifyPng(page);
+    await verifyFile(page.text, page.textBytes, page.textSha256);
+    if (page.ocrTextEmpty) {
+      if (!page.requiresVisualTranscription) {
+        throw new TypeError(`empty OCR page ${component.componentId}/${page.page} is not flagged for visual transcription`);
+      }
+    } else if (page.textBytes === 0) {
+      throw new TypeError(`empty OCR text on ${component.componentId} page ${page.page}`);
+    }
+  }
+  await verifyFile(component.ocr.transcript, undefined, component.ocr.transcriptSha256);
+}
+
 async function main() {
   if (manifest.format !== 'cna-source-cache-manifest-v1') {
     throw new TypeError('unsupported source cache manifest format');
   }
   assertPageSequence(manifest.rulebookPages, 192, 'rulebook');
   assertPageSequence(manifest.errataPages, 4, 'errata');
-  for (const source of manifest.sources) {
-    await verifyFile(source.file, source.bytes, source.sha256);
-  }
-  for (const page of manifest.rulebookPages) {
-    await verifyPng(page);
-    await verifyFile(page.text, page.textBytes, page.textSha256);
-    if (page.ocrTextEmpty) {
-      if (page.page !== 189 || page.textBytes !== 0 || !page.requiresVisualTranscription) {
-        throw new TypeError(`unexpected empty OCR page ${page.page}`);
-      }
-    } else if (page.textBytes === 0) {
-      throw new TypeError(`empty OCR text on page ${page.page}`);
-    }
-    if (page.tsv !== null) {
-      const info = await stat(cachePath(page.tsv));
-      if (info.size === 0) {
-        throw new TypeError(`empty TSV on page ${page.page}`);
-      }
+  const failures = [];
+  async function section(label, check) {
+    try {
+      await check();
+      console.log(`ok: ${label}`);
+    } catch (error) {
+      failures.push(`${label}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
-  for (const page of manifest.errataPages) {
-    await verifyFile(page.text, page.textBytes, page.textSha256);
+  await section('source PDFs', async () => {
+    for (const source of manifest.sources) {
+      await verifyFile(source.file, source.bytes, source.sha256);
+    }
+  });
+  await section('rulebook pages', async () => {
+    for (const page of manifest.rulebookPages) {
+      await verifyPng(page);
+      await verifyFile(page.text, page.textBytes, page.textSha256);
+      if (page.ocrTextEmpty) {
+        if (page.page !== 189 || page.textBytes !== 0 || !page.requiresVisualTranscription) {
+          throw new TypeError(`unexpected empty OCR page ${page.page}`);
+        }
+      } else if (page.textBytes === 0) {
+        throw new TypeError(`empty OCR text on page ${page.page}`);
+      }
+      if (page.tsv !== null) {
+        const info = await stat(cachePath(page.tsv));
+        if (info.size === 0) {
+          throw new TypeError(`empty TSV on page ${page.page}`);
+        }
+      }
+    }
+  });
+  await section('errata pages', async () => {
+    for (const page of manifest.errataPages) {
+      await verifyFile(page.text, page.textBytes, page.textSha256);
+    }
+  });
+  await section('rulebook and errata transcripts', async () => {
+    await verifyFile(manifest.ocr.rulebook.transcript, undefined, manifest.ocr.rulebook.transcriptSha256);
+    await verifyFile(manifest.ocr.errata.transcript, undefined, manifest.ocr.errata.transcriptSha256);
+  });
+  for (const component of manifest.components ?? []) {
+    await section(`component ${component.componentId}`, () => verifyComponent(component));
   }
-  await verifyFile(manifest.ocr.rulebook.transcript, undefined, manifest.ocr.rulebook.transcriptSha256);
-  await verifyFile(manifest.ocr.errata.transcript, undefined, manifest.ocr.errata.transcriptSha256);
-  console.log(`Verified ${manifest.sources.length} source PDFs, ${manifest.rulebookPages.length} rulebook pages, ${manifest.errataPages.length} errata pages, and both OCR transcripts.`);
+  if (failures.length > 0) {
+    for (const failure of failures) {
+      console.error(`FAILED ${failure}`);
+    }
+    throw new Error(`${failures.length} cache section(s) failed verification`);
+  }
+  console.log(`Verified ${manifest.sources.length} source PDFs, ${manifest.rulebookPages.length} rulebook pages, ${manifest.errataPages.length} errata pages, ${manifest.components?.length ?? 0} components, and all OCR transcripts.`);
 }
 
 try {

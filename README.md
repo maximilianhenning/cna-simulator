@@ -26,4 +26,4 @@ npm run build
 - [Engine architecture and current boundaries](docs/architecture.md)
 - [Autonomous batch metrics and limitations](docs/balance-reporting.md)
 
-The user-supplied S1/S2 documents now have a reusable local OCR cache with a tracked integrity manifest. Canonical completion still requires visual transcription of the complete components and resolution of later errata, including the S5 lead. See [Authoritative-access status](docs/sources.md#authoritative-access-status). Missing official mechanics will not be replaced with invented rules or a reduced scenario.
+The user-supplied S1/S2 documents have a reusable local OCR cache with a tracked integrity manifest, and the ten split component scans (S6) from the spigames.net downloads page are cached the same way. Canonical completion still requires visual transcription of the complete components and resolution of later errata, including the S5 lead. See [Authoritative-access status](docs/sources.md#authoritative-access-status). Missing official mechanics will not be replaced with invented rules or a reduced scenario.

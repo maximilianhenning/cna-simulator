@@ -9,6 +9,7 @@ Accessed 2026-12-24. This project targets the original SPI *The Campaign for Nor
 - S1/S2/S4 remain community-hosted sources with unverified distribution rights. Their existing factual transcriptions are retained with their limitations, but they are not an authoritative basis for silently filling the large remaining rules gaps.
 - The user subsequently supplied the S1/S2 URLs directly and directed that they be OCRed and cached for continuing factual transcription. Both documents are now downloaded and OCRed in the reusable local cache described in [source-cache.md](source-cache.md); raw scans and transcripts remain untracked.
 - **Remaining source blocker:** the S5 later-errata lead and any other applicable addenda must be resolved, and the community-hosting provenance limitation remains documented. The newly cached S1/S2 materials remove the repeated-access problem but do not establish rights-holder authorization or later-errata completeness.
+- **Rechecked 2026-12-25:** the spigames.net rules-downloads page (https://www.spigames.net/rules_downloads.htm) lists a ten-file split component set for CNA, now registered as S6 below and cached locally with per-page OCR. That page contains no CNA errata links (its errata links cover other games), so the S5 lead remains unresolved.
 
 ## Primary sources
 
@@ -89,6 +90,27 @@ Important primary-text locations:
 - **Use:** Source-discovery lead only. The accessible N1 page lists the article but does not link its text, and the site's errata menu links only the September 1979 CNA errata (S2). Searches did not locate an accessible copy of this article.
 - **Verification/status:** Bibliographic lead verified against N1; article contents, exact CNA corrections, and canonical applicability are **unverified**. No rule or data in the repository is sourced to S5. This is an open canonical-source blocker, not evidence that the article contains no applicable corrections.
 
+### S6 — Split component scans, spigames.net downloads page (added 2026-12-25)
+
+- **Discovery:** https://www.spigames.net/rules_downloads.htm, section "Rules for Campaign for North Africa". The all-in-one link there is the same file as S1; the ten component links below are additional files on the same community host.
+- **Verification (2026-12-25):** all ten PDFs downloaded successfully; SHA-256 hashes, byte sizes, and page counts are registered in `docs/source-cache-manifest.json`; every page was rendered at 200 DPI and OCRed (Tesseract 5.5.0, eng) into the local cache described in [source-cache.md](source-cache.md). The PDFs are image-only scans with no text layer. Page counts match the S1 component breakdown (for example, Land Rules = 47 pages = S1 PDF pages 1–47), so these files are the **same original printing divided into separate components** — duplicate-printing cross-checks, not errata-integrated editions. No mechanics have been transcribed from S6 yet.
+- **Use:** substantially easier visual transcription of maps, counters, and charts than the 129 MiB combined scan, and duplicate-printing comparison for OCR ambiguities (transcription rule 5 in this document).
+- **Known scan defects:** S6.7 composite log-sheet pages mix orientations within a page (top half upside down; OCR partially garbled, pages flagged for visual transcription; the S6.8 one-per-page variant is upright). S6.10 map pages are rotated and flagged for visual transcription. Details in [source-cache.md](source-cache.md#known-s6-scan-orientation-defects-found-2026-12-25).
+- **Limitation:** same community-hosting provenance as S1/S2/S4; no rights-holder authorization established. S6 does not resolve the S5 later-errata blocker.
+
+| Source ID | Component | URL | Pages |
+| --- | --- | --- | --- |
+| S6.1 | Land Game Rules | https://www.spigames.net/PDFv10/CNA_LandGameRules.pdf | 47 |
+| S6.2 | Air and Logistics Game Rules | https://www.spigames.net/PDFv10/CNA_AirGameRules.pdf | 48 |
+| S6.3 | Scenario Groups | https://www.spigames.net/PDFv10/CNA_Scenarios_DupFromAirRules.pdf | 20 |
+| S6.4 | Charts Common to Both Players | https://www.spigames.net/PDFv10/CNA_ChartsBothPlayers.pdf | 16 |
+| S6.5 | Commonwealth Charts | https://www.spigames.net/PDFv10/CNA_ChartsCWPlayer.pdf | 32 |
+| S6.6 | Axis Charts | https://www.spigames.net/PDFv10/CNA_ChartsAxisPlayer.pdf | 36 |
+| S6.7 | Log and Control Sheets (composite) | https://www.spigames.net/PDFv10/CNA_Charts_LogSheets.pdf | 2 |
+| S6.8 | Log Sheets, one per page | https://www.spigames.net/PDFv12/CNALogs1PersPage.pdf | 13 |
+| S6.9 | Counter Sections | https://www.spigames.net/PDFv10/CNA_Counters.pdf | 6 |
+| S6.10 | Map Sections | https://www.spigames.net/PDFv10/CNA_Maps.pdf | 5 |
+
 ## Secondary sources — non-authoritative
 
 ### N1 — SPI Games resource page
@@ -118,7 +140,7 @@ Important primary-text locations:
 
 ## Transcription rules
 
-1. S1 is the base mechanical text; S2 and S4 are the September 1979 errata/addenda baseline, with S4 used as the complete addenda copy. N1–N4 never override them.
+1. S1 is the base mechanical text; S2 and S4 are the September 1979 errata/addenda baseline, with S4 used as the complete addenda copy. S6 component scans are duplicate printings of S1 components for cross-checking and easier visual transcription, not independent mechanics sources. N1–N4 never override them.
 2. Every data record must carry a source ID and PDF page/case or chart reference.
 3. Errata/addenda take precedence over the base printing and must be represented as separate, traceable records.
 4. OCR output is untrusted until checked against the page image, especially for maps, counters, parentheses, dice ranges, and multi-row tables.
