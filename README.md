@@ -25,6 +25,7 @@ npm run build
 - [Source ambiguities and project rulings](docs/source-issues.md)
 - [Engine architecture and current boundaries](docs/architecture.md)
 - [Autonomous batch metrics and limitations](docs/balance-reporting.md)
+- [Map coordinate system and transcription conventions](docs/map-coordinate-system.md)
 - [Self-contained continuation prompt for new sessions](docs/NEXT-SESSION-PROMPT.md)
 
 The user-supplied S1/S2 documents, the complete S4 addenda, and the ten split component scans (S6) from the spigames.net downloads page all have a reusable local OCR cache with a tracked integrity manifest. The cache is local and does not survive sandbox wipes; `npm run cache:rebuild` restores and re-verifies everything from the tracked manifest and URLs (see [source-cache.md](docs/source-cache.md#disaster-recovery-rebuilding-the-whole-cache-in-a-fresh-sandbox)). Canonical completion still requires visual transcription of the complete components and remains subject to the documented S5 later-errata limitation (waived by user decision SI-013 on 2026-12-25). See [Authoritative-access status](docs/sources.md#authoritative-access-status). Missing official mechanics will not be replaced with invented rules or a reduced scenario.

@@ -104,6 +104,19 @@ Under the user's standing direction, unclear primary data is first checked again
 - **Current handling:** S5 is no longer a completion blocker. docs/sources.md and docs/rules-coverage.md record the waiver. If S5 content is discovered later, it must be overlaid as errata with full source references and any affected transcriptions re-checked.
 - **Residual risk:** any mechanics altered by the missing later errata would be implemented from the September 1979 baseline until such content surfaces.
 
+## SI-014 — Agedabia/Agapobia spelling variants — RESOLVED BY RECORDED PROJECT DECISION
+
+- **Issue:** S1 prints the Map A location at hex A2629 with two spellings: "Agedabia"
+  (PDF 71 Section 37 Example 2; PDF 80) and "Agadabia" (PDF 79; PDF 80 landing-strip
+  list; PDF 82). Two independent visual reads of the Summary of Important Locations
+  cell (PDF 73) disagreed; a 4x zoom read gives "Agedabia".
+- **Current handling:** `src/scenario/locations.ts` records primary name "Agedabia"
+  with name variant "Agadabia"; the hex ID A2629 is consistent across all printings,
+  so there is no mechanical impact. This is a spelling variant within S1, not
+  official errata; no community consensus was sought (low-impact editorial variant).
+- **Note:** the PDF 71 example's route legs (A2629→B2629→…→E2629) confirm A2629 as
+  the starting hex; no conflicting hex ID exists for this location.
+
 ## Sequence printing resolutions
 
 These are not independent rule changes:

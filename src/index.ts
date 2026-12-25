@@ -24,3 +24,5 @@ export * from './scenario/initial-facilities.js';
 export * from './scenario/initial-deployment.js';
 export * from './scenario/initiative.js';
 export * from './scenario/weather.js';
+export * from './scenario/map-grid.js';
+export * from './scenario/locations.js';

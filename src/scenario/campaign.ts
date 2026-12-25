@@ -3,8 +3,10 @@ import type { OperationsStage, Side } from '../engine/types.js';
 export const CNA_SCENARIO_ID = 'cna-1979-overall-campaign';
 export const CNA_RULES_VERSION = 'spi-1979+errata-1979-09';
 
+export type SourceId = 'S1' | 'S2' | 'S4' | `S6.${number}`;
+
 export interface SourceReference {
-  sourceId: 'S1' | 'S2' | 'S4';
+  sourceId: SourceId;
   pdfPage: number;
   reference: string;
 }

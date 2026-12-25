@@ -1,0 +1,82 @@
+# CNA map coordinate system (decoded and verified 2026-12-25)
+
+This document records how CNA hex IDs work, the evidence trail, and the map/image
+orientation conventions used when transcribing from the cached scans. It exists so
+that future sessions do not have to re-derive the grid geometry from scratch.
+
+## Hex ID format
+
+A hex ID is a map-section letter (`A`–`E`) followed by four digits, e.g. `A4827`
+(Benghazi), `C4807` (Tobruk), `E3433` (off-map airfield near Ismailia).
+
+- **Digits 1–2 (first pair): the north–south coordinate. It increases NORTHWARD.**
+- **Digits 3–4 (second pair): the east–west coordinate. It increases EASTWARD.**
+- Numbering is **map-relative**: each map section restarts its own grid, and sections
+  connect at their edges. The same four digits can exist on several maps
+  (`A2629`, `B2629`, `C2629`, `D2629`, `E2629` all exist).
+- Map sections run west to east: **A (Tripoli/Tripolitania) → B → C (Tobruk/Bardia) →
+  D → E (Cairo/Ismailia/Suez)**.
+
+Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
+`HEX_NUMBERING`, `MAP_SECTION_SOURCES`). `MapSection`/`MAP_SECTIONS` are owned by
+`src/scenario/weather.ts` and reused.
+
+## Evidence trail
+
+1. **S1 PDF 71, Section 37 air-distance Example 2** (visually verified): the route
+   Agedabia→Ismailia is given as "East 33 hexes to B2629 + 33 hexes to C2629 + 33
+   hexes to D2629 + 33 hexes to E2629 + ... E3425 + 8 hexes to E3433 + 9 hexes east to
+   Ismailia. Total 149 hexes." The identical four digits on five consecutive maps,
+   33 hexes apart per leg, prove map-relative numbering with sections connecting at
+   edges; the E2629→E3425 leg (first pair +8, second pair −4, described as
+   northwest) and E3425→E3433 (second pair +8, east) fix which pair is which.
+2. **S1 PDF 73, Summary of Important Locations** (transcribed in
+   `src/scenario/locations.ts`): hex IDs cross-checked against geography. On Map C,
+   first pairs decrease monotonically with latitude (Tobruk 48 at 32.08°N, Bardia 43
+   at 31.76°N, Sidi Barrani 41 at 31.61°N, Sollum 40 at 31.52°N) and second pairs
+   increase monotonically with longitude (Tobruk 07 at 23.98°E, Bardia/Sollum 21 at
+   ~25.2°E, Sidi Barrani 31 at 25.9°E).
+3. **Printed grid labels** (S6.10 Map C, full-resolution OCR with positions): 909
+   four-digit tokens form regular rows; the second pair maps cleanly to image-y bands
+   (row 01 at y≈23–91, row 02 at y≈147–216, … row 34 at y≈4164, ≈125 px per row at
+   200 DPI) and the first pair increases with image-x (≈107 px per column). Map A
+   grid patches show the same layout with alternate-column vertical offset
+   (flat-top hexes).
+4. **Orientation**: in the 90°-clockwise-rotated scan view, north points image-right
+   and east points image-down. Confirmed three ways: the Map C compass rose; the
+   Mediterranean sea pixels (99.2% on the image-right half of Map C, programmatically
+   measured); and the grid-label directions above. Sea hexes carry the highest first
+   pairs (e.g. 5005, 5105 off Tobruk), matching "first pair increases northward".
+
+## Map section registry (verified identities)
+
+| Section | S1 PDF page | S6.10 (`CNA_Maps.pdf`) page | Verification |
+| --- | --- | --- | --- |
+| A | 188 | 1 | "Map A" label, Tripoli/Tripolitania (both printings) |
+| B | 189 | 2 | "Map B" label, Derna Holding Box (S6.10); S1 page 189 recorded as Map B in docs/sources.md |
+| C | 190 | 3 | Tobruk/Bardia grid labels (S6.10) |
+| D | 191 | 4 | "Map D" label (S6.10) |
+| E | 192 | 5 | "Map E" label, Ismailia (both printings) |
+
+## Transcription conventions for future sessions
+
+- Rotate cached map page images **90° clockwise** before reading; in that view north
+  is right and east is down. To read a conventional north-up map, rotate a further
+  90° counterclockwise.
+- Hex numbers are printed in the hexes; margin tables (Summary of Important
+  Locations, weather track, holding-box charts, off-map movement charts) also contain
+  four-digit hex IDs — do not mistake margin table tokens for grid labels when
+  sampling OCR positions.
+- OCR of small grid labels is unreliable (Map A yielded ~27 tokens, Map C 909);
+  always verify transcribed values against the page image visually.
+- The `analyze_image` tool normalizes image orientation; never use it for
+  rotation/mirroring judgments. Use pixel measurements and OCR position data.
+
+## Known scope notes
+
+- The Summary of Important Locations (S1 PDF 73) is **not** an exhaustive gazetteer:
+  el Alamein (E2805, S1 PDF 85, Scenario Group IV) does not appear in it, and many
+  airfields/deployment hexes from Cases 60.31/60.5 are also absent. Do not treat the
+  table as complete map content.
+- Full per-hex terrain transcription of all five maps remains outstanding (Phase 1
+  bulk work); only the location registry and grid semantics are implemented so far.
