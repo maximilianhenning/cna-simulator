@@ -207,7 +207,7 @@ Visual verification of contact sheets measured classifier precision:
 
 Consequence: programmatic classes are a **triage aid, not canonical data**. Only
 visually confirmed hexes are committed, in `src/scenario/map-terrain.ts`
-(`MAP_TERRAIN_VERIFIED`, 116 pilot hexes on Map C: 66 desert, 24 clear, 8 salt-marsh,
+(`MAP_TERRAIN_VERIFIED`, 150 pilot hexes on Map C: 86 desert, 37 clear, 9 salt-marsh,
 7 rough, 5 coast, 6 sea), each with verification method, date, and source. City
 hexes (Tobruk C4807, Bardia C4321, Sollum C4021) remain untranscribed pending
 holding-box reading. Classifier corrections observed during verification
@@ -237,3 +237,8 @@ terrain had bled into the tight crops. Column-04 contextual reads likewise
 resolved C0421 as Desert, C0425 as Salt Marsh, and C0427 as Rough, while
 C0422, C0424, C0428, C0429, C0431, C0432, and C0433 are Clear; apparent
 golden or channel patches in those Clear hexes were edge/neighbor contamination.
+Column 05 = Desert 01–20, Clear 21–24, Salt Marsh 25, Clear 26–34. Contextual
+reads corrected the initial sheet reads of C0507–C0509 from Rough to Desert,
+confirmed C0525 as Salt Marsh by comparison with C0425, and confirmed C0526,
+C0532, and C0534 as Clear rather than Salt Marsh/Rough; the apparent textures
+in those Clear hexes belong to neighboring hexes or cross only their edges.

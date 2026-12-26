@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 116);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 150);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   for (const record of MAP_TERRAIN_VERIFIED) {
     assert.equal(record.source.sourceId, 'S6.10', record.hexId);
@@ -24,9 +24,9 @@ test('map terrain: verified base terrains match the visually confirmed pilot set
   for (const record of MAP_TERRAIN_VERIFIED) {
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
-  assert.equal(byBase.get('desert'), 66);
-  assert.equal(byBase.get('clear'), 24);
-  assert.equal(byBase.get('salt-marsh'), 8);
+  assert.equal(byBase.get('desert'), 86);
+  assert.equal(byBase.get('clear'), 37);
+  assert.equal(byBase.get('salt-marsh'), 9);
   assert.equal(byBase.get('rough'), 7);
   assert.equal(byBase.get('coast'), 5);
   assert.equal(byBase.get('sea'), 6);
@@ -44,6 +44,21 @@ test('map terrain: column 04 transect is complete', () => {
     assert.equal(findHexTerrain(hexId)?.base, base, hexId);
   });
   assert.equal(findHexTerrain('C0401')?.verifiedAt, '2026-12-26');
+});
+
+test('map terrain: column 05 transect is complete', () => {
+  const expected: string[] = [
+    ...Array(20).fill('desert'),
+    ...Array(4).fill('clear'),
+    'salt-marsh',
+    ...Array(9).fill('clear'),
+  ];
+  assert.equal(expected.length, 34);
+  expected.forEach((base, index) => {
+    const hexId = `C05${String(index + 1).padStart(2, '0')}`;
+    assert.equal(findHexTerrain(hexId)?.base, base, hexId);
+  });
+  assert.equal(findHexTerrain('C0501')?.verifiedAt, '2026-12-26');
 });
 
 test('map terrain: anchor hexes match their visual verification', () => {
@@ -74,6 +89,14 @@ test('map terrain: anchor hexes match their visual verification', () => {
   assert.equal(findHexTerrain('C0428')?.base, 'clear');
   assert.equal(findHexTerrain('C0431')?.base, 'clear');
   assert.equal(findHexTerrain('C0434')?.base, 'clear');
+  assert.equal(findHexTerrain('C0501')?.base, 'desert');
+  assert.equal(findHexTerrain('C0507')?.base, 'desert');
+  assert.equal(findHexTerrain('C0520')?.base, 'desert');
+  assert.equal(findHexTerrain('C0521')?.base, 'clear');
+  assert.equal(findHexTerrain('C0525')?.base, 'salt-marsh');
+  assert.equal(findHexTerrain('C0526')?.base, 'clear');
+  assert.equal(findHexTerrain('C0532')?.base, 'clear');
+  assert.equal(findHexTerrain('C0534')?.base, 'clear');
   assert.equal(findHexTerrain('C0423')?.base, 'rough');
   assert.equal(findHexTerrain('C3924')?.base, 'coast');
   assert.equal(findHexTerrain('C4023')?.base, 'sea');
