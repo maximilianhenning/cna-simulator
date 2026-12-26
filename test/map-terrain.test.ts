@@ -9,12 +9,12 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 85);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 116);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   for (const record of MAP_TERRAIN_VERIFIED) {
     assert.equal(record.source.sourceId, 'S6.10', record.hexId);
     assert.equal(record.source.pdfPage, 3, record.hexId);
-    assert.equal(record.verifiedAt, '2026-12-25', record.hexId);
+    assert.ok(['2026-12-25', '2026-12-26'].includes(record.verifiedAt), record.hexId);
     assert.ok(['visual-contact-sheet', 'visual-tile'].includes(record.verification), record.hexId);
   }
 });
@@ -24,12 +24,26 @@ test('map terrain: verified base terrains match the visually confirmed pilot set
   for (const record of MAP_TERRAIN_VERIFIED) {
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
-  assert.equal(byBase.get('desert'), 45);
-  assert.equal(byBase.get('clear'), 16);
-  assert.equal(byBase.get('salt-marsh'), 7);
-  assert.equal(byBase.get('rough'), 6);
+  assert.equal(byBase.get('desert'), 66);
+  assert.equal(byBase.get('clear'), 24);
+  assert.equal(byBase.get('salt-marsh'), 8);
+  assert.equal(byBase.get('rough'), 7);
   assert.equal(byBase.get('coast'), 5);
   assert.equal(byBase.get('sea'), 6);
+});
+
+test('map terrain: column 04 transect is complete', () => {
+  const expected: string[] = [
+    ...Array(21).fill('desert'),
+    'clear', 'rough', 'clear', 'salt-marsh', 'rough', 'rough', 'clear',
+    'clear', 'rough', 'clear', 'clear', 'clear', 'clear',
+  ];
+  assert.equal(expected.length, 34);
+  expected.forEach((base, index) => {
+    const hexId = `C04${String(index + 1).padStart(2, '0')}`;
+    assert.equal(findHexTerrain(hexId)?.base, base, hexId);
+  });
+  assert.equal(findHexTerrain('C0401')?.verifiedAt, '2026-12-26');
 });
 
 test('map terrain: anchor hexes match their visual verification', () => {
@@ -51,6 +65,15 @@ test('map terrain: anchor hexes match their visual verification', () => {
   assert.equal(findHexTerrain('C0332')?.base, 'salt-marsh');
   assert.equal(findHexTerrain('C0333')?.base, 'salt-marsh');
   assert.equal(findHexTerrain('C0334')?.base, 'clear');
+  assert.equal(findHexTerrain('C0401')?.base, 'desert');
+  assert.equal(findHexTerrain('C0421')?.base, 'desert');
+  assert.equal(findHexTerrain('C0422')?.base, 'clear');
+  assert.equal(findHexTerrain('C0424')?.base, 'clear');
+  assert.equal(findHexTerrain('C0425')?.base, 'salt-marsh');
+  assert.equal(findHexTerrain('C0427')?.base, 'rough');
+  assert.equal(findHexTerrain('C0428')?.base, 'clear');
+  assert.equal(findHexTerrain('C0431')?.base, 'clear');
+  assert.equal(findHexTerrain('C0434')?.base, 'clear');
   assert.equal(findHexTerrain('C0423')?.base, 'rough');
   assert.equal(findHexTerrain('C3924')?.base, 'coast');
   assert.equal(findHexTerrain('C4023')?.base, 'sea');

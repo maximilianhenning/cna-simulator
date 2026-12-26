@@ -207,8 +207,8 @@ Visual verification of contact sheets measured classifier precision:
 
 Consequence: programmatic classes are a **triage aid, not canonical data**. Only
 visually confirmed hexes are committed, in `src/scenario/map-terrain.ts`
-(`MAP_TERRAIN_VERIFIED`, 85 pilot hexes on Map C: 45 desert, 16 clear, 7 salt-marsh,
-6 rough, 5 coast, 6 sea), each with verification method, date, and source. City
+(`MAP_TERRAIN_VERIFIED`, 116 pilot hexes on Map C: 66 desert, 24 clear, 8 salt-marsh,
+7 rough, 5 coast, 6 sea), each with verification method, date, and source. City
 hexes (Tobruk C4807, Bardia C4321, Sollum C4021) remain untranscribed pending
 holding-box reading. Classifier corrections observed during verification
 (C4022/C4027 sea→coast, C4324/C4524 coast→sea, C4723 coast→clear, C0808
@@ -228,7 +228,12 @@ or conflicting hex with a contextual crop that shows the printed number and the
 hex boundaries; never record terrain from a tight label-centered crop alone.**
 The verified eastward transects on Map C now read: column 02 = Desert rows
 01–23, Clear 24–27, Salt Marsh 28–30, Clear 31, Salt Marsh 32–33, Clear 34;
-column 03 = Desert rows 01–22, Clear 23–31, Salt Marsh 32–33, Clear 34. Five
-column-03 hexes initially read as ambiguous from contact sheets (C0323, C0324,
-C0328, C0330, C0331) were all confirmed Clear by high-zoom contextual crops —
-neighboring terrain had bled into the tight crops.
+column 03 = Desert rows 01–22, Clear 23–31, Salt Marsh 32–33, Clear 34;
+column 04 = Desert 01–21, Clear 22, Rough 23, Clear 24, Salt Marsh 25,
+Rough 26–27, Clear 28–29, Rough 30, Clear 31–34. Five column-03 hexes
+initially read as ambiguous from contact sheets (C0323, C0324, C0328, C0330,
+C0331) were all confirmed Clear by high-zoom contextual crops — neighboring
+terrain had bled into the tight crops. Column-04 contextual reads likewise
+resolved C0421 as Desert, C0425 as Salt Marsh, and C0427 as Rough, while
+C0422, C0424, C0428, C0429, C0431, C0432, and C0433 are Clear; apparent
+golden or channel patches in those Clear hexes were edge/neighbor contamination.

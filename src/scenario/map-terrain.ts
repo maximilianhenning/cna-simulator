@@ -24,6 +24,7 @@ interface VerifiedRow {
   hexId: string;
   base: string;
   verification?: TerrainVerification;
+  verifiedAt?: string;
   notes?: string;
 }
 
@@ -32,7 +33,7 @@ function verified(row: VerifiedRow): HexTerrainRecord {
     hexId: row.hexId,
     base: row.base,
     verification: row.verification ?? 'visual-contact-sheet',
-    verifiedAt: '2026-12-25',
+    verifiedAt: row.verifiedAt ?? '2026-12-25',
     source: MAP_C_SOURCE,
   };
   if (row.notes !== undefined) record.notes = row.notes;
@@ -108,9 +109,40 @@ export const MAP_TERRAIN_VERIFIED: readonly HexTerrainRecord[] = deepFreeze([
   verified({ hexId: 'C0332', base: 'salt-marsh' }),
   verified({ hexId: 'C0333', base: 'salt-marsh', notes: 'dense branching yellow channels' }),
   verified({ hexId: 'C0334', base: 'clear' }),
+  verified({ hexId: 'C0401', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0402', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0403', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0404', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0405', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0406', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0407', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0408', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0409', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0410', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0411', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0412', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0413', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0414', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0415', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0416', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0417', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0418', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0419', base: 'desert', verifiedAt: '2026-12-26' }),
+  verified({ hexId: 'C0420', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: cream intrusion at edge; numbered area and majority golden' }),
+  verified({ hexId: 'C0421', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: printed number and most of hex golden; cream along edge only' }),
+  verified({ hexId: 'C0422', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream interior; golden terrain is at edges/neighbors' }),
   verified({ hexId: 'C0423', base: 'rough' }),
+  verified({ hexId: 'C0424', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream interior; rough patch belongs to C0423 and golden edges are neighboring terrain' }),
+  verified({ hexId: 'C0425', base: 'salt-marsh', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: branching yellow channels inside printed hex; color triage incorrectly suggested Clear' }),
   verified({ hexId: 'C0426', base: 'rough' }),
+  verified({ hexId: 'C0427', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: brown/olive patch inside printed hex' }),
+  verified({ hexId: 'C0428', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: cream interior; golden color is edge/neighbor contamination' }),
+  verified({ hexId: 'C0429', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: cream interior; golden color is edge/neighbor contamination' }),
   verified({ hexId: 'C0430', base: 'rough' }),
+  verified({ hexId: 'C0431', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream interior; golden band and dashed track do not change base terrain' }),
+  verified({ hexId: 'C0432', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: salt-marsh channels are in neighboring C0332, not inside C0432' }),
+  verified({ hexId: 'C0433', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: salt-marsh channels are in neighboring C0333, not inside C0433' }),
+  verified({ hexId: 'C0434', base: 'clear', verifiedAt: '2026-12-26' }),
   verified({ hexId: 'C0632', base: 'rough' }),
   verified({ hexId: 'C0633', base: 'rough' }),
   verified({ hexId: 'C0809', base: 'rough' }),
