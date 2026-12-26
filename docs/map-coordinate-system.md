@@ -242,3 +242,50 @@ reads corrected the initial sheet reads of C0507–C0509 from Rough to Desert,
 confirmed C0525 as Salt Marsh by comparison with C0425, and confirmed C0526,
 C0532, and C0534 as Clear rather than Salt Marsh/Rough; the apparent textures
 in those Clear hexes belong to neighboring hexes or cross only their edges.
+
+## Classifier pilot (2026-12-26, `scripts/hash-hex-tiles.py`)
+
+A k-NN classifier using color-histogram and LBP texture descriptors was piloted
+to reduce the visual-verification burden. Key findings across four iterations
+(reference set grew 116 → 214 verified hexes):
+
+- **LOO accuracy is not a reliable predictor of real-world precision.** Early
+  iterations showed 98% LOO accuracy but only ~76% real-world spot-check
+  precision, because the reference set was geographically clustered (Map C
+  columns 02–06). As geographic diversity increased, LOO dropped to ~88% but
+  real-world precision rose to ~92%.
+- **Per-class reliability (color hist, k=3, at 214-hex reference):**
+
+  | Class | LOO precision | Spot-check | Auto-accept? |
+  |---|---|---|---|
+  | sea | 100% | 95% | Yes, ratio ≥ 3.0 |
+  | desert | 96% | 95% | Yes, ratio ≥ 3.0 |
+  | clear | 88% | 85% | Yes, ratio ≥ 5.0 only |
+  | rough | 73% | — | No, needs more data |
+  | coast | 87% | 33% | No — holding-box insets mimic coast |
+  | salt-marsh | 70% | 73% | No — clear/salt-marsh boundary too subtle |
+
+- **Holding-box exclusion is essential.** Sea hexes with cream holding-box
+  label insets ("Tobruk Holding Box", "Bardia") create false blue/cream splits
+  that mimic Coast patterns. `HOLDING_BOX_HEXES` in the script lists known
+  affected hexes; these must always be visually transcribed.
+- **Contact-sheet crops are unreliable for verification.** Multiple hexes
+  (C0818, C0916, C0721) received conflicting readings across pilot versions
+  from contact-sheet crops. High-zoom contextual crops (±160px, 3× upscale)
+  resolved all conflicts. The existing workflow rule applies with extra force:
+  never record terrain from tight crops alone.
+- **The classifier is well-calibrated for triage.** At ratio ≥ 2.0 it rarely
+  predicts hard classes (1 salt-marsh, 0 coast among 1,037 auto-accepted),
+  appropriately deferring to visual verification. It also caught at least one
+  error in existing data (C4003, predicted desert, actually rough).
+
+### Classifier-auto-accept policy (added 2026-12-26)
+
+Hexes with `verification: 'classifier-auto-accept'` in `map-terrain.ts` are
+**not visually verified**. They are high-confidence classifier predictions
+(ratio ≥ 5.0 for clear, ratio ≥ 3.0 for desert/sea) accepted to accelerate
+data collection. They carry the classifier's confidence ratio in their notes.
+These records should be treated as lower-confidence than visually verified
+records and are candidates for future visual confirmation. The standing rule
+that canonical game mechanics must be visually verified against source scans
+is not affected — this policy applies only to base terrain fill classification.

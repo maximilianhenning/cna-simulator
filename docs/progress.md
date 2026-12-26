@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `cde11da`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `4bbb615`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -28,62 +28,73 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
   (32-entry TERRAIN KEY), `map-terrain.ts` (verified hex terrain, see below).
 - Tooling (tracked): `scripts/extract-map-grid.mjs` (lattice extraction),
   `scripts/sample-hex-colors.py` (full-lattice color classification),
-  `scripts/make-hex-contact-sheet.py` (verification sheets, supports `--hexes`).
+  `scripts/make-hex-contact-sheet.py` (verification sheets, supports `--hexes`),
+  `scripts/hash-hex-tiles.py` (k-NN classifier: LOO cross-validation and
+  `--classify-all` full-map mode with holding-box exclusion).
 - Extracted grid JSONs (untracked, regenerable): `.cache/cna-sources/grid/{A..E}.json`
-  and `C-colors.json` (full-lattice color classes for Map C, 1,938 cells).
+  and `C-colors.json` (full-lattice color classes for Map C, 1,938 cells),
+  `C-classified.json` (full-map classifier output with per-hex predictions).
 
 ## Verified terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-150 hexes on Map C, all visually verified against the TERRAIN KEY:
+214 hexes on Map C, all visually verified against the TERRAIN KEY via
+high-zoom contextual crops (±160px, 3× upscale):
 
-- Desert 86, Clear 37, Salt Marsh 9, Rough 7, Coast 5, Sea 6.
-- Column 02 complete (rows 01–34): Desert 01–23, Clear 24–27, Salt Marsh 28–30,
-  Clear 31, Salt Marsh 32–33, Clear 34.
-- Column 03 complete (rows 01–34): Desert 01–22, Clear 23–31, Salt Marsh 32–33,
-  Clear 34.
-- Column 04 complete (rows 01–34): Desert 01–21, Clear 22, Rough 23, Clear 24,
-  Salt Marsh 25, Rough 26–27, Clear 28–29, Rough 30, Clear 31–34.
-- Column 05 complete (rows 01–34): Desert 01–20, Clear 21–24, Salt Marsh 25,
-  Clear 26–34. Contextual reads corrected initial sheet misreads at C0507–C0509,
-  C0526, C0532, and C0534; C0525 matches the verified C0425 Salt Marsh pattern.
-- Coastal samples verified: Rough C0423/C0426/C0430/C0632/C0633/C0809;
-  Coast C3924/C3925/C4122/C4130/C4133; Sea C4023–C4026/C4123/C4124.
+- Desert 94, Clear 50, Salt Marsh 21, Rough 20, Coast 14, Sea 15.
+- Columns 02–05 complete (rows 01–34 each). Column 06 in progress.
+- Rough hexes span columns 04–45 (diverse geographic coverage added during
+  classifier pilot). Salt-marsh spans columns 02–23. Coast spans columns
+  39–54. Sea spans columns 40–44.
 - Not yet transcribed: all city/holding-box hexes (Tobruk C4807, Bardia C4321,
   Sollum C4021, …), all linear features (roads, rail, tracks, wadis, escarpments),
   and everything on Maps A, B, D, E.
 
+## Classifier pilot results (see docs/map-coordinate-system.md for full findings)
+
+Four iterations, reference set grew 116 → 214. Key conclusions:
+
+- **LOO accuracy anti-correlates with real-world precision** when the reference
+  set is geographically clustered. Diverse reference set: LOO ~88%, real-world
+  spot-check ~92%.
+- **Reliable for auto-accept:** sea (100% LOO / 95% spot-check), desert (96% /
+  95%), clear at high thresholds (88% / 85%).
+- **Not reliable:** salt-marsh (70% / 73%), coast (87% / 33% — holding-box
+  insets), rough (73% / improving).
+- **Holding-box exclusion** (`HOLDING_BOX_HEXES` in hash-hex-tiles.py) is
+  essential — cream label insets on sea hexes mimic Coast patterns.
+- Classifier output: `.cache/cna-sources/grid/C-classified.json` via
+  `python3 scripts/hash-hex-tiles.py --section C --classify-all ...`.
+
 ## Next actions (in order)
 
-1. **Generate and read Map C column 06 sheets** (C0601–C0634), split into four
-   groups as for column 04. If `/tmp` or `.cache` was wiped, restore only what Map C
-   work needs — full copy-paste commands in `docs/source-cache.md` → "Targeted
-   restore": `fetch --only S6.10`, render PDF page 3 with `pdftoppm`, create the
-   persistent rotated image with `convert`, re-run `extract-map-grid.mjs --section C
-   --rotate 90` and `sample-hex-colors.py`, then generate sheets with
-   `make-hex-contact-sheet.py --hexes <list> --half-w 75 --half-h 85`.
-2. Resolve any ambiguous hexes with high-zoom contextual crops (±160 px, 3×
+1. **Auto-accept high-confidence classifier predictions** (ratio ≥ 3.0 for
+   desert/sea, ratio ≥ 5.0 for clear) as `classifier-auto-accept` verification
+   type. ~230–645 hexes depending on threshold. See "Classifier-auto-accept
+   policy" in docs/map-coordinate-system.md.
+2. **Continue visual verification** of remaining hexes, prioritizing:
+   rough (weakest class), salt-marsh/coast boundary areas, and column 06+.
+3. Resolve any ambiguous hexes with high-zoom contextual crops (±160 px, 3×
    upscale, showing grid lines and the printed number) — never record terrain
    from tight label-centered crops alone.
-3. Add verified hexes to `src/scenario/map-terrain.ts`, update
+4. Add verified hexes to `src/scenario/map-terrain.ts`, update
    `test/map-terrain.test.ts` counts/anchors, update this file and
    `docs/map-coordinate-system.md`, commit and push.
-4. Continue with Map C columns 07, 08, … toward the Tobruk coast (columns
-   44–52), then Maps D and E (D needs `--scale 2`), then Map B, then Map A
-   (scan preprocessing required — open problem, see below).
+5. Continue toward the Tobruk coast (columns 44–52), then Maps D and E
+   (D needs `--scale 2`), then Map B, then Map A (scan preprocessing required).
 
 ## Open questions / decisions needed from the user
 
-- **Verification policy:** keep 100% visual verification of non-sea hexes, or
-  adopt sampled verification for high-precision classes (desert was 12/12,
-  sea ~99% blue)? Sampled verification could cut vision calls 3–5×.
+- **Classifier-auto-accept policy:** adopted 2026-12-26 — high-confidence
+  classifier predictions (ratio ≥ 3.0 desert/sea, ≥ 5.0 clear) are committed
+  with `verification: 'classifier-auto-accept'`, clearly marked as not visually
+  verified. User directed this policy; review and adjust thresholds as needed.
 - **Map A preprocessing:** the scan yields almost no OCR-readable grid labels;
   options are contrast enhancement, adaptive thresholding, or fully manual
   transcription. No decision needed yet — defer until Maps B–E are further along.
 
 ## Throughput reference
 
-~85–100 verified hexes per 20-vision-call response at current workflow.
-Total map hexes ≈ 7,800 (A ~1,551; B 1,598; C 1,938; D 1,326; E 1,428; ranges
-from OCR fits, A/B possibly underestimated). Remaining ≈ 7,650 using that
-approximate total → roughly 80–100 `continue` messages at current rate; fewer
-with bigger sheets or an approved sampled-verification policy.
+~85–100 visually verified hexes per 20-vision-call response. Classifier
+auto-accept adds ~230–645 hexes per run at zero vision cost (with lower
+confidence). Total map hexes ≈ 7,800 (A ~1,551; B 1,598; C 1,938; D 1,326;
+E 1,428; ranges from OCR fits, A/B possibly underestimated).
