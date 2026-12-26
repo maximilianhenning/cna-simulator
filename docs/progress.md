@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `4bbb615`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `ce06dff`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -35,19 +35,33 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
   and `C-colors.json` (full-lattice color classes for Map C, 1,938 cells),
   `C-classified.json` (full-map classifier output with per-hex predictions).
 
-## Verified terrain dataset (`MAP_TERRAIN_VERIFIED`)
+## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-214 hexes on Map C, all visually verified against the TERRAIN KEY via
-high-zoom contextual crops (±160px, 3× upscale):
+566 hexes total: **214 visually verified** (high-zoom contextual crops,
+±160px, 3× upscale) + **352 classifier-auto-accept** (k-NN classifier,
+clearly marked as not visually verified).
+
+### Visually verified (214, all Map C)
 
 - Desert 94, Clear 50, Salt Marsh 21, Rough 20, Coast 14, Sea 15.
-- Columns 02–05 complete (rows 01–34 each). Column 06 in progress.
-- Rough hexes span columns 04–45 (diverse geographic coverage added during
-  classifier pilot). Salt-marsh spans columns 02–23. Coast spans columns
-  39–54. Sea spans columns 40–44.
-- Not yet transcribed: all city/holding-box hexes (Tobruk C4807, Bardia C4321,
-  Sollum C4021, …), all linear features (roads, rail, tracks, wadis, escarpments),
-  and everything on Maps A, B, D, E.
+- Columns 02–05 complete (rows 01–34 each).
+- Rough spans columns 04–45. Salt-marsh spans columns 02–23.
+- Coast spans columns 39–54. Sea spans columns 40–44.
+
+### Classifier-auto-accept (352)
+
+- Map C (279): 141 clear (ratio ≥ 5.0), 120 sea (ratio ≥ 3.0), 18 desert
+  (ratio ≥ 3.0). Spot-check precision: sea 95%, desert 95%, clear 85%.
+- Map E (73): 73 sea (ratio ≥ 3.0, cross-map transfer from Map C reference).
+  Spot-check precision: sea 95%, clear 75% (clear NOT auto-accepted on Map E).
+
+### Coverage
+
+- Map C: 493/1,938 hexes (25%)
+- Map E: 73/1,428 hexes (5%)
+- Maps A, B, D: 0 (not yet processed)
+- Not yet transcribed: all city/holding-box hexes, all linear features
+  (roads, rail, tracks, wadis, escarpments), most of Maps A, B, D, E.
 
 ## Classifier pilot results (see docs/map-coordinate-system.md for full findings)
 
@@ -67,20 +81,23 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
 
 ## Next actions (in order)
 
-1. **Auto-accept high-confidence classifier predictions** (ratio ≥ 3.0 for
-   desert/sea, ratio ≥ 5.0 for clear) as `classifier-auto-accept` verification
-   type. ~230–645 hexes depending on threshold. See "Classifier-auto-accept
-   policy" in docs/map-coordinate-system.md.
-2. **Continue visual verification** of remaining hexes, prioritizing:
-   rough (weakest class), salt-marsh/coast boundary areas, and column 06+.
-3. Resolve any ambiguous hexes with high-zoom contextual crops (±160 px, 3×
-   upscale, showing grid lines and the printed number) — never record terrain
-   from tight label-centered crops alone.
-4. Add verified hexes to `src/scenario/map-terrain.ts`, update
+1. **Continue visual verification** of remaining Map C hexes, prioritizing:
+   rough and salt-marsh (weakest classes), column 06+, and the Tobruk coast
+   (columns 44–52). Use `C-classified.json` to prioritize: hexes with low
+   classifier confidence (ratio < 2.0) are most likely to need attention.
+2. **Visually verify Map E non-sea hexes** to build a Map E reference set.
+   Cross-map transfer from Map C works for sea (95%) but not clear (75%).
+   A Map E-specific reference set should improve all classes.
+3. **Apply classifier to Maps D and B** once their grids are extracted.
+   Map D needs `--scale 2` for OCR. Test cross-map transfer with spot-checks
+   before auto-accepting.
+4. **Resolve ambiguous hexes** with high-zoom contextual crops (±160 px, 3×
+   upscale) — never record terrain from tight label-centered crops alone.
+5. Add verified hexes to `src/scenario/map-terrain.ts`, update
    `test/map-terrain.test.ts` counts/anchors, update this file and
    `docs/map-coordinate-system.md`, commit and push.
-5. Continue toward the Tobruk coast (columns 44–52), then Maps D and E
-   (D needs `--scale 2`), then Map B, then Map A (scan preprocessing required).
+6. **Map A** requires scan preprocessing (contrast enhancement, adaptive
+   thresholding) — open problem, defer until Maps B–E are further along.
 
 ## Open questions / decisions needed from the user
 
