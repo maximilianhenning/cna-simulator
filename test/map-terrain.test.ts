@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 159);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 168);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   for (const record of MAP_TERRAIN_VERIFIED) {
     assert.equal(record.source.sourceId, 'S6.10', record.hexId);
@@ -28,8 +28,8 @@ test('map terrain: verified base terrains match the visually confirmed pilot set
   assert.equal(byBase.get('clear'), 37);
   assert.equal(byBase.get('salt-marsh'), 14);
   assert.equal(byBase.get('rough'), 11);
-  assert.equal(byBase.get('coast'), 5);
-  assert.equal(byBase.get('sea'), 6);
+  assert.equal(byBase.get('coast'), 9);
+  assert.equal(byBase.get('sea'), 11);
 });
 
 test('map terrain: column 04 transect is complete', () => {

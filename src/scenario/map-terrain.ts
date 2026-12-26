@@ -200,6 +200,15 @@ export const MAP_TERRAIN_VERIFIED: readonly HexTerrainRecord[] = deepFreeze([
   verified({ hexId: 'C0804', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
   verified({ hexId: 'C1421', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
   verified({ hexId: 'C1722', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
+  verified({ hexId: 'C3926', base: 'coast', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: wavy blue/cream split inside hex' }),
+  verified({ hexId: 'C4132', base: 'coast', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: wavy vertical blue line, cream west / blue east' }),
+  verified({ hexId: 'C4723', base: 'coast', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
+  verified({ hexId: 'C4724', base: 'coast', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
+  verified({ hexId: 'C4125', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue' }),
+  verified({ hexId: 'C4126', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue' }),
+  verified({ hexId: 'C4223', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue' }),
+  verified({ hexId: 'C4224', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue' }),
+  verified({ hexId: 'C4225', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue, no cream or coastline' }),
 ]);
 
 export function findHexTerrain(hexId: string): HexTerrainRecord | undefined {
