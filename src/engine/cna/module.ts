@@ -114,6 +114,7 @@ export class CnaModule implements RulesModule<CNAState> {
       },
       units: {},
       formations: {},
+      map: null,
       setupBlockers: CNA_SETUP_BLOCKERS,
     };
     const context = deriveGraphContext(state);

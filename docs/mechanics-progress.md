@@ -4,8 +4,8 @@ This log is owned by the mechanics session(s). The map session owns
 `docs/progress.md`; do not edit that file. Last updated: 2026-12-26 (M0+M1+M2+
 section-19 reorganization actions committed). Baseline at session start:
 174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
-After section-19 actions: 233/233. After SI-015 fractional CP: 242/242 tests,
-typecheck clean.
+After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251
+tests, typecheck clean.
 
 ## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) is next
 
@@ -120,6 +120,21 @@ What is now engine-integrated (code + tests + coverage entries):
   finer fractions fail loudly. Tests in test/cp-fractions.test.ts. Section 8/9/10
   source transcription (S1 PDF 14-18, all columns) done this session; facts
   land in the M3 movement commit.
+
+- **M3 increment — map state + TEC movement-cost evaluation**
+  (`src/engine/cna/map.ts`, `src/engine/cna/movement-cost.ts`,
+  `test/cna-map.test.ts`): serializable `CNAState.map` (null = canonical map
+  data missing; `requireMap` fails loudly naming map-terrain/map-adjacency),
+  six-direction adjacency with reciprocal-validation, directed hexsides
+  (up/down slopes per 8.35), and `evaluateHexEntryCp` implementing base
+  terrain costs, road (hexsides negated except vehicle escarpments),
+  track (1 CP/hex, hexsides halved except down-escarpment), railroad/village
+  same-as-terrain, directed hexside additions, 'P' prohibitions, and SI-012
+  minefield rates. Deferred and documented: 8.33 connectivity legality
+  (movement mechanic), weather effects, unit-class prohibitions (8.32/8.44/
+  8.45 — counter characteristics), breakdown BP (section 21), swamp surface
+  encoding (map-session coordination). Section 8/9/10 source facts (S1 PDF
+  14-18) read this session; encoded incrementally with each mechanic.
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 

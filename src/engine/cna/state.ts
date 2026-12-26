@@ -7,6 +7,8 @@ import type { CapabilityState } from '../../scenario/cohesion.js';
 import { isValidHexId } from '../../scenario/map-grid.js';
 import type { GraphContext, PhaseCursor } from './phase-graph.js';
 import { currentActivePlayer, currentPhaseId, validatePhaseCursor } from './phase-graph.js';
+import type { CNAMapState } from './map.js';
+import { validateCNAMap } from './map.js';
 
 /**
  * CNA-specific game state for the overall campaign (S1 Section 60 start,
@@ -33,6 +35,8 @@ export interface CNAState extends EngineState {
   flags: CNAOperationStageFlags;
   units: Readonly<Record<string, CNAUnitState>>;
   formations: Readonly<Record<string, CNAFormationState>>;
+  /** Serializable map datum; null = canonical map data missing (M3 mechanics fail loudly). */
+  map: CNAMapState | null;
   setupBlockers: readonly SetupBlocker[];
 }
 
@@ -261,6 +265,9 @@ export function validateCNAState(state: Readonly<CNAState>): void {
   validateUnits(state);
   validateAttachmentCycles(state);
   validateFormations(state);
+  if (state.map !== null) {
+    validateCNAMap(state.map);
+  }
   validateSetupBlockers(state);
 }
 
