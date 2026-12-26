@@ -12,6 +12,21 @@
     "test/charts/maximum-attachment.test.ts",
     "docs/rules-coverage.md"
   ],
+  "readPaths": [
+    "docs/AUTOMATION.md",
+    "docs/NEXT-SESSION-PROMPT.md",
+    "docs/rules-coverage.md",
+    "docs/sources.md",
+    "docs/automation/ownership.json",
+    "src/scenario/campaign.ts",
+    "src/scenario/organization-rules.ts",
+    "src/scenario/italian-characteristics.ts",
+    "src/index.ts",
+    "test/cna-organization.test.ts",
+    "test/italian-characteristics.test.ts",
+    "package.json",
+    "tsconfig.json"
+  ],
   "progressLog": "docs/automation/progress-log.md",
   "commitMessage": "feat: transcribe maximum attachment chart",
   "progressSummary": "Transcribed the Allied, German, and Italian rows and modifications note from chart 19.5 with source-linked tests and coverage.",

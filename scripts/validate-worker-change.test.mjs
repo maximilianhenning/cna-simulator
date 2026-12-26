@@ -29,6 +29,7 @@ function makeTask() {
     branch: 'cna/3-maximum-attachment',
     allowedPaths: [modulePath, testPath, coveragePath],
     requiredPaths: [modulePath, testPath, coveragePath],
+    readPaths: ['docs/AUTOMATION.md', 'docs/NEXT-SESSION-PROMPT.md', modulePath],
     progressLog: progressPath,
     commitMessage: 'feat: transcribe maximum attachment chart',
     progressSummary: 'Transcribed chart 19.5.',
@@ -153,6 +154,9 @@ test('rejects unsafe task paths and branch names before looking at a diff', () =
   const branchTask = makeTask();
   branchTask.branch = 'cna/4-maximum-attachment';
   assert.throws(() => validateTask(branchTask, ownership), /task branch must match/);
+  const readTask = makeTask();
+  readTask.readPaths.push('/etc/passwd');
+  assert.throws(() => validateTask(readTask, ownership), /normalized relative path/);
 });
 
 test('matches exact shared files and track directory prefixes', () => {

@@ -25,17 +25,17 @@ dependents. A PR that fails CI, touches files outside its track, or carries
 
 Dispatch `.github/workflows/worker.yml` with an issue number. Each enabled issue
 needs a bounded policy at `docs/automation/tasks/<issue-number>.json` naming its
-branch, allowed and required paths, source page, commit message, and required
-source markers. Issue #3 is the initial pilot; other issues are not enabled until
-they receive their own reviewed policy.
+branch, allowed, required, and readable paths, source page, commit message, and
+required source markers. Issue #3 is the initial pilot; other issues are not
+enabled until they receive their own reviewed policy.
 
 The workflow copies the policy and validator to runner-local storage before the
 agent starts. It pins `mistral-vibe==3.2.9`, uses headless `ask` approval, denies
 access outside the checkout, and enables only `read_file`, `write_file`, and
-`edit`. Reads are limited to project source/docs and the restored task source;
-writes are limited to the issue policy's exact paths. Shell, network, MCP,
-connectors, plugins, skills, and subagents are not enabled. The GitHub token is
-absent during the agent run. The Mistral key is supplied only to the CLI process;
+`edit`. Reads are limited to the issue policy's exact `readPaths`, its writable
+paths, and the restored task source; writes are limited to the policy's exact
+paths. Shell, network, MCP, connectors, plugins, skills, and subagents are not
+enabled. The GitHub token is absent during the agent run. The Mistral key is supplied only to the CLI process;
 no shell or other tool is enabled to read its environment or credential files.
 
 Deterministic workflow steps restore only the named source page, validate task

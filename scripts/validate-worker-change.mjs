@@ -80,6 +80,8 @@ export function validateTask(task, ownership) {
   for (const filePath of task.requiredPaths) {
     if (!task.allowedPaths.includes(filePath)) throw new Error(`required path is not allowed: ${filePath}`);
   }
+  validateStringArray(task.readPaths, 'task.readPaths', { nonEmpty: true });
+  for (const filePath of task.readPaths) assertSafeChangePath(filePath);
   assertSafeChangePath(task.progressLog);
   if (typeof task.commitMessage !== 'string' || task.commitMessage.length === 0) {
     throw new Error('task.commitMessage must be a non-empty string');
