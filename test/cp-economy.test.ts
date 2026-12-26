@@ -43,6 +43,9 @@ function syntheticUnit(overrides: Partial<CNAUnitState> = {}): CNAUnitState {
     motorized: false,
     engineer: false,
     conductingTraining: false,
+    rawDefensiveCaPoints: 10,
+    combatUnit: true,
+    haltedByZocThisSegment: false,
     status: 'active',
     ...overrides,
   };

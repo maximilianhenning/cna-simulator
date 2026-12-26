@@ -4,8 +4,8 @@ This log is owned by the mechanics session(s). The map session owns
 `docs/progress.md`; do not edit that file. Last updated: 2026-12-26 (M0+M1+M2+
 section-19 reorganization actions committed). Baseline at session start:
 174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
-After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251
-tests, typecheck clean.
+After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251.
+After M3 movement core: 264/264 tests, typecheck clean.
 
 ## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) is next
 
@@ -136,6 +136,25 @@ What is now engine-integrated (code + tests + coverage entries):
   encoding (map-session coordination). Section 8/9/10 source facts (S1 PDF
   14-18) read this session; encoded incrementally with each mechanic.
 
+- **M3 movement core** (`src/engine/cna/zoc.ts`, module movement mechanic,
+  `test/cna-movement.test.ts`): single-hex move actions on the 'movement'
+  node with TEC cost payment (fractional, SI-015), 8.13 enemy-occupancy,
+  8.14/10.23 ZOC entry halt (unit field `haltedByZocThisSegment`, cleared on
+  Movement Segment re-entry), 10.24 ZOC-to-ZOC prohibition, 10.26 negation
+  (mover excluded at source hex — its own presence cannot negate the ZOC
+  that halts it; found and fixed via test), 10.29 non-combat restriction,
+  8.17 150%-of-base-CPA voluntary cap for CPA<=10 units, 6.26 cohesion
+  movement ban, 9.14/9.31 destination stacking limits, 9.25 zero-SP company
+  limit with major-city exemption, pass action ('cna.8.0'). New unit fields
+  `rawDefensiveCaPoints` and `combatUnit` (null = counter characteristics
+  missing; ZOC/prohibition checks that need them fail loudly naming
+  'counter-characteristics'). 10.15 threshold implemented; 10.21c deferred
+  (documented over-generation gap, conservative direction). Found and fixed
+  a real semantics bug via test: the mover's own presence was negating enemy
+  ZOC at its source hex, which would have made 10.23 halts meaningless.
+  Known untested-end-to-end: segment-restart halt clearing (needs
+  breakdown/combat mechanics to re-enter the movement node).
+
 ## Interpretation decisions made this session (project conventions, not rule data)
 
 1. **createInitialState assembles partial state instead of throwing.**
@@ -233,18 +252,21 @@ by walking the full canonical path.
 
 ## Next actions
 
-1. **M3 — Land movement, stacking, ZOC (sections 8, 9, 10):** needs a narrow
-   terrain/adjacency provider interface (map session data plugs in later;
-   do NOT transcribe map hexes) and TEC evaluation (8.37, S1 PDF 70) wired
-   into `resolveCpCost`'s `tecAdditionalCp`. Small synthetic maps labeled
-   synthetic. S1 PDF 13 column 3 already has 8.0-8.12 transcribed (see
-   capability-rules sources); 8.13+ starts on PDF 14. Movement-section CP
-   spending plugs into `expendCpForRow`; detach during a Movement Segment
-   (19.44) becomes legal there too.
-2. **Formation charts (19.3/19.5, PDF 173-175)** to unblock attach-unassigned
-   (19.42) and assignments (19.21); **section 20.4 (PDF 31-32)** to unblock
+1. **M3 remainder — continual movement (8.2/8.21-8.25), breaking off
+   (8.6, contact/engaged state + 2/4 CP costs), reaction (8.5), rail (8.7),
+   trucks (8.9), 9.33 road space, 8.19 Marble Arch, weather movement
+   effects.** Section 8/9/10 source text (S1 PDF 14-18) is already read;
+   encode case-by-case with tests. The movement/combat segment cycle in the
+   phase graph is ready for 8.22 cycle decisions (cycleContinue).
+2. **Counter characteristics transcription** (unit-class data) to convert
+   the loud 'counter-characteristics' failures (8.32/8.44/8.45 prohibitions,
+   10.15 ZOC threshold, 10.26 negation) into evaluable checks, and the
+   **formation charts (19.3/19.5, PDF 173-175)** for attach-unassigned
+   (19.42) and assignments (19.21); **section 20.4 (PDF 31-32)** for
    absorb-replacements (19.68).
-3. Each new mechanic needs positive/negative/boundary/golden tests,
+3. **M4 combat (sections 11-15)** requires CRT chart transcription
+   (S1 PDF 97 ff.) with visual verification of every die range.
+4. Each new mechanic needs positive/negative/boundary/golden tests,
    case-level `docs/rules-coverage.md` entries, and a commit per focused
    unit of work. Restore only the S1 pages needed via
    `node scripts/build-component-cache.mjs fetch --only S1` (.cache is

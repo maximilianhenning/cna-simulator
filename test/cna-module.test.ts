@@ -6,6 +6,7 @@ import {
   Engine,
   IllegalActionError,
   MissingCanonicalDataError,
+  MissingMapDataError,
   RuleApplicationError,
   SeededRandom,
   UnimplementedMechanicError,
@@ -272,6 +273,8 @@ test('blocked nodes fail loudly; any-order parents expose implemented children a
     return true;
   });
 
+  // The movement segment now has a mechanic; with the canonical map missing
+  // it fails loudly naming exactly the missing map datasets.
   const movement = makeCnaState(module_, {
     cursor: cursorAt('first-operations-stage', 7),
     initiative: {
@@ -281,8 +284,9 @@ test('blocked nodes fail loudly; any-order parents expose implemented children a
     operationStageOrder: { playerA: 'axis', playerB: 'commonwealth' },
   });
   assert.throws(() => module_.listLegalActions(movement), (error: unknown) => {
-    assert.ok(error instanceof UnimplementedMechanicError);
-    assert.equal(error.nodeId, 'movement');
+    assert.ok(error instanceof MissingMapDataError);
+    assert.match(error.message, /map-terrain/);
+    assert.match(error.message, /map-adjacency/);
     return true;
   });
 });

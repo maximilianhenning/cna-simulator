@@ -3,8 +3,19 @@ import { computeActionId } from '../actions.js';
 import type { RulesContext, RulesModule } from '../engine.js';
 import { IllegalActionError } from '../engine.js';
 import type { JsonObject } from '../json.js';
-import type { Side } from '../types.js';
-import { StateInvariantError } from '../types.js';
+import type { Actor, Side } from '../types.js';
+import { StateInvariantError, otherSide } from '../types.js';
+import { DISABLED_COHESION_LEVEL, expendCapabilityPoints } from '../../scenario/cohesion.js';
+import { getTerrainRow } from '../../scenario/terrain.js';
+import type { CNAMapState, CNAHexState, HexDirection } from './map.js';
+import { HEX_DIRECTIONS, MissingMapDataError, ProhibitedTerrainError, getHex, requireMap } from './map.js';
+import { evaluateHexEntryCp } from './movement-cost.js';
+import {
+  directionBetween,
+  friendlyCombatUnitPresent,
+  isHexControlledBy,
+  stackingPointsAt,
+} from './zoc.js';
 import type { SourceReference } from '../../scenario/campaign.js';
 import { CNA_RULES_VERSION, CNA_SCENARIO_ID } from '../../scenario/campaign.js';
 import type { DieRoller } from '../random.js';
@@ -46,6 +57,9 @@ export const CNA_MODULE_RULE_IDS = {
   attachAssigned: 'cna.6.3.attach-assigned-unit',
   detachUnit: 'cna.6.3.detach-unit',
   passReorganization: 'cna.19.0',
+  moveUnit: 'cna.8.11',
+  passMovement: 'cna.8.0',
+  movementCost: 'cna.8.31',
 } as const;
 
 const OPERATIONS_STAGE_IDS = new Set([
@@ -53,6 +67,15 @@ const OPERATIONS_STAGE_IDS = new Set([
   'second-operations-stage',
   'third-operations-stage',
 ]);
+
+/** 9.14: destination stacking limit from the base terrain TEC row. */
+function stackingLimitAt(hex: Readonly<CNAHexState>): number {
+  const limit = getTerrainRow(hex.baseTerrain).stackingLimit;
+  if (typeof limit !== 'number') {
+    throw new StateInvariantError(`hex ${hex.hexId} base terrain '${hex.baseTerrain}' has no numeric stacking limit`);
+  }
+  return limit;
+}
 
 const AXIS_INITIATIVE_CONTEXT_SOURCES: readonly SourceReference[] = [
   { sourceId: 'S1', pdfPage: 42, reference: '31.0 Rommel (not present at Section 60 start)' },
@@ -162,7 +185,15 @@ export class CnaModule implements RulesModule<CNAState> {
     const graphContext = deriveGraphContext(working);
     const phase = currentPhaseId(cursor, graphContext);
     const activePlayer = currentActivePlayer(cursor, graphContext);
-    const positioned: CNAState = { ...working, cursor, phase, activePlayer };
+    let positioned: CNAState = { ...working, cursor, phase, activePlayer };
+    // 8.14/10.23: ZOC halts last only until the next Movement Segment.
+    if (phase === 'movement' && state.phase !== 'movement') {
+      const cleared: Record<string, CNAUnitState> = {};
+      for (const [unitId, unit] of Object.entries(positioned.units)) {
+        cleared[unitId] = { ...unit, haltedByZocThisSegment: false };
+      }
+      positioned = { ...positioned, units: cleared };
+    }
     const nextState: CNAState = {
       ...positioned,
       pendingDecisions: this.syncPendingDecisions(positioned, phase, graphContext),
@@ -283,9 +314,180 @@ export class CnaModule implements RulesModule<CNAState> {
         }];
       case 'reorganization':
         return this.reorganizationSeeds(state, actionable);
+      case 'movement':
+        return this.movementSeeds(state, actionable);
       default:
         return null;
     }
+  }
+
+  /**
+   * S1 8.11/8.13/8.14/8.17/8.31 movement-segment actions: single-hex moves
+   * with TEC cost payment, enemy-occupancy and ZOC restrictions, the 8.17
+   * voluntary cap, and destination stacking checks (9.14/9.31), plus a pass
+   * action (flow convention) ending the segment. Unit-class terrain
+   * prohibitions (8.32/8.44/8.45) and ZOC thresholds (10.15) fail loudly when
+   * their counter-characteristics data is missing. Deferred (documented in
+   * docs/mechanics-progress.md): 8.2/8.23 continual-movement cycle rules,
+   * 8.5 reaction, 8.6 breaking-off costs, 8.7 rail, 8.9 trucks, 9.33 road
+   * space, 9.12 HQ stacking values, 10.21c, 10.3 holding off, 8.19 Marble
+   * Arch, weather effects.
+   */
+  private movementSeeds(state: Readonly<CNAState>, actionable: ActionableNode): readonly ActionSeed[] {
+    const actor = actionable.actor;
+    if (actor === 'system') {
+      throw new StateInvariantError('movement segment requires a player actor');
+    }
+    const map = requireMap(state, CNA_MODULE_RULE_IDS.moveUnit);
+    const seeds: ActionSeed[] = [];
+    for (const unit of Object.values(state.units)) {
+      if (unit.side !== actor || unit.status !== 'active') {
+        continue;
+      }
+      if (unit.attachedToUnitId !== null || unit.haltedByZocThisSegment) {
+        continue;
+      }
+      if (unit.capability.cohesionLevel <= DISABLED_COHESION_LEVEL) {
+        continue;
+      }
+      const fromHexId = effectiveHexId(state, unit.id);
+      if (fromHexId === null) {
+        continue;
+      }
+      const fromHex = getHex(map, fromHexId);
+      for (const direction of HEX_DIRECTIONS) {
+        const toHexId = fromHex.neighbors[direction];
+        if (toHexId === undefined) {
+          continue;
+        }
+        const seed = this.tryMoveSeed(state, map, unit, fromHexId, toHexId, direction, actor);
+        if (seed !== null) {
+          seeds.push(seed);
+        }
+      }
+    }
+    seeds.push({ ruleId: CNA_MODULE_RULE_IDS.passMovement, type: 'pass-movement', actor, payload: {} });
+    return seeds;
+  }
+
+  private tryMoveSeed(
+    state: Readonly<CNAState>,
+    map: Readonly<CNAMapState>,
+    unit: Readonly<CNAUnitState>,
+    fromHexId: string,
+    toHexId: string,
+    direction: HexDirection,
+    actor: Actor,
+  ): ActionSeed | null {
+    const toHex = getHex(map, toHexId);
+    for (const other of Object.values(state.units)) {
+      if (other.side === unit.side || other.status === 'destroyed' || other.status === 'surrendered') {
+        continue;
+      }
+      if (effectiveHexId(state, other.id) === toHexId) {
+        return null;
+      }
+    }
+    if (unit.motorized && (toHex.baseTerrain === 'salt-marsh' || toHex.baseTerrain === 'desert')) {
+      throw new MissingCanonicalDataError(
+        'counter-characteristics',
+        'cna.8.44/8.45',
+        `vehicle-class data is required to evaluate ${toHex.baseTerrain} entry prohibitions (8.32/8.44/8.45) for motorized unit ${unit.id}`,
+      );
+    }
+    let cost: number;
+    try {
+      cost = evaluateHexEntryCp(map, fromHexId, direction, unit, unit.capability.cpa);
+    } catch (error) {
+      if (error instanceof ProhibitedTerrainError) {
+        return null;
+      }
+      throw error;
+    }
+    if (unit.capability.cpa <= 10 && unit.capability.expendedCp + cost > unit.capability.cpa * 1.5) {
+      return null;
+    }
+    const enemySide = otherSide(unit.side);
+    const fromControlled = isHexControlledBy(state, fromHexId, enemySide) &&
+      !friendlyCombatUnitPresent(state, fromHexId, unit.side, unit.id);
+    const toControlledRaw = isHexControlledBy(state, toHexId, enemySide);
+    const toControlled = toControlledRaw && !friendlyCombatUnitPresent(state, toHexId, unit.side);
+    if (fromControlled && toControlled) {
+      return null;
+    }
+    if (toControlled && unit.combatUnit === false) {
+      const friendlyPresent = Object.values(state.units).some(
+        other => other.side === unit.side && other.status !== 'destroyed' && other.status !== 'surrendered' &&
+          effectiveHexId(state, other.id) === toHexId,
+      );
+      if (!friendlyPresent) {
+        return null;
+      }
+    }
+    const limit = stackingLimitAt(toHex);
+    if (stackingPointsAt(state, toHexId) + unit.stackingPoints > limit) {
+      return null;
+    }
+    if (unit.stackingPoints === 0 && toHex.baseTerrain !== 'major-city') {
+      const zeroSpCount = Object.values(state.units).filter(
+        other => other.stackingPoints === 0 && other.attachedToUnitId === null &&
+          other.status !== 'destroyed' && other.status !== 'surrendered' &&
+          effectiveHexId(state, other.id) === toHexId,
+      ).length;
+      if (zeroSpCount + 1 > 5) {
+        return null;
+      }
+    }
+    return {
+      ruleId: CNA_MODULE_RULE_IDS.moveUnit,
+      type: 'move-unit',
+      actor,
+      payload: { unitId: unit.id, fromHexId, toHexId, direction },
+    };
+  }
+
+  private mechanicMoveUnit(state: Readonly<CNAState>, seed: ActionSeed, context: RulesContext): MechanicResult {
+    const unitId = seed.payload.unitId;
+    const toHexId = seed.payload.toHexId;
+    if (typeof unitId !== 'string' || typeof toHexId !== 'string') {
+      throw new StateInvariantError('move-unit requires string unitId and toHexId');
+    }
+    const unit = state.units[unitId];
+    if (!unit) {
+      throw new StateInvariantError(`move-unit references unknown unit ${unitId}`);
+    }
+    const map = requireMap(state, CNA_MODULE_RULE_IDS.moveUnit);
+    const fromHexId = effectiveHexId(state, unitId);
+    if (fromHexId === null) {
+      throw new StateInvariantError(`move-unit unit ${unitId} is not on the map`);
+    }
+    const direction = directionBetween(map, fromHexId, toHexId);
+    if (direction === null) {
+      throw new StateInvariantError(`move-unit ${fromHexId} -> ${toHexId} is not adjacent`);
+    }
+    const cost = evaluateHexEntryCp(map, fromHexId, direction, unit, unit.capability.cpa);
+    const expenditure = expendCapabilityPoints(unit.capability, cost);
+    const enemySide = otherSide(unit.side);
+    const halted = isHexControlledBy(state, toHexId, enemySide) &&
+      !friendlyCombatUnitPresent(state, toHexId, unit.side);
+    const units = {
+      ...state.units,
+      [unitId]: {
+        ...unit,
+        capability: expenditure.state,
+        hexId: toHexId,
+        haltedByZocThisSegment: halted,
+      },
+    };
+    context.emit(CNA_MODULE_RULE_IDS.movementCost, 'movement.moved', {
+      unitId,
+      fromHexId,
+      toHexId,
+      cp: cost,
+      disorganizationPointsEarned: expenditure.disorganizationPointsEarned,
+      haltedByZoc: halted,
+    });
+    return { updates: { units }, completeNode: false };
   }
 
   /**
@@ -359,6 +561,10 @@ export class CnaModule implements RulesModule<CNAState> {
       case CNA_MODULE_RULE_IDS.detachUnit:
         return this.mechanicDetachUnit(state, seed, context);
       case CNA_MODULE_RULE_IDS.passReorganization:
+        return { updates: {} };
+      case CNA_MODULE_RULE_IDS.moveUnit:
+        return this.mechanicMoveUnit(state, seed, context);
+      case CNA_MODULE_RULE_IDS.passMovement:
         return { updates: {} };
       default:
         throw new StateInvariantError(`no mechanic registered for rule ${seed.ruleId} at node '${actionable.node.id}'`);
@@ -571,12 +777,27 @@ export class CnaModule implements RulesModule<CNAState> {
     // in state and player views instead of failing silently. They never
     // complete, so the phase cannot advance past them.
     for (const node of currentActionable(state.cursor, context)) {
-      if (this.seedsForNode(state, node, context) === null) {
+      let seeds: readonly ActionSeed[] | null = null;
+      let blockedReason: string | null = null;
+      try {
+        seeds = this.seedsForNode(state, node, context);
+      } catch (error) {
+        if (error instanceof MissingCanonicalDataError || error instanceof MissingMapDataError) {
+          blockedReason = error.message;
+        } else {
+          throw error;
+        }
+      }
+      if (seeds === null || blockedReason !== null) {
         decisions.push({
           id: `unimplemented-${node.node.id}`,
           actor: node.actor,
           ruleId: 'cna.unimplemented',
-          payload: { nodeId: node.node.id, title: node.node.title },
+          payload: {
+            nodeId: node.node.id,
+            title: node.node.title,
+            ...(blockedReason !== null ? { reason: blockedReason } : {}),
+          },
         });
       }
     }

@@ -96,6 +96,19 @@ export interface CNAUnitState {
   /** S1 6.24.1 exception: units undergoing or conducting Training earn no idle RPs. */
   conductingTraining: boolean;
   status: CNAUnitStatus;
+  /**
+   * S1 10.15 raw defensive Close Assault points (ZOC threshold). Null =
+   * counter characteristics not yet transcribed; ZOC evaluation that needs
+   * it fails loudly with MissingCanonicalDataError('counter-characteristics').
+   */
+  rawDefensiveCaPoints: number | null;
+  /**
+   * Combat-unit classification (10.11/10.26/10.29). Null = not yet
+   * transcribed; checks that need it fail loudly.
+   */
+  combatUnit: boolean | null;
+  /** S1 8.14/10.23: set when a unit enters an enemy-controlled hex; cleared on Movement Segment re-entry. */
+  haltedByZocThisSegment: boolean;
 }
 
 export type CNAUnitStatus = 'active' | 'disabled' | 'destroyed' | 'surrendered';
@@ -433,6 +446,16 @@ function validateUnits(state: Readonly<CNAState>): void {
     }
     if (typeof unit.conductingTraining !== 'boolean') {
       throw new StateInvariantError(`unit ${unit.id} conductingTraining must be boolean`);
+    }
+    if (unit.rawDefensiveCaPoints !== null &&
+        (!Number.isFinite(unit.rawDefensiveCaPoints) || unit.rawDefensiveCaPoints < 0)) {
+      throw new StateInvariantError(`unit ${unit.id} has invalid rawDefensiveCaPoints`);
+    }
+    if (unit.combatUnit !== null && typeof unit.combatUnit !== 'boolean') {
+      throw new StateInvariantError(`unit ${unit.id} combatUnit must be boolean or null`);
+    }
+    if (typeof unit.haltedByZocThisSegment !== 'boolean') {
+      throw new StateInvariantError(`unit ${unit.id} haltedByZocThisSegment must be boolean`);
     }
   }
 }
