@@ -9,8 +9,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test dist/test/*.test.js",
+    "test": "npm run build && node --test dist/test/*.test.js && npm run test:chunks",
+    "test:chunks": "node --test scripts/rulebook-chunks.test.mjs",
     "verify:sources": "node scripts/verify-source-cache.mjs",
+    "cache:chunks": "node scripts/rulebook-chunks.mjs ensure",
+    "cache:render": "node scripts/rulebook-chunks.mjs render",
     "cache:fetch": "node scripts/build-component-cache.mjs fetch",
     "cache:ocr": "node scripts/build-component-cache.mjs ocr",
     "cache:merge": "node scripts/build-component-cache.mjs merge",

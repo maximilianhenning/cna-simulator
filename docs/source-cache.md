@@ -54,6 +54,20 @@ python3 scripts/make-hex-contact-sheet.py --colors .cache/cna-sources/grid/C-col
 
 `extract-map-grid.mjs --rotate` uses a temporary rotated image and removes it afterward, so create the persistent review image explicitly with `convert` as above; the color sampler and contact-sheet script use that image as `--image`. Run `ocr --only <componentId>` + `merge` only when OCR text/transcripts are actually needed. `npm run verify:sources` requires the full cache; a targeted session relies on the per-file SHA-256 verification that `fetch` already performs. Route noisy commands to log files (`> /tmp/fetch.log 2>&1; tail -5 /tmp/fetch.log`) to keep session context small.
 
+### Targeted rulebook PDF chunks
+
+The S1 page-image ranges in the manifest also define 18 reusable PDF chunk ranges. Build only the chunks overlapping the pages a task needs, then render those pages from the smaller chunk:
+
+```sh
+npm run cache:fetch -- --only S1  # required only when the original is not cached
+npm run cache:chunks -- --pages 173-175
+npm run cache:render -- --pages 173-175 --dpi 150 --out /tmp/cna-s1
+```
+
+`cache:chunks` uses `pdfseparate` and `pdfunite` from poppler-utils. It verifies the original S1 SHA-256 before splitting and records each chunk's SHA-256, byte size, page count, and original-to-local page mapping in `.cache/cna-sources/rulebook-chunks/manifest.json`. Existing chunks are reused only after their hash and page count are verified. `cache:render` accepts at most 150 DPI and prints the original and chunk-local page ranges so citations continue to use the original S1 PDF page numbers.
+
+The first chunk build still requires the complete original S1 PDF. Chunks and rendered images remain untracked local files under `.cache` or `/tmp`; they must not be committed. A sandbox wipe removes them, so this is a targeted-cache mechanism, not durable distribution of the scans.
+
 ## Rebuilding the S6 component cache
 
 Requires poppler-utils (`pdftoppm`, `pdfinfo`) and tesseract-ocr with English data. From the repository root:

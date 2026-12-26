@@ -47,8 +47,11 @@ self-contained; do not ask the user for context recorded here or in the repo doc
    manifest) and render only the page images you need; see "Targeted restore" in
    `docs/source-cache.md` for copy-paste commands (e.g. `node
    scripts/build-component-cache.mjs fetch --only S6.10` for map work, ~49 MB instead
-   of the full ~280 MB). Full `npm run cache:rebuild` + `npm run verify:sources` is an
-   occasional integrity audit and disaster-recovery path, not session startup.
+   of the full ~280 MB). For S1, use `npm run cache:chunks -- --pages N-M` followed by
+   `npm run cache:render -- --pages N-M --dpi 150 --out /tmp/cna-s1` to build and read
+   only the overlapping cached chunks; original PDF page citations are preserved. Full
+   `npm run cache:rebuild` + `npm run verify:sources` is an occasional integrity audit
+   and disaster-recovery path, not session startup.
 
 ## 2. What the project is — and its current honest state
 
