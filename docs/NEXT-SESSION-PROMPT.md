@@ -23,7 +23,7 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 - Commands: `npm ci` · `npm test` (build + all tests) · `npm run typecheck` ·
   `npm run build` · `npm run verify:sources` · `npm run cache:rebuild` ·
   `npm run cache:fetch -- --only <sourceId>` (targeted single-PDF restore).
-  Baseline as of 2026-12-26: 173/173 tests pass, typecheck clean.
+  Baseline as of 2026-12-26: 174/174 tests pass, typecheck clean.
 
 ## 1. First actions in any new session (in order)
 
