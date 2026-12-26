@@ -1,0 +1,35 @@
+{
+  "issue": 3,
+  "track": "data",
+  "branch": "cna/3-maximum-attachment",
+  "allowedPaths": [
+    "src/scenario/charts/maximum-attachment.ts",
+    "test/charts/maximum-attachment.test.ts",
+    "docs/rules-coverage.md"
+  ],
+  "requiredPaths": [
+    "src/scenario/charts/maximum-attachment.ts",
+    "test/charts/maximum-attachment.test.ts",
+    "docs/rules-coverage.md"
+  ],
+  "progressLog": "docs/automation/progress-log.md",
+  "commitMessage": "feat: transcribe maximum attachment chart",
+  "progressSummary": "Transcribed the Allied, German, and Italian rows and modifications note from chart 19.5 with source-linked tests and coverage.",
+  "source": {
+    "sourceId": "S6.4",
+    "pdfPage": 6,
+    "pdfPath": ".cache/cna-sources/components/CNA_ChartsBothPlayers.pdf",
+    "imagePath": ".cache/cna-sources/worker/issue-3/page-0006.png",
+    "ocrPath": ".cache/cna-sources/worker/issue-3/page-0006.txt"
+  },
+  "requiredPatterns": {
+    "src/scenario/charts/maximum-attachment.ts": [
+      "S6\\.4",
+      "19\\.5",
+      "pdfPage:\\s*6\\b"
+    ],
+    "test/charts/maximum-attachment.test.ts": [
+      "S6\\.4"
+    ]
+  }
+}

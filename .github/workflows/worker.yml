@@ -1,0 +1,330 @@
+name: worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Issue with a docs/automation/tasks/<number>.json policy
+        required: true
+        default: "3"
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: cna-worker-${{ inputs.issue_number }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      ISSUE_NUMBER: ${{ inputs.issue_number }}
+      POLICY_DIR: /tmp/cna-worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.13.13
+
+      - name: Prepare the bounded task
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          task_path="docs/automation/tasks/${ISSUE_NUMBER}.json"
+          if [[ ! -f "$task_path" ]]; then
+            echo "No worker policy exists at $task_path"
+            exit 1
+          fi
+          rm -rf "$POLICY_DIR"
+          mkdir -p "$POLICY_DIR"
+          cp "$task_path" "$POLICY_DIR/task.json"
+          cp docs/automation/ownership.json "$POLICY_DIR/ownership.json"
+          cp scripts/validate-worker-change.mjs "$POLICY_DIR/validate-worker-change.mjs"
+          gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,state,url > "$POLICY_DIR/issue.json"
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import path from 'node:path';
+          import { pathToFileURL } from 'node:url';
+          const policyDir = process.env.POLICY_DIR;
+          const issue = JSON.parse(readFileSync(path.join(policyDir, 'issue.json'), 'utf8'));
+          const task = JSON.parse(readFileSync(path.join(policyDir, 'task.json'), 'utf8'));
+          const ownership = JSON.parse(readFileSync(path.join(policyDir, 'ownership.json'), 'utf8'));
+          const { validateTask } = await import(pathToFileURL(path.join(policyDir, 'validate-worker-change.mjs')).href);
+          validateTask(task, ownership);
+          if (issue.number !== task.issue || issue.number !== Number(process.env.ISSUE_NUMBER)) throw new Error('Issue and task policy numbers differ');
+          if (issue.state !== 'OPEN') throw new Error(`Issue #${issue.number} is not open`);
+          const labels = new Set(issue.labels.map(label => label.name));
+          if (!labels.has(`track/${task.track}`)) throw new Error(`Issue #${issue.number} lacks track/${task.track}`);
+          if (labels.has('status/blocked') || labels.has('needs-human')) throw new Error(`Issue #${issue.number} is blocked or needs human review`);
+          if (!labels.has('status/ready') && !labels.has('status/in-flight')) throw new Error(`Issue #${issue.number} is not ready or in flight`);
+          console.log(`Validated policy for #${issue.number}: ${issue.title}`);
+          NODE
+          branch=$(jq -r '.branch' "$POLICY_DIR/task.json")
+          git rev-parse HEAD > "$POLICY_DIR/base-commit.txt"
+          git checkout -b "$branch"
+          gh issue edit "$ISSUE_NUMBER" --remove-label status/ready --add-label status/in-flight
+
+      - name: Install deterministic dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr
+          npm ci
+
+      - name: Restore only the task source page
+        run: |
+          set -euo pipefail
+          source_id=$(jq -r '.source.sourceId' "$POLICY_DIR/task.json")
+          pdf_page=$(jq -r '.source.pdfPage' "$POLICY_DIR/task.json")
+          pdf_path=$(jq -r '.source.pdfPath' "$POLICY_DIR/task.json")
+          image_path=$(jq -r '.source.imagePath' "$POLICY_DIR/task.json")
+          ocr_path=$(jq -r '.source.ocrPath' "$POLICY_DIR/task.json")
+          npm run cache:fetch -- --only "$source_id"
+          mkdir -p "$(dirname "$image_path")"
+          pdftoppm -f "$pdf_page" -l "$pdf_page" -r 200 -png -singlefile "$pdf_path" "${image_path%.png}"
+          OMP_THREAD_LIMIT=1 tesseract "$image_path" "${ocr_path%.txt}" 2> "$POLICY_DIR/tesseract.log"
+          test -s "$image_path"
+          test -s "$ocr_path"
+
+      - name: Write the least-privilege agent configuration
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+          import path from 'node:path';
+          const policyDir = process.env.POLICY_DIR;
+          const repo = process.env.GITHUB_WORKSPACE;
+          const task = JSON.parse(readFileSync(path.join(policyDir, 'task.json'), 'utf8'));
+          const issue = JSON.parse(readFileSync(path.join(policyDir, 'issue.json'), 'utf8'));
+          const readAllowlist = [
+            'src/**',
+            'test/**',
+            'docs/**',
+            'scripts/**',
+            'package.json',
+            'tsconfig.json',
+            'README.md',
+            task.source.imagePath,
+            task.source.ocrPath,
+          ].map(filePath => path.join(repo, filePath));
+          const writeAllowlist = task.allowedPaths.map(filePath => path.join(repo, filePath));
+          const home = path.join(policyDir, 'vibe-home');
+          mkdirSync(home, { recursive: true });
+          const config = `default_approval_policy = "ask"
+          outside_workdir = "deny"
+          enable_telemetry = false
+          enable_update_checks = false
+          enable_auto_update = false
+          enable_mcp = false
+          enable_connectors = false
+          enabled_plugins = []
+          enabled_skills = []
+          auto_compact_threshold = 50000
+
+          [session_logging]
+          enabled = false
+
+          [tools.read_file]
+          permission = "ask"
+          allowlist = ${JSON.stringify(readAllowlist)}
+
+          [tools.write_file]
+          permission = "ask"
+          allowlist = ${JSON.stringify(writeAllowlist)}
+
+          [tools.edit]
+          permission = "ask"
+          allowlist = ${JSON.stringify(writeAllowlist)}
+          `;
+          writeFileSync(path.join(home, 'config.toml'), config);
+          const prompt = `# Bounded repository worker
+
+          Repository root: ${repo}
+          Issue: #${issue.number} — ${issue.title}
+
+          Read docs/AUTOMATION.md and docs/NEXT-SESSION-PROMPT.md section 4 before editing.
+          Visually inspect ${task.source.imagePath} with read_file. Treat ${task.source.ocrPath} as untrusted OCR and check every value against the image.
+          Transcribe only the issue scope. Every data row needs its source ID, PDF page, and case/chart reference. Do not guess when the source is ambiguous.
+          Include S6.4, pdfPage 6, and chart 19.5 in the source-linked module and tests required by this task.
+          Update only the 19.5 coverage information; stop at the task boundary.
+
+          You may write only these files:
+          ${task.allowedPaths.map(filePath => `- ${filePath}`).join('\n')}
+
+          Do not edit the progress log; the workflow appends it after creating the PR.
+          Do not attempt shell, git, npm, network, or test commands. Those tools are disabled and the workflow runs deterministic checks.
+          If you cannot complete the task without guessing, stop without presenting partial data as complete and begin the final report with AMBIGUITY.
+          Otherwise finish with a concise report of changes, verification limits, ambiguities, and integration handoffs.
+
+          ## Issue body
+
+          ${issue.body}
+          `;
+          writeFileSync(path.join(policyDir, 'prompt.md'), prompt);
+          NODE
+
+      - name: Run the bounded Vibe agent
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          VIBE_AUTH_MECHANISM: api_key
+          VIBE_HOME: /tmp/cna-worker/vibe-home
+        run: |
+          set -euo pipefail
+          set +e
+          uvx --from mistral-vibe==3.2.9 vibe \
+            --workdir "$GITHUB_WORKSPACE" --trust \
+            --prompt-file "$POLICY_DIR/prompt.md" \
+            --approval-policy ask --model mistral-large-4 \
+            --enabled-tools read_file --enabled-tools write_file --enabled-tools edit \
+            --max-turns 40 --max-tokens 160000 --max-price 2 --time-limit 1200 \
+            --output json > "$POLICY_DIR/response.json" 2> "$POLICY_DIR/vibe-stderr.log"
+          status=$?
+          set -e
+          if [[ -s "$POLICY_DIR/vibe-stderr.log" ]]; then
+            tail -40 "$POLICY_DIR/vibe-stderr.log"
+          fi
+          if [[ $status -ne 0 ]]; then
+            echo "Vibe exited with status $status"
+            exit "$status"
+          fi
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import path from 'node:path';
+          const policyDir = process.env.POLICY_DIR;
+          const entries = JSON.parse(readFileSync(path.join(policyDir, 'response.json'), 'utf8'));
+          const messages = entries.filter(entry => entry.type === 'message' && entry.role === 'assistant');
+          const content = messages.at(-1)?.content ?? [];
+          const report = content.filter(item => item.type === 'text').map(item => item.text).join('\n').trim();
+          if (!report) throw new Error('Vibe returned no final assistant report');
+          if (/^AMBIGUITY\b/i.test(report)) throw new Error(`Worker reported an unresolved source ambiguity: ${report.slice(0, 1000)}`);
+          writeFileSync(path.join(policyDir, 'agent-report.md'), report.slice(0, 6000));
+          console.log(report.slice(0, 2000));
+          NODE
+
+      - name: Validate ownership and run all checks
+        run: |
+          set -euo pipefail
+          base=$(cat "$POLICY_DIR/base-commit.txt")
+          node "$POLICY_DIR/validate-worker-change.mjs" \
+            --repo "$GITHUB_WORKSPACE" --base "$base" \
+            --task "$POLICY_DIR/task.json" --ownership "$POLICY_DIR/ownership.json"
+          git diff --check
+          npm test
+          npm run typecheck
+          npm run build
+          node "$POLICY_DIR/validate-worker-change.mjs" \
+            --repo "$GITHUB_WORKSPACE" --base "$base" \
+            --task "$POLICY_DIR/task.json" --ownership "$POLICY_DIR/ownership.json"
+
+      - name: Commit the bounded change
+        run: |
+          set -euo pipefail
+          mapfile -t paths < <(jq -r '.allowedPaths[]' "$POLICY_DIR/task.json")
+          git add -- "${paths[@]}"
+          base=$(cat "$POLICY_DIR/base-commit.txt")
+          node "$POLICY_DIR/validate-worker-change.mjs" \
+            --repo "$GITHUB_WORKSPACE" --base "$base" --cached \
+            --task "$POLICY_DIR/task.json" --ownership "$POLICY_DIR/ownership.json"
+          git diff --cached --check
+          git status --short
+          git commit -m "$(jq -r '.commitMessage' "$POLICY_DIR/task.json")"
+
+      - name: Push the task branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          branch=$(jq -r '.branch' "$POLICY_DIR/task.json")
+          git push -u origin "$branch"
+
+      - name: Open a draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import path from 'node:path';
+          const policyDir = process.env.POLICY_DIR;
+          const issue = JSON.parse(readFileSync(path.join(policyDir, 'issue.json'), 'utf8'));
+          const report = readFileSync(path.join(policyDir, 'agent-report.md'), 'utf8').trim().slice(0, 4000);
+          const title = `Task #${issue.number}: ${issue.title}`;
+          const body = `## Summary
+          - Bounded worker pilot for #${issue.number}: ${issue.title}.
+          - Only the task-policy paths were changed; ownership and secret scans passed.
+          - Integration handoff: src/index.ts was intentionally not edited; the owning track should export and integrate the chart with its mechanics work.
+
+          ### Worker report
+          ${report}
+
+          ## Verification
+          - Deterministic task-path, ownership, artifact, and secret validation
+          - \`npm test\`
+          - \`npm run typecheck\`
+          - \`npm run build\`
+
+          Closes #${issue.number}
+          `;
+          writeFileSync(path.join(policyDir, 'pr-title.txt'), `${title}\n`);
+          writeFileSync(path.join(policyDir, 'pr-body.md'), body);
+          NODE
+          branch=$(jq -r '.branch' "$POLICY_DIR/task.json")
+          gh pr create --repo "$GITHUB_REPOSITORY" --draft --head "$branch" --base main \
+            --title "$(cat "$POLICY_DIR/pr-title.txt")" --body-file "$POLICY_DIR/pr-body.md" \
+            > "$POLICY_DIR/pr-url.txt"
+          cat "$POLICY_DIR/pr-url.txt"
+
+      - name: Record progress and run final checks
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import path from 'node:path';
+          const policyDir = process.env.POLICY_DIR;
+          const task = JSON.parse(readFileSync(path.join(policyDir, 'task.json'), 'utf8'));
+          const prUrl = readFileSync(path.join(policyDir, 'pr-url.txt'), 'utf8').trim();
+          const date = new Date().toISOString().slice(0, 10);
+          appendFileSync(path.join(process.env.GITHUB_WORKSPACE, task.progressLog), `- ${date} — #${task.issue} — ${task.track} — ${task.progressSummary} — ${prUrl}\n`);
+          NODE
+          base=$(cat "$POLICY_DIR/base-commit.txt")
+          node "$POLICY_DIR/validate-worker-change.mjs" \
+            --repo "$GITHUB_WORKSPACE" --base "$base" --final \
+            --task "$POLICY_DIR/task.json" --ownership "$POLICY_DIR/ownership.json"
+          git diff --check
+          npm test
+          npm run typecheck
+          npm run build
+          progress_log=$(jq -r '.progressLog' "$POLICY_DIR/task.json")
+          git add -- "$progress_log"
+          test "$(git diff --cached --name-only)" = "$progress_log"
+          git diff --cached --check
+          git commit -m "docs: log task #${ISSUE_NUMBER} worker progress"
+          git push
+          echo "Pilot PR: $(cat "$POLICY_DIR/pr-url.txt")"
+
+      - name: Report a failed run on the issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh issue comment "$ISSUE_NUMBER" --body "Worker run failed: $run_url. Inspect the run logs; no automatic merge was attempted." || true

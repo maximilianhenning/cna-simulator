@@ -1,10 +1,11 @@
 # Automation: task board, ownership, and worker rules
 
-This repository is worked on by human sessions and by the `cna-orchestrator`
+This repository is worked on by human sessions, the legacy `cna-orchestrator`
 (Mistral Workflows + sandboxed Agents SDK workers, repo
-`maximilianhenning/cna-simulator-orchestrator`). This document is the contract
-between them. The orchestrator reads it as the worker prompt's ownership
-appendix; its machine-readable twin is `docs/automation/ownership.json`.
+`maximilianhenning/cna-simulator-orchestrator`), and the GitHub Actions worker
+pilot in `.github/workflows/worker.yml`. This document is the contract between
+them. Workers read it as their ownership appendix; its machine-readable twin is
+`docs/automation/ownership.json`.
 
 ## Task board
 
@@ -19,6 +20,31 @@ claimable only when every dependency issue is closed. Claimed issues receive
 Worker PRs contain `Closes #<issue>` so merging resolves the task and unblocks
 dependents. A PR that fails CI, touches files outside its track, or carries
 `needs-human` is left unmerged with the reason in the run output.
+
+## Actions worker pilot
+
+Dispatch `.github/workflows/worker.yml` with an issue number. Each enabled issue
+needs a bounded policy at `docs/automation/tasks/<issue-number>.json` naming its
+branch, allowed and required paths, source page, commit message, and required
+source markers. Issue #3 is the initial pilot; other issues are not enabled until
+they receive their own reviewed policy.
+
+The workflow copies the policy and validator to runner-local storage before the
+agent starts. It pins `mistral-vibe==3.2.9`, uses headless `ask` approval, denies
+access outside the checkout, and enables only `read_file`, `write_file`, and
+`edit`. Reads are limited to project source/docs and the restored task source;
+writes are limited to the issue policy's exact paths. Shell, network, MCP,
+connectors, plugins, skills, and subagents are not enabled. The GitHub token is
+absent during the agent run. The Mistral key is supplied only to the CLI process;
+no shell or other tool is enabled to read its environment or credential files.
+
+Deterministic workflow steps restore only the named source page, validate task
+paths and track ownership, reject raw artifacts and likely secrets, run all
+checks, stage explicit paths, and push the task branch. A draft PR is opened only
+after those checks pass. The workflow then appends the progress log with the real
+PR URL, repeats validation and checks, and pushes that docs commit. It never
+auto-merges. An unresolved source ambiguity fails the run instead of producing a
+partial PR.
 
 ## File ownership
 
