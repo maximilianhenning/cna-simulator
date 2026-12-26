@@ -79,6 +79,8 @@ export interface CNAUnitState {
   stackingPoints: number;
   motorized: boolean;
   engineer: boolean;
+  /** S1 6.24.1 exception: units undergoing or conducting Training earn no idle RPs. */
+  conductingTraining: boolean;
   status: CNAUnitStatus;
 }
 
@@ -361,6 +363,9 @@ function validateUnits(state: Readonly<CNAState>): void {
     }
     if (typeof unit.motorized !== 'boolean' || typeof unit.engineer !== 'boolean') {
       throw new StateInvariantError(`unit ${unit.id} motorized/engineer flags must be boolean`);
+    }
+    if (typeof unit.conductingTraining !== 'boolean') {
+      throw new StateInvariantError(`unit ${unit.id} conductingTraining must be boolean`);
     }
   }
 }

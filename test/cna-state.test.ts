@@ -32,6 +32,7 @@ function syntheticUnit(overrides: Partial<CNAUnitState> = {}): CNAUnitState {
     stackingPoints: 2,
     motorized: false,
     engineer: false,
+    conductingTraining: false,
     status: 'active',
     ...overrides,
   };
@@ -167,6 +168,10 @@ test('validateCNAState rejects invalid synthetic units and formations', () => {
   assert.throws(
     () => validateCNAState(withUnit(syntheticUnit({ status: 'routed' as 'active' }))),
     /invalid status/,
+  );
+  assert.throws(
+    () => validateCNAState(withUnit(syntheticUnit({ conductingTraining: 1 as unknown as boolean }))),
+    /conductingTraining must be boolean/,
   );
   assert.throws(
     () => validateCNAState({

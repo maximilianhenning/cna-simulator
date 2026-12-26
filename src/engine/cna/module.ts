@@ -27,6 +27,7 @@ import {
   nextStageInstanceId,
 } from './phase-graph.js';
 import type { CNAState } from './state.js';
+import { applyOperationStageEntryRollover } from './cp-economy.js';
 import {
   CNA_SETUP_BLOCKERS,
   deriveGraphContext,
@@ -146,7 +147,7 @@ export class CnaModule implements RulesModule<CNAState> {
         );
       }
       cursor = initialCursor(next);
-      working = this.applyStageBoundary(working, next);
+      working = this.applyStageBoundary(working, next, context);
     }
     const graphContext = deriveGraphContext(working);
     const phase = currentPhaseId(cursor, graphContext);
@@ -384,20 +385,31 @@ export class CnaModule implements RulesModule<CNAState> {
     };
   }
 
-  private applyStageBoundary(state: CNAState, nextStageId: string): CNAState {
+  private applyStageBoundary(state: CNAState, nextStageId: string, context: RulesContext): CNAState {
     const operationStage = STAGE_OPERATION_STAGE[nextStageId];
     if (operationStage === undefined) {
       throw new StateInvariantError(`unknown stage instance '${nextStageId}'`);
     }
-    if (OPERATIONS_STAGE_IDS.has(nextStageId)) {
-      return {
-        ...state,
-        operationStage,
-        operationStageOrder: null,
-        flags: { landSupportMissionsAssigned: false, combatOccurredThisOperationStage: false },
-      };
+    const boundaryState: CNAState = OPERATIONS_STAGE_IDS.has(nextStageId)
+      ? {
+          ...state,
+          operationStage,
+          operationStageOrder: null,
+          flags: { landSupportMissionsAssigned: false, combatOccurredThisOperationStage: false },
+        }
+      : { ...state, operationStage };
+    // S1 6.16 + 6.24.1: idle reorganization is evaluated and expended CP
+    // resets on entry to each Operations Stage (no-op for other stages).
+    const rollover = applyOperationStageEntryRollover(boundaryState, nextStageId);
+    for (const entry of rollover.rollovers) {
+      context.emit('cna.6.16', 'capability.operation-stage-rollover', {
+        enteringStageId: nextStageId,
+        unitId: entry.unitId,
+        idleReorganizationPoints: entry.idleReorganizationPoints,
+        expendedCpBefore: entry.expendedCpBefore,
+      });
     }
-    return { ...state, operationStage };
+    return rollover.state;
   }
 
   private syncPendingDecisions(
