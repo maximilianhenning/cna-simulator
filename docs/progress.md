@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `39001a7`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `f868e5d`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -37,8 +37,8 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-1,095 hexes total: **238 visually verified** (high-zoom contextual crops,
-±160px, 3× upscale) + **857 classifier-auto-accept** (k-NN classifier,
+1,162 hexes total: **238 visually verified** (high-zoom contextual crops,
+±160px, 3× upscale) + **924 classifier-auto-accept** (k-NN classifier,
 clearly marked as not visually verified).
 
 ### Visually verified (238)
@@ -48,10 +48,11 @@ clearly marked as not visually verified).
 - Map E (24): Clear 7, Desert 5, Rough 5, Salt Marsh 2, Coast 4, Sea 1.
   Added during Priority 1 reference-set building.
 
-### Classifier-auto-accept (857)
+### Classifier-auto-accept (924)
 
-- Map A (235): 187 sea (ratio ≥ 3.0), 48 desert (ratio ≥ 5.0).
-  Spot-check: sea 100% (20/20), desert 100% (20/20).
+- Map A (302): 187 sea (ratio ≥ 3.0), 48 desert (ratio ≥ 5.0), 67 clear
+  (ratio ≥ 5.0, A1219 excluded as known error). Spot-check: sea 100%,
+  desert 100%, clear 95%.
 - Map C (279): 141 clear (ratio ≥ 5.0), 120 sea (ratio ≥ 3.0), 18 desert
   (ratio ≥ 3.0). Spot-check: sea 95%, desert 95%, clear 85%.
 - Map E (73): 73 sea (ratio ≥ 3.0, cross-map). Spot-check: sea 95%, clear 75%
@@ -63,14 +64,25 @@ clearly marked as not visually verified).
 
 ### Coverage
 
-- Map A: 235/1,519 hexes (15%)
+- Map A: 302/1,519 hexes (20%)
 - Map B: 208/1,598 hexes (13%)
 - Map C: 493/1,938 hexes (25%)
 - Map D: 62/1,326 hexes (5%)
 - Map E: 97/1,428 hexes (7%)
-- **Total: 1,095/~7,800 hexes (~14%)**
+- **Total: 1,162/~7,800 hexes (~15%)**
 - Not yet transcribed: all city/holding-box hexes, all linear features
   (roads, rail, tracks, wadis, escarpments), most hexes on all maps.
+
+### Priority 3 result: mid-ratio thresholds validated (2026-12-26)
+
+Spot-checks of mid-ratio predictions confirm current thresholds are correct:
+- Map A sea ratio 2.0–3.0: 70% (6/20 coast errors) — keep ≥ 3.0
+- Map A desert ratio 3.0–5.0: 40% (12/20 errors, mostly clear) — keep ≥ 5.0
+- Map B desert ratio 3.0–5.0: 50% (8/16 errors, all rough) — keep ≥ 5.0
+- Map D desert ratio 2.0–3.0: 50% (10/20 errors, rock/gravel-like) — keep ≥ 3.0
+
+**Do NOT lower auto-accept thresholds.** Mid-ratio predictions are
+unreliable across all maps and classes tested.
 
 ### Map A breakthrough (2026-12-26)
 
