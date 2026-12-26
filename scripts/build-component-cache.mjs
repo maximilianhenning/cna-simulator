@@ -5,14 +5,15 @@
 // only hashes, sizes, and dimensions are merged into docs/source-cache-manifest.json.
 //
 // Usage:
-//   node scripts/build-component-cache.mjs fetch
+//   node scripts/build-component-cache.mjs fetch [--only <sourceId>]
 //   node scripts/build-component-cache.mjs ocr [--budget-ms 480000] [--only <componentId>]
 //   node scripts/build-component-cache.mjs merge
 //   node scripts/build-component-cache.mjs rebuild-derived [--budget-ms 480000] [--workers 2]
 //
 // Requires: pdftoppm/pdfinfo (poppler-utils), tesseract 5.x with eng data, and curl.
 // The ocr and rebuild-derived commands are resumable: finished pages are skipped on re-run.
-// fetch restores every source PDF registered in the manifest and verifies its SHA-256.
+// fetch restores the source PDFs registered in the manifest (all of them, or a single
+// one with --only <sourceId>) and verifies each SHA-256 against the pinned manifest.
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -265,9 +266,17 @@ async function mergeCommand() {
   console.log('manifest updated');
 }
 
-async function fetchCommand() {
+async function fetchCommand(args) {
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-  for (const source of manifest.sources) {
+  const only = args.only;
+  if ('only' in args && typeof only !== 'string') {
+    throw new Error('fetch --only requires a sourceId value, e.g. --only S6.10');
+  }
+  const selected = manifest.sources.filter(source => !only || source.sourceId === only);
+  if (selected.length === 0) {
+    throw new Error(`unknown sourceId "${only}"; registered sources: ${manifest.sources.map(source => source.sourceId).join(', ')}`);
+  }
+  for (const source of selected) {
     const target = path.join(root, source.file);
     if (existsSync(target)) {
       const hash = await sha256File(target);
@@ -435,11 +444,11 @@ const args = {};
 for (let index = 0; index < rest.length; index += 1) {
   if (rest[index].startsWith('--')) args[rest[index].slice(2)] = rest[index + 1]?.startsWith('--') ? true : rest[++index];
 }
-if (command === 'fetch') await fetchCommand();
+if (command === 'fetch') await fetchCommand(args);
 else if (command === 'ocr') await ocrCommand(args);
 else if (command === 'merge') await mergeCommand();
 else if (command === 'rebuild-derived') await rebuildDerivedCommand(args);
 else {
-  console.error('usage: node scripts/build-component-cache.mjs fetch | ocr [--budget-ms N] [--only id] | merge | rebuild-derived [--budget-ms N] [--workers N]');
+  console.error('usage: node scripts/build-component-cache.mjs fetch [--only sourceId] | ocr [--budget-ms N] [--only id] | merge | rebuild-derived [--budget-ms N] [--workers N]');
   process.exitCode = 1;
 }
