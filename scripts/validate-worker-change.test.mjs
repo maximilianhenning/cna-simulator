@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -163,4 +163,9 @@ test('matches exact shared files and track directory prefixes', () => {
   assert.equal(matchesOwnership(modulePath, 'data', ownership), true);
   assert.equal(matchesOwnership(coveragePath, 'data', ownership), true);
   assert.equal(matchesOwnership('src/index.ts', 'data', ownership), false);
+});
+
+test('accepts the reviewed structured task policy', () => {
+  const task = JSON.parse(readFileSync(new URL('../docs/automation/tasks/3.json', import.meta.url), 'utf8'));
+  assert.equal(validateTask(task, ownership), task);
 });

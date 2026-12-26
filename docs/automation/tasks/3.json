@@ -1,6 +1,10 @@
 {
   "issue": 3,
   "track": "data",
+  "mode": "structured-data",
+  "transcriptionSchema": "cna-chart-transcription-v1",
+  "chart": "19.5",
+  "chartReference": "chart 19.5 Maximum Attachment Chart",
   "branch": "cna/3-maximum-attachment",
   "allowedPaths": [
     "src/scenario/charts/maximum-attachment.ts",
@@ -14,18 +18,35 @@
   ],
   "readPaths": [
     "docs/AUTOMATION.md",
-    "docs/NEXT-SESSION-PROMPT.md",
-    "docs/rules-coverage.md",
-    "docs/sources.md",
-    "docs/automation/ownership.json",
-    "src/scenario/campaign.ts",
-    "src/scenario/organization-rules.ts",
-    "src/scenario/italian-characteristics.ts",
-    "src/index.ts",
-    "test/cna-organization.test.ts",
-    "test/italian-characteristics.test.ts",
-    "package.json",
-    "tsconfig.json"
+    "docs/NEXT-SESSION-PROMPT.md"
+  ],
+  "outputModule": "src/scenario/charts/maximum-attachment.ts",
+  "outputTest": "test/charts/maximum-attachment.test.ts",
+  "coveragePath": "docs/rules-coverage.md",
+  "coverageAnchor": "| 19.0 Organization and reorganization |",
+  "coverageRow": "| 19.5 Maximum Attachment Chart | S6.4 PDF 6; rule context S1 PDF 30 and S6.1 PDF 30 case 19.5 | All 20 rows (9 Allied, 6 German, 5 Italian), Unit/Tank/Infantry definitions, and Modifications note | `src/scenario/charts/maximum-attachment.ts` | `test/charts/maximum-attachment.test.ts` | Data transcribed and tested; 19.42 engine integration pending |",
+  "expectedRowCounts": {
+    "allied": 9,
+    "german": 6,
+    "italian": 5
+  },
+  "expectedDefinitionTerms": [
+    "Unit",
+    "Tank",
+    "Infantry"
+  ],
+  "expectedModificationCount": 1,
+  "ruleContext": [
+    {
+      "sourceId": "S1",
+      "pdfPage": 30,
+      "reference": "case 19.5"
+    },
+    {
+      "sourceId": "S6.1",
+      "pdfPage": 30,
+      "reference": "case 19.5"
+    }
   ],
   "progressLog": "docs/automation/progress-log.md",
   "commitMessage": "feat: transcribe maximum attachment chart",

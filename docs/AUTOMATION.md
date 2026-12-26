@@ -25,23 +25,26 @@ dependents. A PR that fails CI, touches files outside its track, or carries
 
 Dispatch `.github/workflows/worker.yml` with an issue number. Each enabled issue
 needs a bounded policy at `docs/automation/tasks/<issue-number>.json` naming its
-branch, allowed, required, and readable paths, source page, commit message, and
-required source markers. Issue #3 is the initial pilot; other issues are not
-enabled until they receive their own reviewed policy.
+mode, branch, allowed, required, and readable paths, source page, commit message,
+and required source markers. Structured-data policies also define the JSON schema,
+expected row counts, output paths, and coverage row. Issue #3 is the initial
+pilot; other issues are not enabled until they receive their own reviewed policy.
 
-The workflow copies the policy and validator to runner-local storage before the
-agent starts. It pins `mistral-vibe==3.2.9`, uses headless `ask` approval, denies
-access outside the checkout, and enables only `read_file`, `write_file`, and
-`edit`. Reads are limited to the issue policy's exact `readPaths`, its writable
-paths, and the restored task source; writes are limited to the policy's exact
-paths. Shell, network, MCP, connectors, plugins, skills, and subagents are not
-enabled. The GitHub token is absent during the agent run. The Mistral key is supplied only to the CLI process;
-no shell or other tool is enabled to read its environment or credential files.
+The workflow copies the policy, validator, and generator to runner-local storage
+before the agent starts. It pins `mistral-vibe==3.2.9`, uses headless `ask`
+approval, and denies access outside the checkout. Structured-data agents receive
+only `read_file` and return JSON; a deterministic generator validates the schema
+and counts before writing the module, golden tests, and one additive coverage
+row. Coding agents receive only `read_file`, `write_file`, and `edit`, with reads
+and writes limited to the policy's exact paths. Shell, network, MCP, connectors,
+plugins, skills, and subagents are not enabled. The GitHub token is absent during
+the agent run. The Mistral key is supplied only to the CLI process; no shell or
+other tool is enabled to read its environment or credential files.
 
 Deterministic workflow steps restore only the named source page, validate task
 paths and track ownership, reject raw artifacts and likely secrets, run all
-checks, stage explicit paths, and push the task branch. A draft PR is opened only
-after those checks pass. The workflow then appends the progress log with the real
+checks including nested test suites, stage explicit paths, and push the task
+branch. A draft PR is opened only after those checks pass. The workflow then appends the progress log with the real
 PR URL, repeats validation and checks, and pushes that docs commit. It never
 auto-merges. An unresolved source ambiguity fails the run instead of producing a
 partial PR.

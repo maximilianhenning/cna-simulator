@@ -4,6 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { validateTaskPolicy as validateStructuredTaskPolicy } from './import-chart-transcription.mjs';
+
 const ephemeralPrefixes = ['.cache/', 'node_modules/', 'dist/', 'coverage/'];
 const forbiddenSegments = new Set(['.cache', '.git', 'node_modules', 'dist', 'coverage']);
 const forbiddenExtension = /\.(?:pdf|png|jpe?g|gif|webp|pyc)$/i;
@@ -65,6 +67,8 @@ function validateStringArray(value, label, { nonEmpty = false } = {}) {
 
 export function validateTask(task, ownership) {
   if (!task || typeof task !== 'object' || Array.isArray(task)) throw new Error('task policy must be an object');
+  const mode = task.mode ?? 'coding';
+  if (!['coding', 'structured-data'].includes(mode)) throw new Error(`unsupported task mode: ${mode}`);
   if (!Number.isInteger(task.issue) || task.issue < 1) throw new Error('task issue must be a positive integer');
   if (typeof task.track !== 'string' || !Array.isArray(ownership[task.track])) {
     throw new Error(`task track is absent from ownership: ${task.track}`);
@@ -110,6 +114,7 @@ export function validateTask(task, ownership) {
     validateStringArray(patterns, `requiredPatterns.${filePath}`, { nonEmpty: true });
     for (const pattern of patterns) new RegExp(pattern);
   }
+  if (mode === 'structured-data') validateStructuredTaskPolicy(task);
   return task;
 }
 
