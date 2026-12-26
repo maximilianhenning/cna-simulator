@@ -44,14 +44,15 @@ node scripts/build-component-cache.mjs fetch --only S6.10   # or: npm run cache:
 
 ```sh
 pdftoppm -f 3 -l 3 -r 200 -png -singlefile .cache/cna-sources/components/CNA_Maps.pdf /tmp/mapC-page3
+convert /tmp/mapC-page3.png -rotate 90 /tmp/mapC_r90.png
 node scripts/extract-map-grid.mjs --section C --image /tmp/mapC-page3.png --rotate 90 --out .cache/cna-sources/grid/C.json
-python3 scripts/sample-hex-colors.py --section C --image .cache/cna-sources/grid/C.json.preprocessed.png \
+python3 scripts/sample-hex-colors.py --section C --image /tmp/mapC_r90.png \
   --grid .cache/cna-sources/grid/C.json --out .cache/cna-sources/grid/C-colors.json
 python3 scripts/make-hex-contact-sheet.py --colors .cache/cna-sources/grid/C-colors.json \
-  --image .cache/cna-sources/grid/C.json.preprocessed.png --hexes <comma-separated IDs> --out /tmp/sheet.png
+  --image /tmp/mapC_r90.png --hexes <comma-separated IDs> --out /tmp/sheet.png
 ```
 
-`extract-map-grid.mjs --rotate` leaves the rotated image at `<out>.preprocessed.png`, which is what the color sampler and contact-sheet script expect as `--image`. Run `ocr --only <componentId>` + `merge` only when OCR text/transcripts are actually needed. `npm run verify:sources` requires the full cache; a targeted session relies on the per-file SHA-256 verification that `fetch` already performs. Route noisy commands to log files (`> /tmp/fetch.log 2>&1; tail -5 /tmp/fetch.log`) to keep session context small.
+`extract-map-grid.mjs --rotate` uses a temporary rotated image and removes it afterward, so create the persistent review image explicitly with `convert` as above; the color sampler and contact-sheet script use that image as `--image`. Run `ocr --only <componentId>` + `merge` only when OCR text/transcripts are actually needed. `npm run verify:sources` requires the full cache; a targeted session relies on the per-file SHA-256 verification that `fetch` already performs. Route noisy commands to log files (`> /tmp/fetch.log 2>&1; tail -5 /tmp/fetch.log`) to keep session context small.
 
 ## Rebuilding the S6 component cache
 
