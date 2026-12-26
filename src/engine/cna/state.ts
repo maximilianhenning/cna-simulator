@@ -406,8 +406,11 @@ function validateUnits(state: Readonly<CNAState>): void {
     if (!Number.isFinite(capability.cpa) || capability.cpa < 0) {
       throw new StateInvariantError(`unit ${unit.id} has invalid CPA ${capability.cpa}`);
     }
-    if (!Number.isFinite(capability.expendedCp) || capability.expendedCp < 0) {
-      throw new StateInvariantError(`unit ${unit.id} has invalid expended CP ${capability.expendedCp}`);
+    if (!Number.isFinite(capability.expendedCp) || capability.expendedCp < 0 ||
+        !Number.isSafeInteger(capability.expendedCp * 2)) {
+      throw new StateInvariantError(
+        `unit ${unit.id} has invalid expended CP ${capability.expendedCp} (half-CP granularity required, SI-015)`,
+      );
     }
     if (!Number.isSafeInteger(capability.cohesionLevel)) {
       throw new StateInvariantError(`unit ${unit.id} has non-integer cohesion level`);

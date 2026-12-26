@@ -4,7 +4,8 @@ This log is owned by the mechanics session(s). The map session owns
 `docs/progress.md`; do not edit that file. Last updated: 2026-12-26 (M0+M1+M2+
 section-19 reorganization actions committed). Baseline at session start:
 174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
-After section-19 actions: 233/233 tests, typecheck clean.
+After section-19 actions: 233/233. After SI-015 fractional CP: 242/242 tests,
+typecheck clean.
 
 ## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) is next
 
@@ -107,6 +108,18 @@ What is now engine-integrated (code + tests + coverage entries):
     Formation Organization Chart; absorb replacements (19.68) — blocked on
     section 20.4; 19.41's "at any time" timing beyond the reorganization
     segment; battle groups (19.7).
+
+- **SI-015 fractional CP foundation** (M3 prework): source + community checks
+  found no rule for fractional CP accumulation or DP on fractional excess
+  (rulebook states rounding explicitly everywhere else: 18.24, 32.17, 21.35,
+  49.13). Logged as independent project decision SI-015 in
+  docs/source-issues.md: exact half-CP tracking, DP ceiling per commenced CP.
+  `expendCapabilityPoints` now computes DP as ceil(newExcess) −
+  ceil(previousExcess) (integer-identical); capability state validates
+  half-CP granularity; `resolveCpCost` accepts half-granular TEC surcharges;
+  finer fractions fail loudly. Tests in test/cp-fractions.test.ts. Section 8/9/10
+  source transcription (S1 PDF 14-18, all columns) done this session; facts
+  land in the M3 movement commit.
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 

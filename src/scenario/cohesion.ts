@@ -62,6 +62,11 @@ export const COHESION_PROJECT_RULINGS = {
     resolution: 'User-directed project ruling: exact-half averages of tied largest units round away from zero; all other averages round to the nearest integer. This is not official errata.',
     source: CAPABILITY_SOURCES.cohesion,
   },
+  'SI-015': {
+    rule: 'cna.6.21',
+    resolution: 'Independent project decision: fractional CP expenditure is tracked exactly at half-CP granularity with no per-entry rounding, and DP on excess use ceiling per commenced CP (cumulative DP = ceil(total excess over CPA)); integer inputs behave exactly as before. See docs/source-issues.md SI-015. This is not official errata.',
+    source: CAPABILITY_SOURCES.cohesion,
+  },
 } as const;
 
 export function effectiveCpa(listedCpa: number, gunUnit: boolean, purpose: 'movement' | 'other'): number {
@@ -92,14 +97,14 @@ export function capabilityPointsRemaining(state: CapabilityState): number {
 
 export function expendCapabilityPoints(state: CapabilityState, additionalCp: number): CapabilityExpenditure {
   assertCapabilityState(state);
-  assertNonNegativeInteger(additionalCp, 'additional CP');
+  assertHalfGranularNonNegative(additionalCp, 'additional CP');
   const expendedCp = state.expendedCp + additionalCp;
-  if (!Number.isSafeInteger(expendedCp)) {
-    throw new RangeError('Total expended CP must remain a safe integer');
-  }
+  assertHalfGranularNonNegative(expendedCp, 'total expended CP');
   const previousExcess = Math.max(state.expendedCp - state.cpa, 0);
   const newExcess = Math.max(expendedCp - state.cpa, 0);
-  const disorganizationPointsEarned = newExcess - previousExcess;
+  // SI-015: one DP per commenced CP over CPA (ceiling of the cumulative
+  // excess); identical to the previous integer subtraction for integer inputs.
+  const disorganizationPointsEarned = Math.ceil(newExcess) - Math.ceil(previousExcess);
   return {
     state: {
       cpa: state.cpa,
@@ -137,7 +142,7 @@ export function applyIdleStageReorganization(
   trainingOrConductingTraining: boolean,
 ): number {
   assertCohesionLevel(cohesionLevel);
-  assertNonNegativeInteger(expendedCp, 'expended CP');
+  assertHalfGranularNonNegative(expendedCp, 'expended CP');
   if (typeof trainingOrConductingTraining !== 'boolean') {
     throw new TypeError('trainingOrConductingTraining must be boolean');
   }
@@ -240,8 +245,18 @@ export function cohesionCausesAutomaticSurrender(
 
 function assertCapabilityState(state: CapabilityState): void {
   assertNonNegativeInteger(state.cpa, 'CPA');
-  assertNonNegativeInteger(state.expendedCp, 'expended CP');
+  assertHalfGranularNonNegative(state.expendedCp, 'expended CP');
   assertCohesionLevel(state.cohesionLevel);
+}
+
+/**
+ * SI-015: CP amounts may carry half-CP fractions (TEC ½ CP costs, track
+ * halving). Anything finer fails loudly rather than rounding.
+ */
+function assertHalfGranularNonNegative(value: number, label: string): void {
+  if (!Number.isFinite(value) || value < 0 || !Number.isSafeInteger(value * 2)) {
+    throw new RangeError(`${label} must be a non-negative half-CP-granular number; received ${value}`);
+  }
 }
 
 function assertCohesionLevel(value: number): void {

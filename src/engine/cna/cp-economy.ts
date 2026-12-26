@@ -16,14 +16,12 @@ import type { CNAState, CNAUnitState } from './state.js';
 /**
  * Capability-point economy (S1 section 6) as engine state transitions.
  *
- * Scope decision (recorded in docs/mechanics-progress.md): every section 6
- * cost resolves to a non-negative integer — fixed rows are integers,
- * cpa-fraction rows carry an explicit ceiling rounding, and plus-tec rows add
- * integer TEC surcharges — so unit state keeps integer expended CP exactly as
- * the cohesion.ts helpers require (SI-008 integer arithmetic; no floats
- * anywhere). Fractional Terrain Effects Chart movement costs (section 8.37)
- * arrive with M3 and will extend this resolver; the fraction/ceiling
- * machinery here is the extension point.
+ * CP granularity (SI-015, docs/source-issues.md): section 6 chart rows
+ * resolve to integers (fixed rows, ceiling-rounded cpa-fraction rows), while
+ * TEC movement surcharges may carry half-CP fractions (8.37 ½ CP costs, track
+ * halving). All CP amounts are therefore tracked exactly at half-CP
+ * granularity with integer arithmetic — no floats, no per-entry rounding —
+ * and anything finer fails loudly. DP on excess use ceiling per commenced CP.
  *
  * Spending beyond CPA is legal and earns Disorganization Points (S1 6.21);
  * these functions therefore never reject a purchase for affordability.
@@ -72,14 +70,14 @@ const OPERATIONS_STAGE_IDS = new Set([
 export function resolveCpCost(cost: CpCost, context: CpResolutionContext): number {
   assertNonNegativeInteger(context.cpa, 'CPA');
   const tecAdditionalCp = context.tecAdditionalCp ?? 0;
-  assertNonNegativeInteger(tecAdditionalCp, 'TEC additional CP');
+  assertHalfGranularNonNegative(tecAdditionalCp, 'TEC additional CP');
   switch (cost.kind) {
     case 'fixed':
       return cost.cp;
     case 'plus-tec': {
       const baseCp = cost.baseCp === 'CPA' ? context.cpa : cost.baseCp;
       const total = baseCp + tecAdditionalCp;
-      assertNonNegativeInteger(total, 'resolved CP cost');
+      assertHalfGranularNonNegative(total, 'resolved CP cost');
       return total;
     }
     case 'cpa-fraction': {
@@ -279,5 +277,11 @@ export function assaultCohesion(nodes: readonly CohesionNode[]): number {
 function assertNonNegativeInteger(value: number, label: string): void {
   if (!Number.isSafeInteger(value) || value < 0) {
     throw new RangeError(`${label} must be a non-negative safe integer; received ${value}`);
+  }
+}
+
+function assertHalfGranularNonNegative(value: number, label: string): void {
+  if (!Number.isFinite(value) || value < 0 || !Number.isSafeInteger(value * 2)) {
+    throw new RangeError(`${label} must be a non-negative half-CP-granular number; received ${value}`);
   }
 }
