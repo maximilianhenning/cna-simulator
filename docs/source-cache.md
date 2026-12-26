@@ -32,13 +32,35 @@ For page inspection, use the relative image and text paths in `docs/source-cache
 
 If a clean sandbox does not contain `.cache/`, the recorded URLs remain available for regeneration; no new link needs to be requested from the user. Raw cache files still must remain outside version control. Factual values used by the simulator belong in `src/scenario/` with S1/S2 page and case references and visual verification where required.
 
+## Targeted restore (normal session startup)
+
+A fresh sandbox does **not** need the whole cache. Committed data and tests need no cache at all; source work needs only the specific PDF and page images for the current task. Fetch a single registered source — each download is SHA-256/size-verified against the pinned manifest (`S6.10` is ~49 MB; the full 13-source set is ~280 MB):
+
+```sh
+node scripts/build-component-cache.mjs fetch --only S6.10   # or: npm run cache:fetch -- --only S6.10
+```
+
+`fetch` without `--only` still restores all 13 sources; an unknown or valueless `--only` fails loudly and downloads nothing. Render only the page images you need, straight from the PDF — visual transcription needs no OCR. Worked example, Map C (S6.10 PDF page 3; requires poppler-utils, tesseract, ImageMagick, and numpy/Pillow for the Python scripts):
+
+```sh
+pdftoppm -f 3 -l 3 -r 200 -png -singlefile .cache/cna-sources/components/CNA_Maps.pdf /tmp/mapC-page3
+node scripts/extract-map-grid.mjs --section C --image /tmp/mapC-page3.png --rotate 90 --out .cache/cna-sources/grid/C.json
+python3 scripts/sample-hex-colors.py --section C --image .cache/cna-sources/grid/C.json.preprocessed.png \
+  --grid .cache/cna-sources/grid/C.json --out .cache/cna-sources/grid/C-colors.json
+python3 scripts/make-hex-contact-sheet.py --colors .cache/cna-sources/grid/C-colors.json \
+  --image .cache/cna-sources/grid/C.json.preprocessed.png --hexes <comma-separated IDs> --out /tmp/sheet.png
+```
+
+`extract-map-grid.mjs --rotate` leaves the rotated image at `<out>.preprocessed.png`, which is what the color sampler and contact-sheet script expect as `--image`. Run `ocr --only <componentId>` + `merge` only when OCR text/transcripts are actually needed. `npm run verify:sources` requires the full cache; a targeted session relies on the per-file SHA-256 verification that `fetch` already performs. Route noisy commands to log files (`> /tmp/fetch.log 2>&1; tail -5 /tmp/fetch.log`) to keep session context small.
+
 ## Rebuilding the S6 component cache
 
 Requires poppler-utils (`pdftoppm`, `pdfinfo`) and tesseract-ocr with English data. From the repository root:
 
 ```sh
-# Download the ten component PDFs from the URLs in the manifest into
-# .cache/cna-sources/components/, then:
+# Download source PDFs from the URLs in the manifest (all, or one with --only
+# <sourceId>, e.g. S6.10 for the maps), then:
+node scripts/build-component-cache.mjs fetch [--only <sourceId>]
 node scripts/build-component-cache.mjs ocr [--budget-ms N] [--only <componentId>]
 node scripts/build-component-cache.mjs merge
 ```
@@ -53,7 +75,7 @@ The `ocr` command is resumable: finished pages are skipped, so it can be re-run 
 
 ### Disaster recovery: rebuilding the whole cache in a fresh sandbox
 
-The `.cache/` tree is local and untracked, so it does **not** survive sandbox wipes (this happened between sessions on 2026-12-25). Everything needed to rebuild it is tracked in git: the manifest records every source URL and SHA-256, and the build script is tracked. From the repository root, with poppler-utils, tesseract-ocr (eng), and curl installed:
+This full rebuild is the disaster-recovery and occasional integrity-audit path, **not** a per-session startup requirement — see "Targeted restore" above for normal sessions. The `.cache/` tree is local and untracked, so it does **not** survive sandbox wipes (this happened between sessions on 2026-12-25). Everything needed to rebuild it is tracked in git: the manifest records every source URL and SHA-256, and the build script is tracked. From the repository root, with poppler-utils, tesseract-ocr (eng), and curl installed:
 
 ```sh
 npm run cache:rebuild

@@ -1,7 +1,7 @@
 # CNA Simulator — continuation prompt (self-contained, safe for a fresh session)
 
 Paste everything below this line into a new session. It is self-contained: all context a
-new session needs is here or in the repo docs. Last updated 2026-12-25.
+new session needs is here or in the repo docs. Last updated 2026-12-26.
 
 ---
 
@@ -21,23 +21,34 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 - Stack: TypeScript on Node.js >= 22, zero runtime dependencies, built-in `node:test`.
   Do not add dependencies without justification.
 - Commands: `npm ci` · `npm test` (build + all tests) · `npm run typecheck` ·
-  `npm run build` · `npm run verify:sources` · `npm run cache:rebuild`.
-  Baseline as of 2026-12-25: 151/151 tests pass, typecheck clean, verify:sources fully green.
+  `npm run build` · `npm run verify:sources` · `npm run cache:rebuild` ·
+  `npm run cache:fetch -- --only <sourceId>` (targeted single-PDF restore).
+  Baseline as of 2026-12-26: 172/172 tests pass, typecheck clean.
 
 ## 1. First actions in any new session (in order)
 
-1. Read these docs before touching code: `README.md`, `docs/sources.md`,
+1. `git status` / `git log --oneline -20`; confirm the working tree is clean before
+   editing and preserve unrelated work. Read `docs/progress.md` — its "Next actions"
+   list is the resume point. Read the other docs (`README.md`, `docs/sources.md`,
    `docs/rules-coverage.md`, `docs/source-issues.md`, `docs/architecture.md`,
-   `docs/source-cache.md`, `docs/balance-reporting.md`.
-2. `git status` / `git log --oneline -20`; then `npm ci && npm test && npm run typecheck`.
-3. **The local OCR cache (`.cache/`) does not survive sandbox wipes** — this has
-   happened repeatedly. Rebuild it first: install system tools
-   (`sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr curl`),
-   then `npm run cache:rebuild` (~15–30 min, resumable; re-run if interrupted), then
-   `npm run verify:sources` must report all sections ok (13 source PDFs, 192 rulebook
-   pages, 4 errata pages, 11 component page-sets, all transcripts). If verification
-   fails, stop and report the exact errors before doing anything else.
-4. Confirm the working tree is clean before editing; preserve unrelated work.
+   `docs/source-cache.md`, `docs/balance-reporting.md`) only when the current task
+   needs them; do not re-read all of them every session.
+2. Verify the committed state — this needs no cache. Route noisy output to log
+   files and read only the tails; session context is a limited resource:
+   ```sh
+   npm ci > /tmp/npm-ci.log 2>&1 && npm test > /tmp/npm-test.log 2>&1 && npm run typecheck > /tmp/typecheck.log 2>&1
+   tail -5 /tmp/npm-test.log /tmp/typecheck.log
+   ```
+   If tests or typecheck fail, stop and report the exact errors before anything else.
+3. **Restore only the cache inputs the current batch needs — a full cache rebuild is
+   NOT a per-session requirement.** The local OCR cache (`.cache/`) does not survive
+   sandbox wipes, but committed data and tests never need it. For source work, fetch
+   just the relevant PDF (each download is SHA-256/size-verified against the pinned
+   manifest) and render only the page images you need; see "Targeted restore" in
+   `docs/source-cache.md` for copy-paste commands (e.g. `node
+   scripts/build-component-cache.mjs fetch --only S6.10` for map work, ~49 MB instead
+   of the full ~280 MB). Full `npm run cache:rebuild` + `npm run verify:sources` is an
+   occasional integrity audit and disaster-recovery path, not session startup.
 
 ## 2. What the project is — and its current honest state
 
@@ -152,7 +163,9 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 
 ## 6. Gotchas learned the hard way (do not rediscover)
 
-- `.cache/` is ephemeral — always run `npm run cache:rebuild` first in a fresh sandbox.
+- `.cache/` is ephemeral — restore only what the current task needs (`fetch --only
+  <sourceId>` + single-page renders, see "Targeted restore" in `docs/source-cache.md`);
+  run full `npm run cache:rebuild` only for integrity audits or disaster recovery.
 - Tesseract: concurrent default-threaded instances starve each other (OpenMP
   spin-waiting). The build script sets `OMP_THREAD_LIMIT=1`; keep that pattern in
   any new OCR tooling.
@@ -167,6 +180,7 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 ## 7. Recommended first task
 
 After the Section 1 checks pass: begin Phase 1 with the **map/hex data** (everything
-else depends on it) — visually transcribe the map sections from the cached S6.10/S1
-page images into a data-driven module with tests and case-level coverage entries,
-then continue with counters and the remaining OA/chart data.
+else depends on it) — visually transcribe the map sections from the S6.10/S1 page
+images (targeted restore per `docs/source-cache.md`) into a data-driven module with
+tests and case-level coverage entries, then continue with counters and the remaining
+OA/chart data.

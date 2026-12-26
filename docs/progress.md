@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-25 (commit `7e324ed`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `872ec3c`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -9,6 +9,14 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 - `analyze_image` is capped at ~20 calls per assistant response; only a new user
   message resets it. Work in batches: read prepared contact sheets, resolve
   ambiguous hexes with high-zoom contextual crops, commit, update this file, stop.
+- Session context is also capped by the platform: keep it small. Route noisy command
+  output to log files (`> /tmp/x.log 2>&1; tail -5 /tmp/x.log`), do not re-read all
+  docs at session start, and restore only the cache inputs the current batch needs
+  (see "Targeted restore" in `docs/source-cache.md`) — never a full
+  `npm run cache:rebuild` as session startup.
+- End sessions deliberately after a batch (commit, push, update this file) instead of
+  running until the platform limit kills the session mid-batch; a fresh session
+  resumes from here.
 - To resume: user sends `continue`. Start from "Next actions" below.
 
 ## Current state
@@ -43,12 +51,12 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 
 1. **Read Map C column 04 sheets** — already generated at `/tmp/sheet-c04a.png`
    (C0401–C0409), `/tmp/sheet-c04b.png` (C0410–C0418), `/tmp/sheet-c04c.png`
-   (C0419–C0427), `/tmp/sheet-c04d.png` (C0428–C0434). If `/tmp` was wiped,
-   regenerate with `scripts/make-hex-contact-sheet.py --colors
-   .cache/cna-sources/grid/C-colors.json --image <rotated Map C image>
-   --hexes <list> --half-w 75 --half-h 85` (rotated image: `convert
-   .cache/cna-sources/ocr/components/maps/images/page-0003.png -rotate 90
-   /tmp/mapC_r90.png`).
+   (C0419–C0427), `/tmp/sheet-c04d.png` (C0428–C0434). If `/tmp` or `.cache` was
+   wiped, restore only what Map C work needs — full copy-paste commands in
+   `docs/source-cache.md` → "Targeted restore": `fetch --only S6.10`, render PDF
+   page 3 with `pdftoppm`, re-run `extract-map-grid.mjs --section C --rotate 90`
+   and `sample-hex-colors.py` to rebuild the grid JSONs, then regenerate sheets
+   with `make-hex-contact-sheet.py --hexes <list> --half-w 75 --half-h 85`.
 2. Resolve any ambiguous hexes with high-zoom contextual crops (±160 px, 3×
    upscale, showing grid lines and the printed number) — never record terrain
    from tight label-centered crops alone.
