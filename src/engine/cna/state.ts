@@ -1,0 +1,403 @@
+import type { EngineState, OperationsStage, Side } from '../types.js';
+import { StateInvariantError } from '../types.js';
+import type { SourceReference } from '../../scenario/campaign.js';
+import type { AxisInitiativeSituation, InitiativeDetermination, OperationStageOrder } from '../../scenario/initiative.js';
+import type { WeatherDetermination } from '../../scenario/weather.js';
+import type { CapabilityState } from '../../scenario/cohesion.js';
+import { isValidHexId } from '../../scenario/map-grid.js';
+import type { GraphContext, PhaseCursor } from './phase-graph.js';
+import { currentActivePlayer, currentPhaseId, validatePhaseCursor } from './phase-graph.js';
+
+/**
+ * CNA-specific game state for the overall campaign (S1 Section 60 start,
+ * Game-Turn 1, Operations Stage 1). Only what current canonical data supports
+ * is assembled by the module; everything else is listed in setupBlockers and
+ * any mechanic that needs it fails loudly with MissingCanonicalDataError.
+ *
+ * Project conventions (implementation decisions, not rule data):
+ * - `phase` is the id of the current actionable sequence node (a leaf node, or
+ *   an any-order parent whose children are actionable).
+ * - `operationStage` is 1 during the pre-Operations-Stage root stages
+ *   (initiative determination through stores expenditure), matches the stage
+ *   instance inside the three Operations Stages, and is 3 during the
+ *   post-Operations-Stage root stages (strategic air recovery, end of turn).
+ * - `activePlayer` is the resolved actor of the current actionable node;
+ *   'both-players' nodes resolve to Player A (the phasing player).
+ */
+export interface CNAState extends EngineState {
+  seed: string;
+  cursor: PhaseCursor;
+  initiative: CNAInitiativeState;
+  operationStageOrder: OperationStageOrder | null;
+  weather: CNAWeatherState;
+  flags: CNAOperationStageFlags;
+  units: Readonly<Record<string, CNAUnitState>>;
+  formations: Readonly<Record<string, CNAFormationState>>;
+  setupBlockers: readonly SetupBlocker[];
+}
+
+export interface CNAInitiativeState {
+  context: CNAAxisInitiativeContext;
+  determination: InitiativeDetermination | null;
+}
+
+export interface CNAAxisInitiativeContext extends AxisInitiativeSituation {
+  sources: readonly SourceReference[];
+}
+
+export interface CNAWeatherState {
+  determinations: readonly WeatherDetermination[];
+}
+
+export function currentWeather(state: Readonly<CNAState>): WeatherDetermination | null {
+  const match = state.weather.determinations.filter(
+    entry => entry.turn === state.turn && entry.operationStage === state.operationStage,
+  );
+  if (match.length > 1) {
+    throw new StateInvariantError('duplicate weather determinations for the current position');
+  }
+  return match[0] ?? null;
+}
+
+export interface CNAOperationStageFlags {
+  landSupportMissionsAssigned: boolean;
+  combatOccurredThisOperationStage: boolean;
+}
+
+/**
+ * Structural unit state. Canonical counter values (CPA, stacking points,
+ * characteristics) arrive with counter/OA transcription; nothing here
+ * invents values. `capability` mirrors the S1 6.11-6.27 capability model.
+ */
+export interface CNAUnitState {
+  id: string;
+  side: Side;
+  label: string;
+  hexId: string | null;
+  formationId: string | null;
+  capability: CapabilityState;
+  stackingPoints: number;
+  motorized: boolean;
+  engineer: boolean;
+  status: CNAUnitStatus;
+}
+
+export type CNAUnitStatus = 'active' | 'disabled' | 'destroyed' | 'surrendered';
+
+export interface CNAFormationState {
+  id: string;
+  side: Side;
+  label: string;
+  parentFormationId: string | null;
+  reserveStatus: boolean;
+}
+
+export interface HexOccupancy {
+  hexId: string;
+  unitIds: readonly string[];
+  totalStackingPoints: number;
+}
+
+export interface SetupBlocker {
+  dataId: string;
+  description: string;
+  requiredBy: readonly string[];
+  sources: readonly SourceReference[];
+}
+
+export class MissingCanonicalDataError extends Error {
+  readonly dataId: string;
+  readonly requiredBy: string;
+
+  constructor(dataId: string, requiredBy: string, description: string) {
+    super(`missing canonical data '${dataId}' required by ${requiredBy}: ${description}`);
+    this.name = 'MissingCanonicalDataError';
+    this.dataId = dataId;
+    this.requiredBy = requiredBy;
+  }
+}
+
+export class UnimplementedMechanicError extends Error {
+  readonly nodeId: string;
+  readonly sources: readonly SourceReference[];
+
+  constructor(nodeId: string, title: string, sources: readonly SourceReference[]) {
+    const sourceText = sources.map(source => `${source.sourceId} PDF ${source.pdfPage} (${source.reference})`).join('; ');
+    super(`no implemented mechanic for sequence node '${nodeId}' (${title}); sources: ${sourceText}`);
+    this.name = 'UnimplementedMechanicError';
+    this.nodeId = nodeId;
+    this.sources = sources;
+  }
+}
+
+const s1 = (pdfPage: number, reference: string): SourceReference => ({ sourceId: 'S1', pdfPage, reference });
+
+/**
+ * Canonical data that Section 60 official setup needs but that is not yet
+ * transcribed. The module assembles everything else and fails loudly when a
+ * mechanic requires one of these. This list is data attribution, not rules.
+ */
+export const CNA_SETUP_BLOCKERS: readonly SetupBlocker[] = [
+  {
+    dataId: 'commonwealth-oa',
+    description: 'Commonwealth Order of Appearance and arrival charts are not transcribed; only Italian OA slices exist (src/scenario/italian-oa.ts).',
+    requiredBy: ['60.41', '4.44', '20.0'],
+    sources: [s1(78, '60.41 Commonwealth deployment'), s1(96, '4.0 OA charts')],
+  },
+  {
+    dataId: 'counter-characteristics',
+    description: 'Most counter characteristics chart rows are not transcribed; only five Italian rows exist (src/scenario/italian-characteristics.ts).',
+    requiredBy: ['4.0', '11.0', '60.31', '60.41'],
+    sources: [s1(136, 'unit characteristics charts'), s1(169, 'characteristics continuation')],
+  },
+  {
+    dataId: 'oa-expansion-linking',
+    description: 'Deployment groups exist (src/scenario/initial-deployment.ts) but OA expansion/linking of groups into individual counters is not implemented.',
+    requiredBy: ['60.31', '60.41', '4.44'],
+    sources: [s1(78, '60.31-60.41 initial deployment')],
+  },
+  {
+    dataId: 'map-terrain',
+    description: 'Full per-hex terrain is not transcribed (836 of ~7,800 hexes, partial; src/scenario/map-terrain.ts).',
+    requiredBy: ['8.0', '9.0', '64.73'],
+    sources: [s1(188, 'map prints'), s1(70, '8.37 Terrain Effects Chart')],
+  },
+  {
+    dataId: 'map-adjacency',
+    description: 'Hex adjacency and linear features (roads, rail, tracks, wadis, escarpments) are not transcribed.',
+    requiredBy: ['8.0', '10.0', '64.73'],
+    sources: [s1(188, 'map prints')],
+  },
+  {
+    dataId: 'combat-crt-charts',
+    description: 'Combat, barrage, anti-armor, and close-assault CRT charts are not transcribed.',
+    requiredBy: ['11.0', '12.0', '14.0', '15.0'],
+    sources: [s1(97, 'combat charts')],
+  },
+  {
+    dataId: 'air-naval-logistics-charts',
+    description: 'Aircraft, naval, and production charts beyond the initial-support registry are not transcribed.',
+    requiredBy: ['34.0', '36.0', '55.0', '56.0', '20.0'],
+    sources: [s1(144, 'aircraft charts'), s1(175, 'production and naval charts')],
+  },
+  {
+    dataId: 'section-64-victory-evaluation',
+    description: 'Section 64 victory evaluation needs map occupancy and supply state that depend on the missing map and counter data above.',
+    requiredBy: ['64.2', '64.73'],
+    sources: [s1(88, '64.2-64.76')],
+  },
+];
+
+export function computeHexOccupancy(state: Readonly<CNAState>): HexOccupancy[] {
+  const byHex = new Map<string, { unitIds: string[]; totalStackingPoints: number }>();
+  for (const unit of Object.values(state.units)) {
+    if (unit.hexId === null || unit.status === 'destroyed' || unit.status === 'surrendered') {
+      continue;
+    }
+    const entry = byHex.get(unit.hexId) ?? { unitIds: [], totalStackingPoints: 0 };
+    entry.unitIds.push(unit.id);
+    entry.totalStackingPoints += unit.stackingPoints;
+    byHex.set(unit.hexId, entry);
+  }
+  return [...byHex.entries()]
+    .map(([hexId, entry]) => ({
+      hexId,
+      unitIds: entry.unitIds.slice().sort(),
+      totalStackingPoints: entry.totalStackingPoints,
+    }))
+    .sort((left, right) => (left.hexId < right.hexId ? -1 : left.hexId > right.hexId ? 1 : 0));
+}
+
+export function validateCNAState(state: Readonly<CNAState>): void {
+  validatePhaseCursor(state.cursor);
+  validateOperationStagePosition(state);
+  validateInitiativeState(state);
+  validateWeatherState(state);
+  validateUnits(state);
+  validateFormations(state);
+  validateSetupBlockers(state);
+}
+
+/**
+ * Derives the traversal context from state. Project convention: before the
+ * first initiative declaration of a turn, Player A defaults to the initiative
+ * winner (or Axis before any determination); this only affects pre-Operations-
+ * Stage 'both-players' nodes and is an implementation convention, not rule data.
+ */
+export function deriveGraphContext(state: Readonly<CNAState>): GraphContext {
+  const determination = state.initiative.determination;
+  const order = state.operationStageOrder;
+  const playerA = order?.playerA ?? determination?.winner ?? 'axis';
+  const playerB = order?.playerB ?? (playerA === 'axis' ? 'commonwealth' : 'axis');
+  return {
+    playerA,
+    playerB,
+    initiativeWinner: determination?.winner ?? null,
+    conditions: {
+      'land-support-missions-assigned': state.flags.landSupportMissionsAssigned,
+      'no-combat-in-current-operations-stage': !state.flags.combatOccurredThisOperationStage,
+      'player-a-commonwealth': playerA === 'commonwealth',
+    },
+  };
+}
+
+export const STAGE_OPERATION_STAGE: Readonly<Record<string, OperationsStage>> = {
+  'initiative-determination': 1,
+  'strategic-air-planning': 1,
+  'naval-convoy-stage': 1,
+  'stores-expenditure': 1,
+  'first-operations-stage': 1,
+  'second-operations-stage': 2,
+  'third-operations-stage': 3,
+  'strategic-air-recovery': 3,
+  'end-of-game-turn': 3,
+};
+
+function validateOperationStagePosition(state: Readonly<CNAState>): void {
+  const stageId = state.cursor.stageInstanceId;
+  const expected = STAGE_OPERATION_STAGE[stageId];
+  if (expected === undefined) {
+    throw new StateInvariantError(`unknown cursor stage instance '${stageId}'`);
+  }
+  if (state.operationStage !== expected) {
+    throw new StateInvariantError(
+      `operationStage ${state.operationStage} does not match cursor stage '${stageId}' (expected ${expected})`,
+    );
+  }
+  const context = deriveGraphContext(state);
+  const expectedPhase = currentPhaseId(state.cursor, context);
+  if (state.phase !== expectedPhase) {
+    throw new StateInvariantError(`phase '${state.phase}' does not match cursor position '${expectedPhase}'`);
+  }
+  const expectedActor = currentActivePlayer(state.cursor, context);
+  if (state.activePlayer !== expectedActor) {
+    throw new StateInvariantError(
+      `activePlayer '${state.activePlayer}' does not match cursor actor '${expectedActor}'`,
+    );
+  }
+}
+
+function validateInitiativeState(state: Readonly<CNAState>): void {
+  const context = state.initiative.context;
+  for (const flag of ['rommelOnGameMaps', 'germanLandCombatUnitsOnGameMaps', 'rommelInGermanyThisTurn'] as const) {
+    if (typeof context[flag] !== 'boolean') {
+      throw new StateInvariantError(`initiative context flag ${flag} must be boolean`);
+    }
+  }
+  if (context.rommelOnGameMaps && context.rommelInGermanyThisTurn) {
+    throw new StateInvariantError('Rommel cannot be on the Game-Maps and in Germany in the same turn');
+  }
+  if (context.sources.length === 0) {
+    throw new StateInvariantError('initiative context must cite sources');
+  }
+  const determination = state.initiative.determination;
+  if (determination !== null) {
+    if (determination.turn !== state.turn) {
+      throw new StateInvariantError(
+        `initiative determination turn ${determination.turn} does not match state turn ${state.turn}`,
+      );
+    }
+    if (determination.winner !== 'axis' && determination.winner !== 'commonwealth') {
+      throw new StateInvariantError(`invalid initiative winner ${determination.winner}`);
+    }
+  }
+  const order = state.operationStageOrder;
+  if (order !== null) {
+    if (order.playerA === order.playerB) {
+      throw new StateInvariantError('Player A and Player B must be different sides');
+    }
+    if (determination === null) {
+      throw new StateInvariantError('an Operations Stage order requires an initiative determination');
+    }
+  }
+}
+
+function validateWeatherState(state: Readonly<CNAState>): void {
+  const seen = new Set<string>();
+  for (const determination of state.weather.determinations) {
+    if (determination.turn !== state.turn) {
+      throw new StateInvariantError(
+        `weather determination turn ${determination.turn} does not match state turn ${state.turn}`,
+      );
+    }
+    const key = `${determination.turn}-${determination.operationStage}`;
+    if (seen.has(key)) {
+      throw new StateInvariantError(`duplicate weather determination for turn ${key}`);
+    }
+    seen.add(key);
+  }
+  currentWeather(state);
+}
+
+function validateUnits(state: Readonly<CNAState>): void {
+  for (const unit of Object.values(state.units)) {
+    if (unit.id.length === 0 || state.units[unit.id] !== unit) {
+      throw new StateInvariantError(`unit key mismatch for '${unit.id}'`);
+    }
+    if (unit.side !== 'axis' && unit.side !== 'commonwealth') {
+      throw new StateInvariantError(`unit ${unit.id} has invalid side ${unit.side}`);
+    }
+    if (unit.hexId !== null && !isValidHexId(unit.hexId)) {
+      throw new StateInvariantError(`unit ${unit.id} has invalid hex ID ${unit.hexId}`);
+    }
+    if (unit.formationId !== null && !state.formations[unit.formationId]) {
+      throw new StateInvariantError(`unit ${unit.id} references missing formation ${unit.formationId}`);
+    }
+    const capability = unit.capability;
+    if (!Number.isFinite(capability.cpa) || capability.cpa < 0) {
+      throw new StateInvariantError(`unit ${unit.id} has invalid CPA ${capability.cpa}`);
+    }
+    if (!Number.isFinite(capability.expendedCp) || capability.expendedCp < 0) {
+      throw new StateInvariantError(`unit ${unit.id} has invalid expended CP ${capability.expendedCp}`);
+    }
+    if (!Number.isSafeInteger(capability.cohesionLevel)) {
+      throw new StateInvariantError(`unit ${unit.id} has non-integer cohesion level`);
+    }
+    if (!Number.isFinite(unit.stackingPoints) || unit.stackingPoints < 0) {
+      throw new StateInvariantError(`unit ${unit.id} has invalid stacking points ${unit.stackingPoints}`);
+    }
+    if (!['active', 'disabled', 'destroyed', 'surrendered'].includes(unit.status)) {
+      throw new StateInvariantError(`unit ${unit.id} has invalid status ${unit.status}`);
+    }
+    if (typeof unit.motorized !== 'boolean' || typeof unit.engineer !== 'boolean') {
+      throw new StateInvariantError(`unit ${unit.id} motorized/engineer flags must be boolean`);
+    }
+  }
+}
+
+function validateFormations(state: Readonly<CNAState>): void {
+  for (const formation of Object.values(state.formations)) {
+    if (formation.id.length === 0 || state.formations[formation.id] !== formation) {
+      throw new StateInvariantError(`formation key mismatch for '${formation.id}'`);
+    }
+    if (formation.side !== 'axis' && formation.side !== 'commonwealth') {
+      throw new StateInvariantError(`formation ${formation.id} has invalid side ${formation.side}`);
+    }
+    if (formation.parentFormationId !== null) {
+      const parent = state.formations[formation.parentFormationId];
+      if (!parent) {
+        throw new StateInvariantError(`formation ${formation.id} references missing parent ${formation.parentFormationId}`);
+      }
+      if (parent.side !== formation.side) {
+        throw new StateInvariantError(`formation ${formation.id} parent side mismatch`);
+      }
+    }
+    if (typeof formation.reserveStatus !== 'boolean') {
+      throw new StateInvariantError(`formation ${formation.id} reserveStatus must be boolean`);
+    }
+  }
+}
+
+function validateSetupBlockers(state: Readonly<CNAState>): void {
+  const seen = new Set<string>();
+  for (const blocker of state.setupBlockers) {
+    if (blocker.dataId.length === 0 || seen.has(blocker.dataId)) {
+      throw new StateInvariantError(`missing or duplicate setup blocker data ID '${blocker.dataId}'`);
+    }
+    seen.add(blocker.dataId);
+    if (blocker.description.length === 0 || blocker.sources.length === 0) {
+      throw new StateInvariantError(`setup blocker '${blocker.dataId}' needs a description and sources`);
+    }
+  }
+}
+

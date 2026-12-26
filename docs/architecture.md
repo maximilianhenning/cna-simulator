@@ -2,7 +2,7 @@
 
 ## Status boundary
 
-This document describes the infrastructure that exists now, not a completed CNA rules engine. `src/engine/*` and `src/ai/*` are generic and tested with explicitly synthetic rules modules. `src/scenario/*` contains source-linked data and pure helpers. There is not yet a `RulesModule` for the official CNA campaign, so no official initial state can currently be advanced through the campaign sequence.
+This document describes the infrastructure that exists now, not a completed CNA rules engine. `src/engine/*` and `src/ai/*` are generic and tested with explicitly synthetic rules modules. `src/scenario/*` contains source-linked data and pure helpers. A first CNA `RulesModule` exists (`src/engine/cna/`, `CnaModule`): it implements the CNA state model, an executable phase graph over the 64-node sequence, and the initiative/weather/turn-advance mechanics, with loud missing-data and unimplemented-mechanic errors for everything else. The official Section 60 setup remains blocked on named missing canonical data (`CNA_SETUP_BLOCKERS`), so no official initial state can yet be advanced through the full campaign sequence; see [mechanics-progress.md](mechanics-progress.md).
 
 ## Rules-module boundary
 
@@ -18,7 +18,7 @@ The engine owns action lookup, revision increments, random draws, event sealing,
 
 ## State and actions
 
-`EngineState` tracks turn, Operations Stage, phase, active actor, pending decisions, revision, status, and result. Base invariants constrain campaign positions to Game-Turns 1–111 and require a consistent terminal result. CNA-specific map, unit, supply, air, naval, and victory state remains to be defined.
+`EngineState` tracks turn, Operations Stage, phase, active actor, pending decisions, revision, status, and result. Base invariants constrain campaign positions to Game-Turns 1–111 and require a consistent terminal result. `CNAState` (src/engine/cna/state.ts) now defines the CNA-specific cursor, initiative/weather, flag, unit, and formation state with module invariants; map, supply, air, naval, and victory state remains to be defined.
 
 Actions contain a rule ID, type, actor, and JSON payload. Their IDs are SHA-256 hashes of canonical semantics. Legal actions are sorted by ID and may be applied only by an ID regenerated from the current state, giving human and automated callers the same validation path. Canonical JSON sorts object keys, preserves array order, rejects non-JSON values and non-finite numbers, and normalizes negative zero.
 
