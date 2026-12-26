@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `3709d60`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `ca4f27c`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -37,8 +37,8 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-1,438 hexes total: **278 visually verified** (high-zoom contextual crops,
-±160px, 3× upscale) + **1,160 classifier-auto-accept** (k-NN classifier,
+1,664 hexes total: **278 visually verified** (high-zoom contextual crops,
+±160px, 3× upscale) + **1,386 classifier-auto-accept** (k-NN classifier,
 clearly marked as not visually verified).
 
 ### Visually verified (258)
@@ -57,8 +57,9 @@ clearly marked as not visually verified).
 - Map A (302): 187 sea (ratio ≥ 3.0), 48 desert (ratio ≥ 5.0), 67 clear
   (ratio ≥ 5.0, A1219 excluded as known error). Spot-check: sea 100%,
   desert 100%, clear 95%.
-- Map B (295): 204 desert (ratio ≥ 5.0, 4 upgraded to visual), 87 clear
-  (ratio ≥ 5.0). Spot-check: desert 100%, clear 100%.
+- Map B (517): 204 desert (ratio ≥ 5.0, 4 upgraded to visual), 313 clear
+  (ratio ≥ 3.0, lowered from 5.0 after 95% spot-check at 3.0–5.0).
+  Spot-check: desert 100%, clear 100% at ≥5.0, 95% at 3.0–5.0.
 - Map C (279): 141 clear (ratio ≥ 5.0), 120 sea (ratio ≥ 3.0), 18 desert
   (ratio ≥ 3.0). Spot-check: sea 95%, desert 95%, clear 85%.
 - Map E (73): 73 sea (ratio ≥ 3.0, cross-map). Spot-check: sea 95%, clear 75%
@@ -71,11 +72,11 @@ clearly marked as not visually verified).
 ### Coverage
 
 - Map A: 302/1,519 hexes (20%)
-- Map B: 315/1,598 hexes (20%)
+- Map B: 541/1,598 hexes (34%)
 - Map C: 493/1,938 hexes (25%)
 - Map D: 220/1,326 hexes (17%)
 - Map E: 97/1,428 hexes (7%)
-- **Total: 1,438/~7,800 hexes (~18%)**
+- **Total: 1,664/~7,800 hexes (~21%)**
 - Not yet transcribed: all city/holding-box hexes, all linear features
   (roads, rail, tracks, wadis, escarpments), most hexes on all maps.
 
