@@ -68,13 +68,23 @@ export interface CNAOperationStageFlags {
  * Structural unit state. Canonical counter values (CPA, stacking points,
  * characteristics) arrive with counter/OA transcription; nothing here
  * invents values. `capability` mirrors the S1 6.11-6.27 capability model.
+ *
+ * Organization model (S1 19.1): parent formations are themselves units (HQ
+ * counters) so they can pay CP. `assignedToUnitId` is the 19.1.1 assignment
+ * (organizational membership, need not share a hex); `attachedToUnitId` is
+ * the 19.1.2 attachment (functionally combined, same hex, counter removed
+ * from the map per 19.41). A unit may hold one of each simultaneously
+ * (19.1.3). `hexId: null` means either off-map (no attachment) or represented
+ * by the attached parent's counter (attachment set) — `effectiveHexId`
+ * distinguishes them.
  */
 export interface CNAUnitState {
   id: string;
   side: Side;
   label: string;
   hexId: string | null;
-  formationId: string | null;
+  assignedToUnitId: string | null;
+  attachedToUnitId: string | null;
   capability: CapabilityState;
   stackingPoints: number;
   motorized: boolean;
@@ -190,6 +200,39 @@ export const CNA_SETUP_BLOCKERS: readonly SetupBlocker[] = [
   },
 ];
 
+/**
+ * Resolves a unit's map presence through the attachment chain (S1 19.1.2,
+ * 19.46): an attached unit is represented by its parent's counter, and a
+ * parent itself attached to a larger parent passes presence up the chain.
+ * Returns null for off-map units. Attachment cycles are rejected by
+ * validateCNAState; this helper still guards against them defensively.
+ */
+export function effectiveHexId(state: Readonly<CNAState>, unitId: string): string | null {
+  const visited = new Set<string>();
+  let currentId: string | null = unitId;
+  while (currentId !== null) {
+    if (visited.has(currentId)) {
+      throw new StateInvariantError(`attachment cycle detected at unit ${currentId}`);
+    }
+    visited.add(currentId);
+    const unit: CNAUnitState | undefined = state.units[currentId];
+    if (!unit) {
+      throw new StateInvariantError(`unknown unit ${currentId}`);
+    }
+    if (unit.attachedToUnitId === null) {
+      return unit.hexId;
+    }
+    currentId = unit.attachedToUnitId;
+  }
+  return null;
+}
+
+function validateAttachmentCycles(state: Readonly<CNAState>): void {
+  for (const unitId of Object.keys(state.units)) {
+    effectiveHexId(state, unitId);
+  }
+}
+
 export function computeHexOccupancy(state: Readonly<CNAState>): HexOccupancy[] {
   const byHex = new Map<string, { unitIds: string[]; totalStackingPoints: number }>();
   for (const unit of Object.values(state.units)) {
@@ -216,6 +259,7 @@ export function validateCNAState(state: Readonly<CNAState>): void {
   validateInitiativeState(state);
   validateWeatherState(state);
   validateUnits(state);
+  validateAttachmentCycles(state);
   validateFormations(state);
   validateSetupBlockers(state);
 }
@@ -342,8 +386,21 @@ function validateUnits(state: Readonly<CNAState>): void {
     if (unit.hexId !== null && !isValidHexId(unit.hexId)) {
       throw new StateInvariantError(`unit ${unit.id} has invalid hex ID ${unit.hexId}`);
     }
-    if (unit.formationId !== null && !state.formations[unit.formationId]) {
-      throw new StateInvariantError(`unit ${unit.id} references missing formation ${unit.formationId}`);
+    for (const parentId of [unit.assignedToUnitId, unit.attachedToUnitId]) {
+      if (parentId === null) {
+        continue;
+      }
+      if (parentId === unit.id) {
+        throw new StateInvariantError(`unit ${unit.id} cannot be its own parent formation`);
+      }
+      if (!state.units[parentId]) {
+        throw new StateInvariantError(`unit ${unit.id} references missing parent unit ${parentId}`);
+      }
+    }
+    if (unit.attachedToUnitId !== null && unit.hexId !== null) {
+      throw new StateInvariantError(
+        `unit ${unit.id} is attached (19.41 counter removed) but has hexId ${unit.hexId}`,
+      );
     }
     const capability = unit.capability;
     if (!Number.isFinite(capability.cpa) || capability.cpa < 0) {

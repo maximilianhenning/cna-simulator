@@ -1,11 +1,12 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-26 (M0+M1+M2
-committed). Baseline at session start: 174/174 tests, typecheck clean.
-After M0+M1: 207/207. After M2: 224/224 tests, typecheck clean.
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-26 (M0+M1+M2+
+section-19 reorganization actions committed). Baseline at session start:
+174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
+After section-19 actions: 233/233 tests, typecheck clean.
 
-## Current state: M0, M1 and M2 complete; M3 (movement/stacking/ZOC) is next
+## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) is next
 
 The simulator is still INCOMPLETE and the official campaign is not playable.
 What is now engine-integrated (code + tests + coverage entries):
@@ -77,6 +78,36 @@ What is now engine-integrated (code + tests + coverage entries):
     SI-010 airdrop state transitions (tested; engine wiring blocked on
     M4/M6).
 
+- **Section 19 reorganization-segment actions** (`src/scenario/organization-rules.ts`,
+  `test/cna-organization.test.ts`, module/state changes):
+  - Source work: S1 PDF 28-30 read column-by-column (same three-column scan
+    layout); 19.4-19.44 cross-checked against S6.1 PDF 29 (agrees exactly).
+    Bonus transcription: 17.33-17.37 (Training) and 18.0-18.26 (Reserve
+    Status) on PDF 28. No new SI entries (no ambiguities found).
+  - State model refactor: `CNAUnitState.formationId` split into
+    `assignedToUnitId` + `attachedToUnitId` (S1 19.1.1/19.1.2) referencing
+    parent UNITS (HQ counters) so parents can pay CP; `hexId: null` now means
+    off-map OR counter-removed-by-attachment (19.41), disambiguated by
+    `effectiveHexId` which resolves attachment chains (19.46) and rejects
+    cycles. New invariants: parent references exist, no self-parenting, no
+    attachment cycles, attached units carry no hexId.
+  - Engine actions on the 'reorganization' node: attach-assigned (19.41, 1 CP
+    each via `expendCpForRowEach`, counter removed) and detach (19.43/19.44,
+    1 CP each, counter returned to parent hex), plus a pass action
+    (`cna.19.0`, flow convention) completing the any-order segment. Actions
+    keep the node actionable (multi-action segment) via the new
+    `completeNode: false` mechanic result.
+  - Any-order semantics change: `legalGroups` now throws only when NO
+    actionable node has a mechanic; implemented children of an any-order
+    parent generate actions while blocked siblings keep the phase from
+    completing and surface as 'cna.unimplemented' pending decisions
+    (project convention, visible in state/views).
+  - Deliberately NOT implemented: attach-unassigned (19.42) — blocked on the
+    19.5 Maximum Attachment Chart; assignments (19.21) — blocked on the 19.3
+    Formation Organization Chart; absorb replacements (19.68) — blocked on
+    section 20.4; 19.41's "at any time" timing beyond the reorganization
+    segment; battle groups (19.7).
+
 ## Interpretation decisions made this session (project conventions, not rule data)
 
 1. **createInitialState assembles partial state instead of throwing.**
@@ -136,12 +167,20 @@ What is now engine-integrated (code + tests + coverage entries):
     "see 18.3" identically in S1 PDF 13 and S6.1 PDF 13. Preserved verbatim
     in `IDLE_REORGANIZATION_RULE.printedTrainingReference`; no mechanical
     impact on encoded values, so no SI entry was created.
-12. **M2 attach/detach actions NOT implemented:** the reorganization segment
-    (S1 PDF 12) covers attachment/assignment/detachment with chart costs
-    (1/1/2 CP rows), but the assigned-vs-unassigned distinction and
-    restrictions live in section 19 (S1 PDF 29-31), which is not transcribed.
-    Implementing them now would invent rules; blocked on section 19
-    transcription (next source-work candidate).
+12. **M2 attach/detach actions NOT implemented (superseded):** section 19 has
+    since been transcribed (PDF 28-30) and 19.41/19.43/19.44 are now
+    engine-integrated; see the section-19 bullet above. Still blocked:
+    19.42 (19.5 chart), 19.21 (19.3 chart), 19.68 (section 20.4).
+13. **Parent formations are units:** CP rows with payer
+    'parent-and-acting-unit-each' require the parent to hold capability
+    state, so assigned/attached parents reference units (HQ counters), not
+    the separate CNAFormationState registry (which remains as OA-organization
+    data pending the formation charts).
+14. **Any-order blocked-sibling convention:** implemented children of an
+    any-order parent generate actions; blocked siblings never complete (the
+    phase cannot advance past them) and surface as 'cna.unimplemented'
+    pending decisions. The reorganization pass action ('cna.19.0') is a flow
+    convention for ending a multi-action segment, not rule data.
 
 ## Blocked on missing canonical data (exact names)
 
@@ -166,22 +205,23 @@ by walking the full canonical path.
 
 ## Next actions
 
-1. **Section 19 transcription (S1 PDF 29-31)** to unblock reorganization-
-   segment attach/detach/absorb actions (chart rows already priced; the
-   assigned-vs-unassigned distinction and restrictions are the missing
-   piece). This is the smallest path to a first CP-spending engine action
-   via `expendCpForRow`.
-2. **M3 — Land movement, stacking, ZOC (sections 8, 9, 10):** needs a narrow
+1. **M3 — Land movement, stacking, ZOC (sections 8, 9, 10):** needs a narrow
    terrain/adjacency provider interface (map session data plugs in later;
    do NOT transcribe map hexes) and TEC evaluation (8.37, S1 PDF 70) wired
    into `resolveCpCost`'s `tecAdditionalCp`. Small synthetic maps labeled
-   synthetic. S1 PDF 13 right column already has 8.0-8.12 transcribed this
-   session (see capability-rules sources); 8.13+ is PDF 14+.
+   synthetic. S1 PDF 13 column 3 already has 8.0-8.12 transcribed (see
+   capability-rules sources); 8.13+ starts on PDF 14. Movement-section CP
+   spending plugs into `expendCpForRow`; detach during a Movement Segment
+   (19.44) becomes legal there too.
+2. **Formation charts (19.3/19.5, PDF 173-175)** to unblock attach-unassigned
+   (19.42) and assignments (19.21); **section 20.4 (PDF 31-32)** to unblock
+   absorb-replacements (19.68).
 3. Each new mechanic needs positive/negative/boundary/golden tests,
    case-level `docs/rules-coverage.md` entries, and a commit per focused
    unit of work. Restore only the S1 pages needed via
-   `node scripts/build-component-cache.mjs fetch --only S1` (already fetched
-   this session; .cache is ephemeral).
+   `node scripts/build-component-cache.mjs fetch --only S1` (.cache is
+   ephemeral; pymupdf via pip renders pages — poppler-utils is absent in
+   this sandbox).
 
 ## Session workflow reminders
 

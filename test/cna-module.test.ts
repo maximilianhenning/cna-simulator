@@ -18,7 +18,7 @@ import {
   seasonForGameTurn,
   weatherForDice,
 } from '../src/index.js';
-import type { CNAState } from '../src/index.js';
+import type { ActionSeed, CNAState } from '../src/index.js';
 import {
   checkpointAt,
   cursorAt,
@@ -242,7 +242,7 @@ test('weather integration boundaries: sandstorm location die and the SI-007 turn
   assert.deepEqual(turn111Result.projectRulingIds, ['SI-007']);
 });
 
-test('blocked nodes fail loudly with their sources and sibling blockers', () => {
+test('blocked nodes fail loudly; any-order parents expose implemented children and mark blocked siblings', () => {
   const organization = makeCnaState(module_, {
     cursor: cursorAt('first-operations-stage', 2),
     initiative: {
@@ -252,10 +252,22 @@ test('blocked nodes fail loudly with their sources and sibling blockers', () => 
     operationStageOrder: { playerA: 'axis', playerB: 'commonwealth' },
   });
   assert.equal(organization.phase, 'organization');
-  assert.throws(() => module_.listLegalActions(organization), (error: unknown) => {
+  // The reorganization segment is implemented, so the any-order parent
+  // generates its actions instead of throwing; blocked siblings keep the
+  // phase from completing and surface as 'cna.unimplemented' pending decisions.
+  const seeds = module_.listLegalActions(organization);
+  assert.equal(seeds.length, 1);
+  assert.equal(seeds[0]?.ruleId, 'cna.19.0');
+  assert.equal(seeds[0]?.type, 'pass-reorganization');
+  const context = new ScriptedRulesContext([]);
+  const next = module_.applyAction(organization, toAction(seeds[0] as ActionSeed), context);
+  const markers = next.pendingDecisions.filter(decision => decision.ruleId === 'cna.unimplemented');
+  assert.ok(markers.length > 0);
+  assert.ok(markers.some(decision => decision.payload.nodeId === 'water-distribution'));
+  assert.ok(markers.some(decision => decision.payload.nodeId === 'construction-completion'));
+  // With reorganization completed, no implemented child remains: loud failure.
+  assert.throws(() => module_.listLegalActions(next), (error: unknown) => {
     assert.ok(error instanceof UnimplementedMechanicError);
-    assert.match(error.message, /water-distribution/);
-    assert.match(error.message, /other blocked node/);
     assert.match(error.message, /S1 PDF 66/);
     return true;
   });

@@ -27,7 +27,8 @@ function syntheticUnit(overrides: Partial<CNAUnitState> = {}): CNAUnitState {
     side: 'axis',
     label: 'Synthetic Unit (synthetic fixture)',
     hexId: 'C0101',
-    formationId: null,
+    assignedToUnitId: null,
+    attachedToUnitId: null,
     capability: { cpa: 4, expendedCp: 0, cohesionLevel: 2 },
     stackingPoints: 2,
     motorized: false,
@@ -155,7 +156,14 @@ test('validateCNAState rejects invalid synthetic units and formations', () => {
   const state = baseState();
   const withUnit = (unit: CNAUnitState): CNAState => ({ ...state, units: { [unit.id]: unit } });
   assert.throws(() => validateCNAState(withUnit(syntheticUnit({ hexId: 'not-a-hex' }))), /invalid hex ID/);
-  assert.throws(() => validateCNAState(withUnit(syntheticUnit({ formationId: 'missing' }))), /missing formation/);
+  assert.throws(() => validateCNAState(withUnit(syntheticUnit({ assignedToUnitId: 'missing' }))), /missing parent unit/);
+  assert.throws(() => validateCNAState(withUnit(syntheticUnit({ attachedToUnitId: 'synthetic-unit-1' }))), /own parent formation/);
+  const parent = syntheticUnit({ id: 'parent-unit', hexId: 'C0102' });
+  const attachedWithHex = syntheticUnit({ id: 'attached-with-hex', attachedToUnitId: 'parent-unit', hexId: 'C0102' });
+  assert.throws(
+    () => validateCNAState({ ...state, units: { [parent.id]: parent, [attachedWithHex.id]: attachedWithHex } }),
+    /attached.*counter removed/,
+  );
   assert.throws(
     () => validateCNAState(withUnit(syntheticUnit({ capability: { cpa: -1, expendedCp: 0, cohesionLevel: 0 } }))),
     /invalid CPA/,

@@ -130,6 +130,32 @@ export function expendCpForRow(
 }
 
 /**
+ * Multi-payer expenditure for rows whose payer is 'parent-and-acting-unit-each'
+ * (S1 19.41-19.44, 19.68): every listed payer resolves the row against its own
+ * CPA and expends independently, earning its own Disorganization Points.
+ */
+export function expendCpForRowEach(
+  units: Readonly<Record<string, CNAUnitState>>,
+  payerIds: readonly string[],
+  rowId: string,
+): { units: Record<string, CNAUnitState>; results: readonly CpExpenditureResult[] } {
+  if (payerIds.length === 0) {
+    throw new RangeError('at least one payer is required');
+  }
+  if (new Set(payerIds).size !== payerIds.length) {
+    throw new RangeError('payer unit IDs must be unique');
+  }
+  let updated = { ...units };
+  const results: CpExpenditureResult[] = [];
+  for (const payerId of payerIds) {
+    const expenditure = expendCpForRow(updated, payerId, rowId, {});
+    updated = expenditure.units;
+    results.push(expenditure.result);
+  }
+  return { units: updated, results };
+}
+
+/**
  * S1 6.16 + 6.24.1 Operations Stage entry rollover: units that expended no CP
  * during the just-completed Operations Stage earn idle reorganization points
  * (capped at cohesion 0, training excepted), then all expended CP reset.
