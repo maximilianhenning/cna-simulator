@@ -243,6 +243,18 @@ export const MAP_TERRAIN_VERIFIED: readonly HexTerrainRecord[] = deepFreeze([
   verified({ hexId: 'C5418', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream; classifier candidate for coast rejected' }),
   verified({ hexId: 'C5612', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream; classifier candidate for coast rejected' }),
   verified({ hexId: 'C5633', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream, no wavy blue/cream boundary; classifier candidate for coast rejected' }),
+  verified({ hexId: 'C2624', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: brown/olive with cream patches' }),
+  verified({ hexId: 'C1216', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
+  verified({ hexId: 'C1522', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
+  verified({ hexId: 'C4221', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
+  verified({ hexId: 'C4515', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
+  verified({ hexId: 'C3125', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
+  verified({ hexId: 'C3528', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
+  verified({ hexId: 'C1821', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read' }),
+  verified({ hexId: 'C4003', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: brown/olive; classifier predicted desert, corrected' }),
+  verified({ hexId: 'C0704', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: golden yellow; boundary test near rough areas' }),
+  verified({ hexId: 'C0916', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream, no channels inside; v3 contact-sheet salt-marsh read corrected' }),
+  verified({ hexId: 'C0721', base: 'salt-marsh', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: branching yellow channels inside hex; v2 contact-sheet clear read corrected' }),
 ]);
 
 export function findHexTerrain(hexId: string): HexTerrainRecord | undefined {
