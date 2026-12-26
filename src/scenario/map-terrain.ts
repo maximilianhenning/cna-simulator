@@ -29,6 +29,12 @@ const MAP_C_CLASSIFIER_SOURCE: SourceReference = {
   reference: 'Map C hex terrain classified by scripts/hash-hex-tiles.py k-NN against visually verified reference set; not individually visually verified',
 };
 
+const MAP_E_SOURCE: SourceReference = {
+  sourceId: 'S6.10',
+  pdfPage: 5,
+  reference: 'Map E hex terrain read visually against the TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 192)',
+};
+
 const MAP_E_CLASSIFIER_SOURCE: SourceReference = {
   sourceId: 'S6.10',
   pdfPage: 5,
@@ -302,6 +308,26 @@ export const MAP_TERRAIN_VERIFIED: readonly HexTerrainRecord[] = deepFreeze([
   verified({ hexId: 'C0704', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: golden yellow; boundary test near rough areas' }),
   verified({ hexId: 'C0916', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream, no channels inside; v3 contact-sheet salt-marsh read corrected' }),
   verified({ hexId: 'C0721', base: 'salt-marsh', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: branching yellow channels inside hex; v2 contact-sheet clear read corrected' }),
+  verified({ hexId: 'E2612', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: plain cream' }),
+  verified({ hexId: 'E0909', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: plain cream' }),
+  verified({ hexId: 'E2608', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: plain cream' }),
+  verified({ hexId: 'E2912', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: plain cream' }),
+  verified({ hexId: 'E2119', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: plain cream' }),
+  verified({ hexId: 'E4105', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: plain cream' }),
+  verified({ hexId: 'E1505', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: golden yellow' }),
+  verified({ hexId: 'E0701', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: golden yellow; contact-sheet read as clear corrected' }),
+  verified({ hexId: 'E0326', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: golden yellow' }),
+  verified({ hexId: 'E0118', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: golden yellow; classifier predicted rough, corrected' }),
+  verified({ hexId: 'E2318', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: golden yellow; classifier predicted salt-marsh, corrected' }),
+  verified({ hexId: 'E0220', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: brown/olive; classifier predicted desert, corrected' }),
+  verified({ hexId: 'E0119', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: brown/olive with cream patches' }),
+  verified({ hexId: 'E0323', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: brown/olive with cream patches' }),
+  verified({ hexId: 'E0722', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: brown/olive' }),
+  verified({ hexId: 'E2317', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: brown/olive; classifier predicted salt-marsh, corrected' }),
+  verified({ hexId: 'E2219', base: 'salt-marsh', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: branching yellow channels' }),
+  verified({ hexId: 'E2416', base: 'salt-marsh', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: branching yellow channels' }),
+  verified({ hexId: 'E4225', base: 'coast', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: wavy blue/cream split' }),
+  verified({ hexId: 'E4026', base: 'coast', verification: 'visual-tile', verifiedAt: '2026-12-26', source: MAP_E_SOURCE, notes: 'high-zoom contextual read: wavy blue/cream split' }),
   classifierAccepted('C0601', 'desert', 9.3),
   classifierAccepted('C0602', 'desert', 15.5),
   classifierAccepted('C0603', 'desert', 14.0),
