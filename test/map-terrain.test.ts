@@ -9,27 +9,40 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 214);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 493);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   for (const record of MAP_TERRAIN_VERIFIED) {
     assert.equal(record.source.sourceId, 'S6.10', record.hexId);
     assert.equal(record.source.pdfPage, 3, record.hexId);
     assert.ok(['2026-12-25', '2026-12-26'].includes(record.verifiedAt), record.hexId);
-    assert.ok(['visual-contact-sheet', 'visual-tile'].includes(record.verification), record.hexId);
+    assert.ok(
+      ['visual-contact-sheet', 'visual-tile', 'classifier-auto-accept'].includes(record.verification),
+      record.hexId,
+    );
   }
 });
 
-test('map terrain: verified base terrains match the visually confirmed pilot sets', () => {
+test('map terrain: base terrain counts match pilot + classifier-auto-accept sets', () => {
   const byBase = new Map<string, number>();
   for (const record of MAP_TERRAIN_VERIFIED) {
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
-  assert.equal(byBase.get('desert'), 94);
-  assert.equal(byBase.get('clear'), 50);
+  assert.equal(byBase.get('desert'), 112);
+  assert.equal(byBase.get('clear'), 191);
   assert.equal(byBase.get('salt-marsh'), 21);
   assert.equal(byBase.get('rough'), 20);
   assert.equal(byBase.get('coast'), 14);
-  assert.equal(byBase.get('sea'), 15);
+  assert.equal(byBase.get('sea'), 135);
+});
+
+test('map terrain: verification method breakdown', () => {
+  const byMethod = new Map<string, number>();
+  for (const record of MAP_TERRAIN_VERIFIED) {
+    byMethod.set(record.verification, (byMethod.get(record.verification) ?? 0) + 1);
+  }
+  const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
+  assert.equal(visual, 214);
+  assert.equal(byMethod.get('classifier-auto-accept'), 279);
 });
 
 test('map terrain: column 04 transect is complete', () => {
