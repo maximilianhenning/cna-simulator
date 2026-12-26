@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `140b491`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `3709d60`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -37,8 +37,8 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-1,265 hexes total: **258 visually verified** (high-zoom contextual crops,
-±160px, 3× upscale) + **1,007 classifier-auto-accept** (k-NN classifier,
+1,438 hexes total: **278 visually verified** (high-zoom contextual crops,
+±160px, 3× upscale) + **1,160 classifier-auto-accept** (k-NN classifier,
 clearly marked as not visually verified).
 
 ### Visually verified (258)
@@ -48,6 +48,9 @@ clearly marked as not visually verified).
 - Map E (24): Clear 7, Desert 5, Rough 5, Salt Marsh 2, Coast 4, Sea 1.
 - Map B (20): Clear 9, Desert 7, Rough 1, Salt Marsh 3.
   Clear 8/8 (100%), desert 4/4 (100%), rough 1/4 (25%), salt-marsh 3/4 (75%).
+- Map D (20): Clear 8, Sea 6, Desert 3, Rough 1, Salt Marsh 2.
+  Clear 8/8 (100%), sea 4/4 (100%), desert 2/2 (100%), salt-marsh 2/2 (100%),
+  rough 1/2 (50%), coast 0/2 (both actually sea).
 
 ### Classifier-auto-accept (1,007)
 
@@ -60,19 +63,32 @@ clearly marked as not visually verified).
   (ratio ≥ 3.0). Spot-check: sea 95%, desert 95%, clear 85%.
 - Map E (73): 73 sea (ratio ≥ 3.0, cross-map). Spot-check: sea 95%, clear 75%
   (clear NOT auto-accepted on Map E).
-- Map D (62): 59 desert (ratio ≥ 3.0) + 3 sea (ratio ≥ 5.0, cross-map).
-  Spot-check: desert 100%, sea 85% (errors at ratios 4.1–4.6, hence ≥ 5.0).
+- Map D (219): 57 desert (ratio ≥ 3.0, 2 upgraded to visual), 100 clear
+  (ratio ≥ 5.0), 58 sea (ratio ≥ 3.0, lowered from 5.0 after contextual
+  crops showed 100% vs contact-sheet 85%), 4 coast→sea corrections.
+  Spot-check: clear 100%, sea 100%, desert 100%, salt-marsh 100%.
 
 ### Coverage
 
 - Map A: 302/1,519 hexes (20%)
 - Map B: 315/1,598 hexes (20%)
 - Map C: 493/1,938 hexes (25%)
-- Map D: 62/1,326 hexes (5%)
+- Map D: 220/1,326 hexes (17%)
 - Map E: 97/1,428 hexes (7%)
-- **Total: 1,265/~7,800 hexes (~16%)**
+- **Total: 1,438/~7,800 hexes (~18%)**
 - Not yet transcribed: all city/holding-box hexes, all linear features
   (roads, rail, tracks, wadis, escarpments), most hexes on all maps.
+
+### Map D reference set findings (2026-12-26)
+
+First Map D visual batch (20 hexes): **clear 100%** (8/8), **sea 100%**
+(4/4 — D3632 contact-sheet error corrected by contextual crop), desert
+100% (2/2), salt-marsh 100% (2/2). Rough 50% (1/2). Coast 0% (both
+actually sea — coast predictions on Map D are unreliable).
+
+Map D clear ratio distribution: 528 at ≥2.0, 249 at ≥3.0, 150 at ≥4.0,
+104 at ≥5.0. Auto-accepted 100 at ≥5.0. Sea lowered from ≥5.0 to ≥3.0
+(62 hexes) after contextual crops validated mid-ratio sea at 100%.
 
 ### Map B reference set findings (2026-12-26)
 
