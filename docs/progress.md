@@ -1,0 +1,77 @@
+# Project progress and resume state
+
+Last updated: 2026-12-25 (commit `7e324ed`). This file is the resume point for any
+session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
+`docs/map-coordinate-system.md`. Update it at every commit.
+
+## Vision budget protocol
+
+- `analyze_image` is capped at ~20 calls per assistant response; only a new user
+  message resets it. Work in batches: read prepared contact sheets, resolve
+  ambiguous hexes with high-zoom contextual crops, commit, update this file, stop.
+- To resume: user sends `continue`. Start from "Next actions" below.
+
+## Current state
+
+- Tests: 172/172 passing; typecheck clean; `npm run verify:sources` fully green
+  (13 PDFs, 192 rulebook pages, 4 errata pages, 11 component page-sets).
+- Canonical data modules: `map-grid.ts` (hex IDs, section registry, numbering
+  semantics), `locations.ts` (31-row Summary of Important Locations), `terrain-key.ts`
+  (32-entry TERRAIN KEY), `map-terrain.ts` (verified hex terrain, see below).
+- Tooling (tracked): `scripts/extract-map-grid.mjs` (lattice extraction),
+  `scripts/sample-hex-colors.py` (full-lattice color classification),
+  `scripts/make-hex-contact-sheet.py` (verification sheets, supports `--hexes`).
+- Extracted grid JSONs (untracked, regenerable): `.cache/cna-sources/grid/{A..E}.json`
+  and `C-colors.json` (full-lattice color classes for Map C, 1,938 cells).
+
+## Verified terrain dataset (`MAP_TERRAIN_VERIFIED`)
+
+85 hexes on Map C, all visually verified against the TERRAIN KEY:
+
+- Desert 45, Clear 16, Salt Marsh 7, Rough 6, Coast 5, Sea 6.
+- Column 02 complete (rows 01–34): Desert 01–23, Clear 24–27, Salt Marsh 28–30,
+  Clear 31, Salt Marsh 32–33, Clear 34.
+- Column 03 complete (rows 01–34): Desert 01–22, Clear 23–31, Salt Marsh 32–33,
+  Clear 34.
+- Coastal samples verified: Rough C0423/C0426/C0430/C0632/C0633/C0809;
+  Coast C3924/C3925/C4122/C4130/C4133; Sea C4023–C4026/C4123/C4124.
+- Not yet transcribed: all city/holding-box hexes (Tobruk C4807, Bardia C4321,
+  Sollum C4021, …), all linear features (roads, rail, tracks, wadis, escarpments),
+  and everything on Maps A, B, D, E.
+
+## Next actions (in order)
+
+1. **Read Map C column 04 sheets** — already generated at `/tmp/sheet-c04a.png`
+   (C0401–C0409), `/tmp/sheet-c04b.png` (C0410–C0418), `/tmp/sheet-c04c.png`
+   (C0419–C0427), `/tmp/sheet-c04d.png` (C0428–C0434). If `/tmp` was wiped,
+   regenerate with `scripts/make-hex-contact-sheet.py --colors
+   .cache/cna-sources/grid/C-colors.json --image <rotated Map C image>
+   --hexes <list> --half-w 75 --half-h 85` (rotated image: `convert
+   .cache/cna-sources/ocr/components/maps/images/page-0003.png -rotate 90
+   /tmp/mapC_r90.png`).
+2. Resolve any ambiguous hexes with high-zoom contextual crops (±160 px, 3×
+   upscale, showing grid lines and the printed number) — never record terrain
+   from tight label-centered crops alone.
+3. Add verified hexes to `src/scenario/map-terrain.ts`, update
+   `test/map-terrain.test.ts` counts/anchors, update this file and
+   `docs/map-coordinate-system.md`, commit and push.
+4. Continue with Map C columns 05, 06, … toward the Tobruk coast (columns
+   44–52), then Maps D and E (D needs `--scale 2`), then Map B, then Map A
+   (scan preprocessing required — open problem, see below).
+
+## Open questions / decisions needed from the user
+
+- **Verification policy:** keep 100% visual verification of non-sea hexes, or
+  adopt sampled verification for high-precision classes (desert was 12/12,
+  sea ~99% blue)? Sampled verification could cut vision calls 3–5×.
+- **Map A preprocessing:** the scan yields almost no OCR-readable grid labels;
+  options are contrast enhancement, adaptive thresholding, or fully manual
+  transcription. No decision needed yet — defer until Maps B–E are further along.
+
+## Throughput reference
+
+~85–100 verified hexes per 20-vision-call response at current workflow.
+Total map hexes ≈ 7,800 (A ~1,551; B 1,598; C 1,938; D 1,326; E 1,428; ranges
+from OCR fits, A/B possibly underestimated). Remaining ≈ 7,700 → roughly
+80–100 `continue` messages at current rate; fewer with bigger sheets or an
+approved sampled-verification policy.
