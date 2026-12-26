@@ -8,9 +8,16 @@ Reports per-class precision/recall so we can decide which terrain classes (if an
 are reliable enough for auto-acceptance.
 
 Usage:
+  # LOO cross-validation on verified hexes:
   python3 scripts/hash-hex-tiles.py --section C \
     --image /tmp/mapC_r90.png --grid .cache/cna-sources/grid/C.json \
     --terrain src/scenario/map-terrain.ts [--k 5] [--half-w 40] [--half-h 50]
+
+  # Full-map classification with holding-box exclusion:
+  python3 scripts/hash-hex-tiles.py --section C --classify-all \
+    --image /tmp/mapC_r90.png --grid .cache/cna-sources/grid/C.json \
+    --terrain src/scenario/map-terrain.ts --k 3 \
+    --out .cache/cna-sources/grid/C-classified.json
 
 Descriptors:
   - pHash: 32x32 grayscale -> DCT-II -> top-left 8x8 (excl. DC) -> median threshold
@@ -231,6 +238,136 @@ def report(results, descriptor_name):
 # Main
 # ---------------------------------------------------------------------------
 
+def classify_all(args, labels, lattice, image):
+    """Classify every hex in the lattice against the verified reference set.
+
+    Respects HOLDING_BOX_HEXES exclusion. Reports auto-accept counts at
+    various confidence-ratio thresholds. Output JSON includes per-hex
+    predictions for downstream contact-sheet generation.
+    """
+    ref_lbp, ref_col, ref_labels = {}, {}, {}
+    for hex_id, label in labels.items():
+        col, row = int(hex_id[1:3]), int(hex_id[3:5])
+        x, y = lattice["cell_position"](col, row)
+        rgb, gray = crop_hex(image, x, y, args.half_w, args.half_h)
+        if rgb.size == 0:
+            continue
+        ref_lbp[hex_id] = compute_lbp(gray)
+        ref_col[hex_id] = compute_color_hist(rgb)
+        ref_labels[hex_id] = label
+    ref_ids = list(ref_labels.keys())
+
+    # Normalization bounds from reference pairwise distances.
+    n = len(ref_ids)
+    d_lbp = np.zeros((n, n))
+    d_col = np.zeros((n, n))
+    for i in range(n):
+        for j in range(n):
+            if i != j:
+                d_lbp[i, j] = chi2(ref_lbp[ref_ids[i]], ref_lbp[ref_ids[j]])
+                d_col[i, j] = chi2(ref_col[ref_ids[i]], ref_col[ref_ids[j]])
+    lbp_lo = d_lbp[d_lbp > 0].min()
+    lbp_hi = d_lbp.max()
+    col_lo = d_col[d_col > 0].min()
+    col_hi = d_col.max()
+
+    def norm(v, lo, hi):
+        return (v - lo) / max(hi - lo, 1e-10)
+
+    grid_data = json.loads(Path(args.grid).read_text())
+    col_lo_r, col_hi_r = grid_data["columnRange"]
+    row_lo_r, row_hi_r = grid_data["rowRange"]
+    W, H = image.size
+
+    results = []
+    for col in range(max(1, col_lo_r), col_hi_r + 1):
+        for row in range(max(1, row_lo_r), row_hi_r + 1):
+            hex_id = f"{args.section.upper()}{col:02d}{row:02d}"
+            excluded = is_auto_accept_excluded(hex_id)
+            verified = hex_id in labels
+            x, y = lattice["cell_position"](col, row)
+            if not (0 <= x < W and 0 <= y < H):
+                continue
+            rgb, gray = crop_hex(image, x, y, args.half_w, args.half_h)
+            if rgb.size == 0:
+                continue
+            lbp = compute_lbp(gray)
+            col_hist = compute_color_hist(rgb)
+            dists = []
+            for ref_id in ref_ids:
+                d_l = norm(chi2(lbp, ref_lbp[ref_id]), lbp_lo, lbp_hi)
+                d_c = norm(chi2(col_hist, ref_col[ref_id]), col_lo, col_hi)
+                dists.append((0.5 * d_l + 0.5 * d_c, ref_id))
+            dists.sort(key=lambda t: t[0])
+            neighbors = dists[:args.k]
+            votes = Counter(ref_labels[rid] for _, rid in neighbors)
+            best = max(votes.values())
+            tied = {c for c, cnt in votes.items() if cnt == best}
+            predicted = next(
+                ref_labels[rid] for _, rid in neighbors if ref_labels[rid] in tied
+            )
+            same_d = [d for d, rid in dists if ref_labels[rid] == predicted]
+            diff_d = [d for d, rid in dists if ref_labels[rid] != predicted]
+            ratio = (
+                min(diff_d) / max(min(same_d), 1e-10) if same_d and diff_d else 0
+            )
+            results.append({
+                "hexId": hex_id,
+                "predicted": predicted,
+                "ratio": round(ratio, 3),
+                "verified": verified,
+                "excluded": excluded,
+                "trueLabel": labels.get(hex_id),
+                "x": x,
+                "y": y,
+            })
+
+    total = len(results)
+    unverified = [r for r in results if not r["verified"]]
+    print(f"\n=== Full-map classification: {total} hexes ===")
+    print(f"verified: {total - len(unverified)}, unverified: {len(unverified)}")
+    print(f"holding-box excluded: {sum(1 for r in results if r['excluded'])}")
+
+    for threshold in [1.5, 2.0, 3.0, 5.0]:
+        auto = [
+            r for r in unverified
+            if r["ratio"] >= threshold and not r["excluded"]
+        ]
+        print(f"\n  ratio >= {threshold}: auto-accept {len(auto)}/{len(unverified)} "
+              f"({len(auto)/max(len(unverified),1):.1%})")
+        pred_counts = Counter(r["predicted"] for r in auto)
+        for cls, cnt in pred_counts.most_common():
+            print(f"    {cls}: {cnt}")
+
+    # Precision on verified auto-accepted (LOO-style check).
+    for threshold in [2.0]:
+        va = [
+            r for r in results
+            if r["verified"] and r["ratio"] >= threshold and not r["excluded"]
+        ]
+        if va:
+            correct = sum(1 for r in va if r["predicted"] == r["trueLabel"])
+            print(f"\n  Verified auto-accepted at ratio >= {threshold}: "
+                  f"{correct}/{len(va)} = {correct/max(len(va),1):.1%} precision")
+            for r in va:
+                if r["predicted"] != r["trueLabel"]:
+                    print(f"    ERROR: {r['hexId']} true={r['trueLabel']} "
+                          f"pred={r['predicted']} ratio={r['ratio']}")
+
+    if args.out:
+        out = {
+            "section": args.section.upper(),
+            "k": args.k,
+            "halfW": args.half_w,
+            "halfH": args.half_h,
+            "totalHexes": total,
+            "results": results,
+        }
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(out, indent=1) + "\n")
+        print(f"\nwrote {args.out}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--section", required=True)
@@ -241,6 +378,8 @@ def main():
     parser.add_argument("--half-w", type=int, default=40)
     parser.add_argument("--half-h", type=int, default=50)
     parser.add_argument("--out", default=None, help="optional JSON output path")
+    parser.add_argument("--classify-all", action="store_true",
+                        help="classify every hex in the lattice, not just LOO on verified")
     args = parser.parse_args()
 
     labels = load_verified_labels(args.terrain)
@@ -266,6 +405,11 @@ def main():
 
     image = Image.open(args.image).convert("RGB")
     print(f"image: {image.size}")
+
+    if args.classify_all:
+        lattice["cell_position"] = cell_position
+        classify_all(args, labels, lattice, image)
+        return
 
     # Compute descriptors for each verified hex.
     phashes = {}
