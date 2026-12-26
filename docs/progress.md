@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `ce06dff`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `2d133e6`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -37,8 +37,8 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-566 hexes total: **214 visually verified** (high-zoom contextual crops,
-±160px, 3× upscale) + **352 classifier-auto-accept** (k-NN classifier,
+836 hexes total: **214 visually verified** (high-zoom contextual crops,
+±160px, 3× upscale) + **622 classifier-auto-accept** (k-NN classifier,
 clearly marked as not visually verified).
 
 ### Visually verified (214, all Map C)
@@ -48,20 +48,39 @@ clearly marked as not visually verified).
 - Rough spans columns 04–45. Salt-marsh spans columns 02–23.
 - Coast spans columns 39–54. Sea spans columns 40–44.
 
-### Classifier-auto-accept (352)
+### Classifier-auto-accept (622)
 
 - Map C (279): 141 clear (ratio ≥ 5.0), 120 sea (ratio ≥ 3.0), 18 desert
-  (ratio ≥ 3.0). Spot-check precision: sea 95%, desert 95%, clear 85%.
-- Map E (73): 73 sea (ratio ≥ 3.0, cross-map transfer from Map C reference).
-  Spot-check precision: sea 95%, clear 75% (clear NOT auto-accepted on Map E).
+  (ratio ≥ 3.0). Spot-check: sea 95%, desert 95%, clear 85%.
+- Map E (73): 73 sea (ratio ≥ 3.0, cross-map). Spot-check: sea 95%, clear 75%
+  (clear NOT auto-accepted on Map E).
+- Map B (208): 208 desert (ratio ≥ 5.0, cross-map). Spot-check: 95%.
+  No sea predictions (inland map, correct).
+- Map D (62): 59 desert (ratio ≥ 3.0) + 3 sea (ratio ≥ 5.0, cross-map).
+  Spot-check: desert 100%, sea 85% (errors at ratios 4.1–4.6, hence ≥ 5.0).
 
 ### Coverage
 
+- Map B: 208/1,598 hexes (13%)
 - Map C: 493/1,938 hexes (25%)
+- Map D: 62/1,326 hexes (5%)
 - Map E: 73/1,428 hexes (5%)
-- Maps A, B, D: 0 (not yet processed)
+- Map A: 0 (scan preprocessing required — open problem)
 - Not yet transcribed: all city/holding-box hexes, all linear features
-  (roads, rail, tracks, wadis, escarpments), most of Maps A, B, D, E.
+  (roads, rail, tracks, wadis, escarpments), most hexes on all maps.
+
+### Known classifier limitations (2026-12-26)
+
+- **Ratio ≠ probability of correctness.** B0334 was misclassified as desert
+  at ratio 51.7 (one of the highest). The ratio measures distance from the
+  k-NN decision boundary, not confidence. High-ratio errors exist for all
+  classes. Thresholds should NOT be lowered further.
+- **Map D sea is unreliable** at ratios < 5.0 due to 0.5 position scaling
+  from 2x grid extraction. Only 3 hexes auto-accepted at ratio ≥ 5.0.
+- **Map E desert** has all ratios < 2.0 — classifier cannot distinguish
+  desert from other terrain on Map E. Needs Map E-specific reference data.
+- **Cross-map clear transfer degrades** (85% Map C → 75% Map E). Clear is
+  sensitive to scan characteristics.
 
 ## Classifier pilot results (see docs/map-coordinate-system.md for full findings)
 
