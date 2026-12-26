@@ -209,6 +209,20 @@ export const MAP_TERRAIN_VERIFIED: readonly HexTerrainRecord[] = deepFreeze([
   verified({ hexId: 'C4223', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue' }),
   verified({ hexId: 'C4224', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue' }),
   verified({ hexId: 'C4225', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue, no cream or coastline' }),
+  verified({ hexId: 'C0716', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream; classifier candidate for salt-marsh rejected' }),
+  verified({ hexId: 'C0718', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream; channels belong to C0717 above; classifier candidate for salt-marsh rejected' }),
+  verified({ hexId: 'C1921', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: plain cream; gold/brown at left edge is adjacent desert; classifier candidate for rough rejected' }),
+  verified({ hexId: 'C4501', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: golden yellow; classifier candidate for salt-marsh rejected' }),
+  verified({ hexId: 'C4502', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: golden yellow with orange patches; classifier candidate for salt-marsh rejected' }),
+  verified({ hexId: 'C0709', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: golden yellow; classifier candidate for rough rejected' }),
+  verified({ hexId: 'C1107', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: golden yellow with orange patches; classifier candidate for rough rejected' }),
+  verified({ hexId: 'C1004', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: golden yellow; classifier candidate for rough rejected' }),
+  verified({ hexId: 'C1007', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: golden yellow; classifier candidate for rough rejected' }),
+  verified({ hexId: 'C1819', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: golden yellow; classifier candidate for rough rejected' }),
+  verified({ hexId: 'C4324', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue; classifier candidate for coast rejected' }),
+  verified({ hexId: 'C4022', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue; classifier candidate for coast rejected' }),
+  verified({ hexId: 'C4930', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue; classifier candidate for coast rejected' }),
+  verified({ hexId: 'C5303', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-26', notes: 'high-zoom contextual read: solid light blue; classifier candidate for coast rejected' }),
 ]);
 
 export function findHexTerrain(hexId: string): HexTerrainRecord | undefined {

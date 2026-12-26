@@ -19,6 +19,10 @@ Descriptors:
     histogram. Distance: chi-square.
   - Color: 8-bin-per-channel RGB histogram (512 bins). Distance: chi-square.
 
+Known city/holding-box hexes (HOLDING_BOX_HEXES) are excluded from auto-acceptance:
+cream label insets on sea hexes mimic Coast patterns, and city hexes have urban
+patterns absent from the reference set. Always transcribe these visually.
+
 Analysis tooling only; outputs stay untracked. Python + Pillow + numpy because the
 Node stack has no image library and new dependencies are prohibited.
 """
@@ -32,6 +36,27 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+
+# Known city/holding-box hexes that carry name labels or holding-box insets
+# instead of (or in addition to) terrain fill. These must always be transcribed
+# visually — auto-classification is unreliable because cream label insets on
+# sea hexes mimic the blue/cream split of Coast, and city hexes have urban
+# block patterns not represented in the reference set.
+#
+# Sources: docs/map-coordinate-system.md (city hexes carry name labels instead
+# of numbers); pilot v2 spot-check (sea hexes with "Tobruk Holding Box" /
+# "Bardia" cream insets misclassified as Coast).
+HOLDING_BOX_HEXES: frozenset[str] = frozenset({
+    # City hexes (from docs/map-coordinate-system.md and src/scenario/locations.ts)
+    'C4807',  # Tobruk
+    'C4321',  # Bardia
+    'C4021',  # Sollum
+    # Sea hexes with cream holding-box label insets (from pilot v2 spot-check)
+    'C4725', 'C4726', 'C4727', 'C4728', 'C4729',  # Tobruk holding box area
+    'C4524',  # Bardia holding box
+    'C5307', 'C5507',  # Tobruk holding box (eastern approach)
+})
 
 
 # ---------------------------------------------------------------------------
@@ -133,6 +158,11 @@ def load_verified_labels(terrain_path):
     for m in pattern.finditer(text):
         labels[m.group(1)] = m.group(2)
     return labels
+
+
+def is_auto_accept_excluded(hex_id):
+    """Return True if this hex must always be visually verified (city/holding-box)."""
+    return hex_id in HOLDING_BOX_HEXES
 
 
 # ---------------------------------------------------------------------------
