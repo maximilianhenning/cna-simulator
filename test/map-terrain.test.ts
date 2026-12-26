@@ -9,12 +9,14 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 566);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 836);
   assert.deepEqual(findMapTerrainDataIssues(), []);
+  const pageBySection: Record<string, number> = { B: 2, C: 3, D: 4, E: 5 };
   for (const record of MAP_TERRAIN_VERIFIED) {
     assert.equal(record.source.sourceId, 'S6.10', record.hexId);
-    const section = record.hexId[0];
-    const expectedPage = section === 'E' ? 5 : 3;
+    const section = record.hexId[0] as string;
+    const expectedPage = pageBySection[section];
+    assert.ok(expectedPage !== undefined, `no page mapping for section ${section}`);
     assert.equal(record.source.pdfPage, expectedPage, record.hexId);
     assert.ok(['2026-12-25', '2026-12-26'].includes(record.verifiedAt), record.hexId);
     assert.ok(
@@ -29,12 +31,12 @@ test('map terrain: base terrain counts match pilot + classifier-auto-accept sets
   for (const record of MAP_TERRAIN_VERIFIED) {
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
-  assert.equal(byBase.get('desert'), 112);
+  assert.equal(byBase.get('desert'), 379);
   assert.equal(byBase.get('clear'), 191);
   assert.equal(byBase.get('salt-marsh'), 21);
   assert.equal(byBase.get('rough'), 20);
   assert.equal(byBase.get('coast'), 14);
-  assert.equal(byBase.get('sea'), 208);
+  assert.equal(byBase.get('sea'), 211);
 });
 
 test('map terrain: verification method breakdown', () => {
@@ -44,7 +46,7 @@ test('map terrain: verification method breakdown', () => {
   }
   const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
   assert.equal(visual, 214);
-  assert.equal(byMethod.get('classifier-auto-accept'), 352);
+  assert.equal(byMethod.get('classifier-auto-accept'), 622);
 });
 
 test('map terrain: column 04 transect is complete', () => {
