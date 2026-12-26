@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `ca4f27c`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `cd3cd17`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -37,8 +37,8 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-1,664 hexes total: **278 visually verified** (high-zoom contextual crops,
-±160px, 3× upscale) + **1,386 classifier-auto-accept** (k-NN classifier,
+1,789 hexes total: **293 visually verified** (high-zoom contextual crops,
+±160px, 3× upscale) + **1,496 classifier-auto-accept** (k-NN classifier,
 clearly marked as not visually verified).
 
 ### Visually verified (258)
@@ -51,14 +51,16 @@ clearly marked as not visually verified).
 - Map D (20): Clear 8, Sea 6, Desert 3, Rough 1, Salt Marsh 2.
   Clear 8/8 (100%), sea 4/4 (100%), desert 2/2 (100%), salt-marsh 2/2 (100%),
   rough 1/2 (50%), coast 0/2 (both actually sea).
+- Map C batch 2 (15): Desert 5, Salt Marsh 4, Clear 4, Sea 1, Coast 1.
+  Rough predictions 0/5 (all desert!), salt-marsh 4/5 (80%), coast 1/5 (20%).
 
 ### Classifier-auto-accept (1,007)
 
-- Map A (302): 187 sea (ratio ≥ 3.0), 48 desert (ratio ≥ 5.0), 67 clear
-  (ratio ≥ 5.0, A1219 excluded as known error). Spot-check: sea 100%,
-  desert 100%, clear 95%.
+- Map A (412): 187 sea (ratio ≥ 3.0), 48 desert (ratio ≥ 5.0), 177 clear
+  (ratio ≥ 3.0, lowered from 5.0 after 95% spot-check; A1219/A1923 excluded).
+  Spot-check: sea 100%, desert 100%, clear 95%.
 - Map B (517): 204 desert (ratio ≥ 5.0, 4 upgraded to visual), 313 clear
-  (ratio ≥ 3.0, lowered from 5.0 after 95% spot-check at 3.0–5.0).
+  (ratio ≥ 3.0, lowered from 5.0 after 95% spot-check at 3.0–5.0; B1022 excluded).
   Spot-check: desert 100%, clear 100% at ≥5.0, 95% at 3.0–5.0.
 - Map C (279): 141 clear (ratio ≥ 5.0), 120 sea (ratio ≥ 3.0), 18 desert
   (ratio ≥ 3.0). Spot-check: sea 95%, desert 95%, clear 85%.
@@ -71,12 +73,12 @@ clearly marked as not visually verified).
 
 ### Coverage
 
-- Map A: 302/1,519 hexes (20%)
+- Map A: 412/1,519 hexes (27%)
 - Map B: 541/1,598 hexes (34%)
-- Map C: 493/1,938 hexes (25%)
+- Map C: 508/1,938 hexes (26%)
 - Map D: 220/1,326 hexes (17%)
 - Map E: 97/1,428 hexes (7%)
-- **Total: 1,664/~7,800 hexes (~21%)**
+- **Total: 1,789/~7,800 hexes (~23%)**
 - Not yet transcribed: all city/holding-box hexes, all linear features
   (roads, rail, tracks, wadis, escarpments), most hexes on all maps.
 
