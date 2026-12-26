@@ -1,0 +1,81 @@
+{
+  "shared": [
+    "docs/rules-coverage.md",
+    "docs/source-issues.md",
+    "docs/automation/",
+    "README.md",
+    "package.json",
+    "tsconfig.json",
+    ".github/workflows/ci.yml"
+  ],
+  "map": [
+    "src/scenario/map-terrain.ts",
+    "src/scenario/map-grid.ts",
+    "src/scenario/terrain-key.ts",
+    "src/scenario/locations.ts",
+    "test/map-terrain.test.ts",
+    "test/map-grid.test.ts",
+    "test/terrain-key.test.ts",
+    "test/locations.test.ts",
+    "docs/map-coordinate-system.md",
+    "docs/progress.md",
+    "scripts/hash-hex-tiles.py",
+    "scripts/make-hex-contact-sheet.py",
+    "scripts/sample-hex-colors.py",
+    "scripts/extract-map-grid.mjs"
+  ],
+  "data": [
+    "src/scenario/convoys.ts",
+    "src/scenario/campaign.ts",
+    "src/scenario/italian-oa.ts",
+    "src/scenario/italian-characteristics.ts",
+    "src/scenario/initial-deployment.ts",
+    "src/scenario/initial-facilities.ts",
+    "src/scenario/initial-support.ts",
+    "src/scenario/charts/",
+    "test/campaign-rules.test.ts",
+    "test/italian-oa.test.ts",
+    "test/italian-characteristics.test.ts",
+    "test/initial-deployment.test.ts",
+    "test/initial-facilities.test.ts",
+    "test/initial-support.test.ts",
+    "test/charts/",
+    "docs/sources.md",
+    "docs/source-cache.md",
+    "docs/source-cache-manifest.json",
+    "scripts/build-component-cache.mjs",
+    "scripts/verify-source-cache.mjs"
+  ],
+  "mechanics": [
+    "src/engine/",
+    "src/index.ts",
+    "src/scenario/sequence.ts",
+    "src/scenario/cohesion.ts",
+    "src/scenario/cp-costs.ts",
+    "src/scenario/terrain.ts",
+    "src/scenario/initiative.ts",
+    "src/scenario/weather.ts",
+    "src/scenario/mechanics/",
+    "test/engine.test.ts",
+    "test/sequence.test.ts",
+    "test/cohesion.test.ts",
+    "test/cp-costs.test.ts",
+    "test/terrain.test.ts",
+    "test/initiative.test.ts",
+    "test/weather.test.ts",
+    "test/mechanics/",
+    "docs/architecture.md",
+    "docs/balance-reporting.md",
+    "docs/mechanics-progress.md"
+  ],
+  "ai": [
+    "src/ai/",
+    "test/ai-runner.test.ts",
+    "test/batch.test.ts"
+  ],
+  "cli": [
+    "src/cli/",
+    "test/cli/",
+    "docs/cli.md"
+  ]
+}
