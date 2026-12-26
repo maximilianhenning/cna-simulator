@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `2d133e6`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `a6d0ac1`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -37,16 +37,16 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-836 hexes total: **214 visually verified** (high-zoom contextual crops,
+856 hexes total: **234 visually verified** (high-zoom contextual crops,
 ±160px, 3× upscale) + **622 classifier-auto-accept** (k-NN classifier,
 clearly marked as not visually verified).
 
-### Visually verified (214, all Map C)
+### Visually verified (234)
 
-- Desert 94, Clear 50, Salt Marsh 21, Rough 20, Coast 14, Sea 15.
-- Columns 02–05 complete (rows 01–34 each).
-- Rough spans columns 04–45. Salt-marsh spans columns 02–23.
-- Coast spans columns 39–54. Sea spans columns 40–44.
+- Map C (214): Desert 94, Clear 50, Salt Marsh 21, Rough 20, Coast 14, Sea 15.
+  Columns 02–05 complete. Rough spans columns 04–45.
+- Map E (20): Clear 6, Desert 5, Rough 5, Salt Marsh 2, Coast 2.
+  Added during Priority 1 reference-set building.
 
 ### Classifier-auto-accept (622)
 
@@ -61,13 +61,37 @@ clearly marked as not visually verified).
 
 ### Coverage
 
+- Map A: 0/1,519 classified (grid extracted, classification pending spot-check)
 - Map B: 208/1,598 hexes (13%)
 - Map C: 493/1,938 hexes (25%)
 - Map D: 62/1,326 hexes (5%)
-- Map E: 73/1,428 hexes (5%)
-- Map A: 0 (scan preprocessing required — open problem)
+- Map E: 93/1,428 hexes (7%: 73 classifier + 20 visual)
 - Not yet transcribed: all city/holding-box hexes, all linear features
   (roads, rail, tracks, wadis, escarpments), most hexes on all maps.
+
+### Map A breakthrough (2026-12-26)
+
+**`-contrast-stretch 2%x2%` solves Map A grid extraction.** Baseline yielded
+21 OCR tokens (0 verified); contrast stretch yields 82 tokens (78 verified,
+95%). Lattice parameters match other maps (x≈108, y≈126).
+
+**Critical: use original image for classification, contrast-enhanced only for
+OCR.** Contrast stretching shifts color distributions, making descriptors
+incompatible with the reference set. Classify with the original rotated image
+using lattice coordinates from the contrast-enhanced extraction.
+
+Map A classification (original image, C+E reference): sea 417 predicted
+(187 at ratio≥3.0, top 24.6), desert 286 (81 at ≥3.0, top 41.9), clear 590
+(178 at ≥3.0). Spot-check pending.
+
+### Priority 1 result: Map E reference set (2026-12-26)
+
+20 Map E hexes visually verified across all classes. Classifier accuracy on
+candidates: clear 6/6 (100%), coast 2/2 (100%), desert 3/4, rough 3/4,
+salt-marsh 2/4. **LOO on Map E subset with C+E reference: 75%** — adding
+Map E reference data did NOT significantly improve classifier confidence.
+Map E desert/rough/salt-marsh boundaries are genuinely hard to distinguish.
+Priority 1 success criterion (≥90% for clear + one other class) not met.
 
 ### Known classifier limitations (2026-12-26)
 
@@ -77,10 +101,12 @@ clearly marked as not visually verified).
   classes. Thresholds should NOT be lowered further.
 - **Map D sea is unreliable** at ratios < 5.0 due to 0.5 position scaling
   from 2x grid extraction. Only 3 hexes auto-accepted at ratio ≥ 5.0.
-- **Map E desert** has all ratios < 2.0 — classifier cannot distinguish
-  desert from other terrain on Map E. Needs Map E-specific reference data.
+- **Map E non-sea classes remain hard** even with Map E reference data.
+  LOO 75% on Map E subset.
 - **Cross-map clear transfer degrades** (85% Map C → 75% Map E). Clear is
   sensitive to scan characteristics.
+- **Contrast-enhanced images cannot be used for classification** — color
+  shift breaks descriptor compatibility. Use original images always.
 
 ## Classifier pilot results (see docs/map-coordinate-system.md for full findings)
 
