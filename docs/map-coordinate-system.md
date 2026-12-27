@@ -80,7 +80,7 @@ Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
   table as complete map content.
 - Full per-hex transcription of all five maps remains outstanding (Phase 1
   bulk work). As of 2026-12-27 the deterministic working manifest contains 7,821
-  provisional hex IDs and 2,804 base-terrain records (343 visual, 2,461 classifier
+  provisional hex IDs and 2,805 base-terrain records (344 visual, 2,461 classifier
   candidates), plus a second-pass layered Map C feature pilot. Current coverage, open
   evidence issues, and completion gates are in [map-completion-plan.md](map-completion-plan.md).
 
@@ -362,6 +362,17 @@ Source reads used S6.10 PDF 3 crops at ±160 px with 3× upscale and the printed
 TERRAIN KEY on S6.10 PDF 1. `C2213`, `C1622`, `C1623`, `C2015`, and `C1904` were
 confirmed with second, wider contextual reads. Eight classifier-auto-accept Clear
 records were upgraded to `visual-tile`; four previously unrecorded hexes were
-added. A post-batch rerank leaves `C2107` as the next bounded follow-up for issue
-#10; regenerate the post-merge output before reading it. This remains a bounded
-audit, not complete-map coverage or independent review.
+added. A post-batch rerank identified `C2107` for the single-hex follow-up
+recorded below. This remains a bounded audit, not complete-map coverage or
+independent review.
+
+## C2107 single-hex verification (2026-12-27)
+
+Issue #10 regenerated the classifier from latest `main` (`da7545a`; documentation
+only had changed since `81926a6`). `C2107` was the only remaining eligible
+candidate in columns 16–25: Rough prediction, ratio 1.104, unrecorded and
+unverified. Two S6.10 PDF 3 contextual crops at 3× upscale (±160 px, then wider)
+and the PDF 1 TERRAIN KEY confirmed **Clear**. The dashed route mark is an
+overlay, not terrain. Only `C2107` was added as `visual-tile` with its PDF 3
+source. A post-batch rerank leaves zero eligible candidates in the band; no other
+hex, classifier threshold, or auto-accept record changed.

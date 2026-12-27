@@ -413,6 +413,7 @@ export const MAP_TERRAIN_VERIFIED: readonly HexTerrainRecord[] = deepFreeze([
   verified({ hexId: 'C1622', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_C_SOURCE, notes: 'two high-zoom contextual reads: solid golden yellow/orange interior; classifier predicted rough, corrected' }),
   verified({ hexId: 'C2213', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_C_SOURCE, notes: 'two high-zoom contextual reads: broad brown/olive patches on lighter ground; salt-marsh channels belong to neighboring C2314; classifier prediction corrected' }),
   verified({ hexId: 'C2015', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_C_SOURCE, notes: 'two high-zoom contextual reads: plain cream interior; salt-marsh channels belong to neighboring C2014; classifier prediction corrected' }),
+  verified({ hexId: 'C2107', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_C_SOURCE, notes: 'two high-zoom contextual reads and direct key comparison: plain cream interior; dashed route overlay is not terrain; classifier predicted rough, corrected' }),
   classifierAccepted('C0601', 'desert', 9.3),
   classifierAccepted('C0602', 'desert', 15.5),
   classifierAccepted('C0603', 'desert', 14.0),

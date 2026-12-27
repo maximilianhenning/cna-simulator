@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-27 (base commit `f0a0e7e`). This file is the resume point for any
+Last updated: 2026-12-27 (base commit `da7545a`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 `docs/map-coordinate-system.md`, and `docs/map-completion-plan.md`. Update it at every commit.
 
@@ -21,7 +21,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Current state
 
-- Tests: 303 Node tests plus 33 script tests passing; typecheck and build clean on
+- Tests: 304 Node tests plus 33 script tests passing; typecheck and build clean on
   2026-12-27. Full `verify:sources` was not run; the pinned S6.10 PDF was hash-verified and targeted map page renders/grids were restored.
 - Canonical data modules: `map-grid.ts` (hex IDs, section registry, numbering
   semantics), `locations.ts` (31-row Summary of Important Locations), `terrain-key.ts`
@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,804 hexes total: **343 visually verified** + **2,461 classifier-auto-accept**
+2,805 hexes total: **344 visually verified** + **2,461 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -54,10 +54,10 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
+| C | 1,939 | 1,112 | 280 | 832 | 827 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,804** | **343** | **2,461** | **5,017** | **12** |
+| **Total** | **7,821** | **2,805** | **344** | **2,461** | **5,016** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -162,10 +162,24 @@ printed TERRAIN KEY on S6.10 PDF 1. `C2213`, `C1622`, `C1623`, `C2015`, and
 were upgraded in place and four previously unrecorded hexes were added; no new
 auto-accept records or threshold changes were made.
 
-A post-batch rerank leaves one new eligible candidate, `C2107` (Rough prediction,
-ratio 1.104, previously unrecorded, no earlier visual history). Issue #10 must
-regenerate the post-merge output and re-evaluate `C2107` rather than expanding
-issue #9.
+A post-batch rerank left one new eligible candidate, `C2107` (Rough prediction,
+ratio 1.104, previously unrecorded, no earlier visual history). Issue #10
+regenerated the latest output and confirmed its eligibility before reading it.
+
+### C2107 single-hex follow-up (2 reads, 2026-12-27)
+
+Issue #10 regenerated `C-classified.json` from latest `main` (`da7545a`; only
+documentation changed since the assigned `81926a6`). `C2107` was the only
+remaining eligible candidate in columns 16–25: Rough prediction at ratio 1.104,
+unrecorded and unverified. Two S6.10 PDF 3 contextual reads (±160 px and a wider
+crop, both 3×) plus the PDF 1 TERRAIN KEY confirmed **Clear**. The dashed route
+mark is an overlay, not terrain.
+
+Only `C2107` was added, with `verification: 'visual-tile'` and its S6.10 PDF 3
+source. No other hex, classifier threshold, or auto-accept record changed. A
+post-batch rerank leaves **zero eligible candidates** in columns 16–25. After
+this PR merges, the coordinator can assign existing issue #11 for columns 26–35,
+with fresh classifier regeneration before selection.
 
 ### Historical visual-count notes (superseded by the manifest above)
 
@@ -343,9 +357,10 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
    geometry and reciprocal checks pass.
 4. **Audit the 2,461 classifier-auto-accept records** by map, class, ratio band,
    and region using contextual crops. Demote unreliable bands to candidates;
-   do not add more bulk Clear predictions before this audit. Issue #9 completed
-   its bounded columns 16–25 batch; issue #10 must regenerate the post-merge
-   output and re-evaluate the remaining `C2107` candidate.
+   do not add more bulk Clear predictions before this audit. Issue #10 resolved
+   `C2107` as Clear and its post-batch rerank leaves no eligible candidates in
+   columns 16–25; after merge, the coordinator can assign issue #11 for columns
+   26–35 with fresh classifier regeneration.
 5. **Finish remaining Map C base terrain**, prioritizing rare classes and
    special/holding-box hexes. Regenerate `npm run map:manifest` after each batch.
 6. **Resolve runtime adaptation explicitly:** runtime `CNAHexState` currently
