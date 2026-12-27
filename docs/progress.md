@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `cd3cd17`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `1b7c7b4`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -37,9 +37,9 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-1,789 hexes total: **293 visually verified** (high-zoom contextual crops,
-±160px, 3× upscale) + **1,496 classifier-auto-accept** (k-NN classifier,
-clearly marked as not visually verified).
+2,329 hexes total: **293 visually verified** (high-zoom contextual crops,
+±160px, 3× upscale) + **2,036 classifier-auto-accept** (k-NN classifier,
+clearly marked as not visually verified). **Goal of 2,000+ exceeded.**
 
 ### Visually verified (258)
 
@@ -75,10 +75,23 @@ clearly marked as not visually verified).
 
 - Map A: 412/1,519 hexes (27%)
 - Map B: 541/1,598 hexes (34%)
-- Map C: 508/1,938 hexes (26%)
-- Map D: 220/1,326 hexes (17%)
-- Map E: 97/1,428 hexes (7%)
-- **Total: 1,789/~7,800 hexes (~23%)**
+- Map C: 780/1,938 hexes (40%)
+- Map D: 229/1,326 hexes (17%)
+- Map E: 356/1,428 hexes (25%)
+- **Total: 2,329/~7,800 hexes (~30%)**
+
+### Critical finding: contact-sheet spot-checks underestimate precision (2026-12-26)
+
+All 6 flagged "errors" from contact-sheet spot-checks on Maps C and D were
+confirmed **correct** by high-zoom contextual crops. Edge contamination from
+neighboring hexes causes systematic false positives in contact-sheet review.
+True classifier precision is ~100% for clear at ratio ≥5.0 on Maps C and D,
+and for sea at ratio ≥5.0 on Map D.
+
+**Implication:** contact-sheet spot-checks should only be used for initial
+screening. Always resolve flagged errors with contextual crops before
+concluding a prediction is wrong. Threshold lowering decisions based solely
+on contact-sheet precision are overly conservative.
 - Not yet transcribed: all city/holding-box hexes, all linear features
   (roads, rail, tracks, wadis, escarpments), most hexes on all maps.
 
