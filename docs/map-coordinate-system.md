@@ -80,7 +80,7 @@ Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
   table as complete map content.
 - Full per-hex transcription of all five maps remains outstanding (Phase 1
   bulk work). As of 2026-12-27 the deterministic working manifest contains 7,821
-  provisional hex IDs and 2,800 base-terrain records (331 visual, 2,469 classifier
+  provisional hex IDs and 2,804 base-terrain records (343 visual, 2,461 classifier
   candidates), plus a second-pass layered Map C feature pilot. Current coverage, open
   evidence issues, and completion gates are in [map-completion-plan.md](map-completion-plan.md).
 
@@ -344,3 +344,24 @@ upscale (±160 px, then wider) and the PDF 1 TERRAIN KEY confirmed **Clear**.
 The Salt Marsh channels are inside neighboring `C1313`; `C1314` has a plain cream
 interior. Only `C1314` was added as `visual-tile` with its PDF 3 source. No other
 hex, classifier threshold, or auto-accept record changed.
+
+## Contextual candidate audit — Map C columns 16–25, batch 1 (2026-12-27)
+
+Issue #9 regenerated the classifier from merged commit `f0a0e7e`. Of 19
+rough/salt-marsh predictions in the band, 7 were already visually verified,
+leaving 12 eligible hexes. All 12 were read under the at-most-20 cap.
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Salt Marsh | Clear | `C2216`, `C1904`, `C2420`, `C2522`, `C1818`, `C2015` |
+| Rough | Clear | `C1623`, `C2510`, `C2329`, `C2211` |
+| Rough | Desert | `C1622` |
+| Salt Marsh | Rough | `C2213` |
+
+Source reads used S6.10 PDF 3 crops at ±160 px with 3× upscale and the printed
+TERRAIN KEY on S6.10 PDF 1. `C2213`, `C1622`, `C1623`, `C2015`, and `C1904` were
+confirmed with second, wider contextual reads. Eight classifier-auto-accept Clear
+records were upgraded to `visual-tile`; four previously unrecorded hexes were
+added. A post-batch rerank leaves `C2107` as the next bounded follow-up for issue
+#10; regenerate the post-merge output before reading it. This remains a bounded
+audit, not complete-map coverage or independent review.
