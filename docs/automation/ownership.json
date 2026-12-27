@@ -11,6 +11,7 @@
   ],
   "map": [
     "src/scenario/map-terrain.ts",
+    "src/scenario/map-terrain/types.ts",
     "src/scenario/map-grid.ts",
     "src/scenario/terrain-key.ts",
     "src/scenario/locations.ts",
@@ -24,6 +25,21 @@
     "scripts/make-hex-contact-sheet.py",
     "scripts/sample-hex-colors.py",
     "scripts/extract-map-grid.mjs"
+  ],
+  "map-section-a": [
+    "src/scenario/map-terrain/section-a.ts"
+  ],
+  "map-section-b": [
+    "src/scenario/map-terrain/section-b.ts"
+  ],
+  "map-section-c": [
+    "src/scenario/map-terrain/section-c.ts"
+  ],
+  "map-section-d": [
+    "src/scenario/map-terrain/section-d.ts"
+  ],
+  "map-section-e": [
+    "src/scenario/map-terrain/section-e.ts"
   ],
   "data": [
     "src/scenario/convoys.ts",
