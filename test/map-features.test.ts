@@ -67,14 +67,37 @@ const adjacencyRecord = (overrides: Partial<MapAdjacencyRecord> = {}): MapAdjace
 
 test('map features: reviewed Map C pilot records are sourced, linked, and valid', () => {
   assert.deepEqual(findMapFeatureDataIssues(), []);
-  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.length, 2);
+  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.length, 32);
   assert.equal(MAP_SURFACES_VERIFIED.length, 7);
   assert.equal(MAP_FACILITY_SYMBOLS_VERIFIED.length, 0);
   assert.equal(MAP_FEATURES_VERIFIED.hexsides.length, 0);
   assert.equal(MAP_FEATURES_VERIFIED.adjacency.length, 0);
   assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.find(record => record.hexId === 'C0127')?.symbol, 'oasis');
-  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.some(record => record.hexId === 'C3618'), false);
-  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.some(record => record.hexId === 'C4218'), false);
+  // Disputed dots resolved as interior village/bir dots (issue #96): C3618 (sidi-omar), C4218 (unregistered).
+  assert.equal(
+    MAP_LOCATION_SYMBOLS_VERIFIED.find(record => record.hexId === 'C3618')?.symbol,
+    'village-bir',
+  );
+  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.find(record => record.hexId === 'C3618')?.locationId, 'sidi-omar');
+  assert.equal(
+    MAP_LOCATION_SYMBOLS_VERIFIED.find(record => record.hexId === 'C4218')?.symbol,
+    'village-bir',
+  );
+  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.find(record => record.hexId === 'C4218')?.locationId, null);
+  // Registry-linked Map C locations all carry a symbol: bardia major-city + port, tobruk major-city.
+  assert.equal(
+    MAP_LOCATION_SYMBOLS_VERIFIED.some(record => record.hexId === 'C4321' && record.symbol === 'major-city'),
+    true,
+  );
+  assert.equal(
+    MAP_LOCATION_SYMBOLS_VERIFIED.some(record => record.hexId === 'C4321' && record.symbol === 'port'),
+    true,
+  );
+  assert.equal(
+    MAP_LOCATION_SYMBOLS_VERIFIED.some(record => record.hexId === 'C4807' && record.symbol === 'major-city'),
+    true,
+  );
+  assert.equal(new Set(MAP_LOCATION_SYMBOLS_VERIFIED.map(record => record.hexId)).size, 31);
 });
 
 test('map features: surface presence and connectivity are independent', () => {
