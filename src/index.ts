@@ -37,4 +37,5 @@ export * from './scenario/locations.js';
 export * from './scenario/terrain-key.js';
 export * from './scenario/map-terrain.js';
 export * from './scenario/map-manifest.js';
+export * from './scenario/map-features.js';
 export * from './scenario/organization-rules.js';

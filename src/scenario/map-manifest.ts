@@ -1,4 +1,12 @@
 import type { SourceReference } from './campaign.js';
+import { canonicalHexEdgeId } from './map-features.js';
+import type {
+  MapFacilitySymbolRecord,
+  MapFeatureSet,
+  MapLocationSymbolRecord,
+  MapSurfaceRecord,
+  MapSurfaceType,
+} from './map-features.js';
 import { formatHexId, isValidHexId } from './map-grid.js';
 import type { HexTerrainRecord } from './map-terrain.js';
 import type { MapSection } from './weather.js';
@@ -23,6 +31,20 @@ export interface MapManifestReference {
 
 export type MapBaseTerrainStatus = HexTerrainRecord['verification'] | 'missing';
 
+export interface MapManifestSurface {
+  readonly surface: MapSurfaceType;
+  readonly connectedHexIds: readonly string[] | null;
+  readonly connectivity: 'verified' | 'pending';
+}
+
+export interface MapManifestFeatures {
+  readonly locationSymbols: readonly string[];
+  readonly facilitySymbols: readonly string[];
+  readonly surfaces: readonly MapManifestSurface[];
+  readonly hexsideEdgeIds: readonly string[];
+  readonly adjacentHexIds: readonly string[];
+}
+
 export interface MapManifestHex {
   readonly hexId: string;
   readonly inventory: 'provisional-lattice' | 'referenced-outside-lattice';
@@ -31,6 +53,7 @@ export interface MapManifestHex {
     readonly status: MapBaseTerrainStatus;
     readonly value: string | null;
   };
+  readonly features: MapManifestFeatures;
 }
 
 export interface MapManifestSummary {
@@ -47,7 +70,7 @@ export interface MapManifestSummary {
 }
 
 export interface MapManifest {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 2;
   readonly section: MapSection;
   readonly inventoryStatus: 'provisional-ocr-lattice';
   readonly source: SourceReference;
@@ -59,6 +82,14 @@ export interface MapManifest {
   readonly referencedOutsideLattice: readonly string[];
   readonly hexes: readonly MapManifestHex[];
 }
+
+const EMPTY_FEATURES: MapFeatureSet = {
+  locationSymbols: [],
+  facilitySymbols: [],
+  surfaces: [],
+  hexsides: [],
+  adjacency: [],
+};
 
 function assertCoordinateRange(range: readonly [number, number], label: string): void {
   const [first, last] = range;
@@ -83,10 +114,35 @@ function compareReferences(a: Readonly<MapManifestReference>, b: Readonly<MapMan
   return a.registry.localeCompare(b.registry) || a.id.localeCompare(b.id);
 }
 
+function addToMap<T>(map: Map<string, T[]>, key: string, value: T): void {
+  const values = map.get(key) ?? [];
+  values.push(value);
+  map.set(key, values);
+}
+
+function addToSetMap(map: Map<string, Set<string>>, key: string, value: string): void {
+  const values = map.get(key) ?? new Set<string>();
+  values.add(value);
+  map.set(key, values);
+}
+
+function assertFeatureHex(hexId: string): void {
+  if (!isValidHexId(hexId)) throw new TypeError(`invalid feature hex ID ${hexId}`);
+}
+
+function locationSymbolId(record: Readonly<MapLocationSymbolRecord>): string {
+  return `${record.locationId ?? 'unregistered'}:${record.symbol}`;
+}
+
+function facilitySymbolId(record: Readonly<MapFacilitySymbolRecord>): string {
+  return `${record.facilityId ?? 'unregistered'}:${record.symbol}`;
+}
+
 export function buildMapManifest(
   bounds: Readonly<MapLatticeBounds>,
   terrainRecords: readonly HexTerrainRecord[],
   references: readonly MapHexReference[],
+  features: MapFeatureSet = EMPTY_FEATURES,
 ): MapManifest {
   const latticeHexIds = enumerateLatticeHexIds(bounds);
   const lattice = new Set(latticeHexIds);
@@ -115,8 +171,74 @@ export function buildMapManifest(
     referencesByHex.set(reference.hexId, hexReferences);
   }
 
-  const allHexIds = [...new Set([...latticeHexIds, ...referencesByHex.keys(), ...terrainByHex.keys()])].sort();
-  const referencedOutsideLattice = allHexIds.filter(hexId => !lattice.has(hexId) && referencesByHex.has(hexId));
+  const featureHexIds = new Set<string>();
+  const locationSymbolsByHex = new Map<string, MapLocationSymbolRecord[]>();
+  const facilitySymbolsByHex = new Map<string, MapFacilitySymbolRecord[]>();
+  const surfacesByHex = new Map<string, MapSurfaceRecord[]>();
+  const hexsideEdgesByHex = new Map<string, Set<string>>();
+  const adjacencyByHex = new Map<string, Set<string>>();
+
+  for (const record of features.locationSymbols) {
+    assertFeatureHex(record.hexId);
+    if (record.hexId[0] !== bounds.section) continue;
+    featureHexIds.add(record.hexId);
+    addToMap(locationSymbolsByHex, record.hexId, record);
+  }
+  for (const record of features.facilitySymbols) {
+    assertFeatureHex(record.hexId);
+    if (record.hexId[0] !== bounds.section) continue;
+    featureHexIds.add(record.hexId);
+    addToMap(facilitySymbolsByHex, record.hexId, record);
+  }
+  for (const record of features.surfaces) {
+    assertFeatureHex(record.hexId);
+    if (record.connectedHexIds !== null) record.connectedHexIds.forEach(assertFeatureHex);
+    if (record.hexId[0] !== bounds.section) continue;
+    featureHexIds.add(record.hexId);
+    for (const connectedHexId of record.connectedHexIds ?? []) {
+      if (connectedHexId[0] === bounds.section) featureHexIds.add(connectedHexId);
+    }
+    addToMap(surfacesByHex, record.hexId, record);
+  }
+  for (const record of features.hexsides) {
+    assertFeatureHex(record.fromHexId);
+    assertFeatureHex(record.toHexId);
+    const fromHere = record.fromHexId[0] === bounds.section;
+    const toHere = record.toHexId[0] === bounds.section;
+    if (!fromHere && !toHere) continue;
+    const edgeId = canonicalHexEdgeId(record.fromHexId, record.toHexId);
+    if (fromHere) {
+      featureHexIds.add(record.fromHexId);
+      addToSetMap(hexsideEdgesByHex, record.fromHexId, edgeId);
+    }
+    if (toHere) {
+      featureHexIds.add(record.toHexId);
+      addToSetMap(hexsideEdgesByHex, record.toHexId, edgeId);
+    }
+  }
+  for (const record of features.adjacency) {
+    assertFeatureHex(record.fromHexId);
+    assertFeatureHex(record.toHexId);
+    const fromHere = record.fromHexId[0] === bounds.section;
+    const toHere = record.toHexId[0] === bounds.section;
+    if (!fromHere && !toHere) continue;
+    if (fromHere) {
+      featureHexIds.add(record.fromHexId);
+      addToSetMap(adjacencyByHex, record.fromHexId, record.toHexId);
+    }
+    if (toHere) {
+      featureHexIds.add(record.toHexId);
+      addToSetMap(adjacencyByHex, record.toHexId, record.fromHexId);
+    }
+  }
+
+  const allHexIds = [...new Set([
+    ...latticeHexIds,
+    ...referencesByHex.keys(),
+    ...terrainByHex.keys(),
+    ...featureHexIds,
+  ])].sort();
+  const referencedOutsideLattice = allHexIds.filter(hexId => !lattice.has(hexId));
   const hexes = allHexIds.map((hexId): MapManifestHex => {
     const terrain = terrainByHex.get(hexId);
     return {
@@ -127,6 +249,17 @@ export function buildMapManifest(
         status: terrain?.verification ?? 'missing',
         value: terrain?.base ?? null,
       },
+      features: {
+        locationSymbols: (locationSymbolsByHex.get(hexId) ?? []).map(locationSymbolId).sort(),
+        facilitySymbols: (facilitySymbolsByHex.get(hexId) ?? []).map(facilitySymbolId).sort(),
+        surfaces: (surfacesByHex.get(hexId) ?? []).map((record): MapManifestSurface => ({
+          surface: record.surface,
+          connectedHexIds: record.connectedHexIds,
+          connectivity: record.connectedHexIds === null ? 'pending' : 'verified',
+        })).sort((a, b) => a.surface.localeCompare(b.surface)),
+        hexsideEdgeIds: [...(hexsideEdgesByHex.get(hexId) ?? [])].sort(),
+        adjacentHexIds: [...(adjacencyByHex.get(hexId) ?? [])].sort(),
+      },
     };
   });
 
@@ -134,7 +267,7 @@ export function buildMapManifest(
   const classifierAutoAccept = hexes.filter(hex => hex.baseTerrain.status === 'classifier-auto-accept').length;
   const recorded = hexes.filter(hex => hex.baseTerrain.status !== 'missing').length;
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     section: bounds.section,
     inventoryStatus: 'provisional-ocr-lattice',
     source: bounds.source,

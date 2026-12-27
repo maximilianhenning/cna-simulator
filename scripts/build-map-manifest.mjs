@@ -12,6 +12,7 @@ import {
   INITIAL_SUPPLY_STOCKS,
   INITIAL_TRUCK_STOCKS,
   IMPORTANT_LOCATIONS,
+  MAP_FEATURES_VERIFIED,
   MAP_SECTIONS,
   MAP_SECTION_SOURCES,
   MAP_TERRAIN_VERIFIED,
@@ -55,6 +56,67 @@ function createReferenceCollector() {
   return references;
 }
 
+function inSection(section, hexId) {
+  return section === null || hexId.startsWith(section);
+}
+
+function uniqueCount(values) {
+  return new Set(values).size;
+}
+
+function featureCoverage(section) {
+  const locationRecords = MAP_FEATURES_VERIFIED.locationSymbols.filter(record => inSection(section, record.hexId));
+  const facilityRecords = MAP_FEATURES_VERIFIED.facilitySymbols.filter(record => inSection(section, record.hexId));
+  const surfaceRecords = MAP_FEATURES_VERIFIED.surfaces.filter(record => inSection(section, record.hexId));
+  const hexsideRecords = MAP_FEATURES_VERIFIED.hexsides.filter(record => (
+    inSection(section, record.fromHexId) || inSection(section, record.toHexId)
+  ));
+  const adjacencyRecords = MAP_FEATURES_VERIFIED.adjacency.filter(record => (
+    inSection(section, record.fromHexId) || inSection(section, record.toHexId)
+  ));
+  const locationRegistryHexes = IMPORTANT_LOCATIONS.flatMap(location => location.hexes).filter(hexId => inSection(section, hexId));
+  const facilityRegistryHexes = INITIAL_AIR_FACILITIES.flatMap(facility => facility.location.hexes).filter(hexId => inSection(section, hexId));
+  const surfaceCounts = new Map();
+  for (const record of surfaceRecords) surfaceCounts.set(record.hexId, (surfaceCounts.get(record.hexId) ?? 0) + 1);
+  return {
+    locationSymbols: {
+      verifiedRecordCount: locationRecords.length,
+      verifiedHexCount: uniqueCount(locationRecords.map(record => record.hexId)),
+      verifiedRegistryHexCount: uniqueCount(locationRecords.filter(record => record.locationId !== null).map(record => record.hexId)),
+      unregisteredVerifiedHexCount: uniqueCount(locationRecords.filter(record => record.locationId === null).map(record => record.hexId)),
+      registryReferencedHexCount: uniqueCount(locationRegistryHexes),
+      status: 'partial-transcription',
+    },
+    facilitySymbols: {
+      verifiedRecordCount: facilityRecords.length,
+      verifiedHexCount: uniqueCount(facilityRecords.map(record => record.hexId)),
+      verifiedRegistryHexCount: uniqueCount(facilityRecords.filter(record => record.facilityId !== null).map(record => record.hexId)),
+      unregisteredVerifiedHexCount: uniqueCount(facilityRecords.filter(record => record.facilityId === null).map(record => record.hexId)),
+      registryReferencedHexCount: uniqueCount(facilityRegistryHexes),
+      status: facilityRecords.length === 0 ? 'not-transcribed' : 'partial-transcription',
+    },
+    surfaces: {
+      verifiedRecordCount: surfaceRecords.length,
+      verifiedHexCount: uniqueCount(surfaceRecords.map(record => record.hexId)),
+      connectivityVerifiedRecordCount: surfaceRecords.filter(record => record.connectedHexIds !== null).length,
+      pendingConnectivityRecordCount: surfaceRecords.filter(record => record.connectedHexIds === null).length,
+      multipleSurfaceHexCount: [...surfaceCounts.values()].filter(count => count > 1).length,
+      totalRequiredHexCount: null,
+      status: surfaceRecords.length === 0 ? 'not-transcribed' : 'partial-transcription',
+    },
+    hexsides: {
+      verifiedRecordCount: hexsideRecords.length,
+      totalRequiredEdgeCount: null,
+      status: hexsideRecords.length === 0 ? 'not-transcribed' : 'partial-transcription',
+    },
+    adjacency: {
+      verifiedRecordCount: adjacencyRecords.length,
+      totalRequiredEdgeCount: null,
+      status: adjacencyRecords.length === 0 ? 'not-transcribed' : 'partial-transcription',
+    },
+  };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const gridDir = path.resolve(args['grid-dir'] ?? path.join(repo, '.cache/cna-sources/grid'));
@@ -74,6 +136,7 @@ async function main() {
       },
       MAP_TERRAIN_VERIFIED.filter(record => record.hexId.startsWith(section)),
       references.filter(reference => reference.hexId.startsWith(section)),
+      MAP_FEATURES_VERIFIED,
     );
     sections.push({
       ...manifest,
@@ -95,6 +158,7 @@ async function main() {
               .map(reference => reference.hexId),
           ).size]),
       ),
+      featureCoverage: featureCoverage(section),
     });
     const summary = manifest.summary;
     console.log(
@@ -108,9 +172,11 @@ async function main() {
     }
   }
   const report = {
-    schema: 'cna-map-manifest-v1',
+    schema: 'cna-map-manifest-v2',
     inventoryStatus: 'provisional-ocr-lattice',
+    coverageSemantics: 'Null feature totals mean required absence has not been visually established; unrecorded features are not inferred to be absent.',
     sections,
+    featureCoverage: featureCoverage(null),
     totals: sections.reduce((total, section) => ({
       manifestHexCount: total.manifestHexCount + section.summary.manifestHexCount,
       provisionalLatticeHexCount: total.provisionalLatticeHexCount + section.summary.provisionalLatticeHexCount,
@@ -132,6 +198,7 @@ async function main() {
   await mkdir(path.dirname(out), { recursive: true });
   await writeFile(out, `${JSON.stringify(report, null, 2)}\n`);
   console.log(`totals: ${JSON.stringify(report.totals)}`);
+  console.log(`features: ${JSON.stringify(report.featureCoverage)}`);
   console.log(`wrote ${out}`);
 }
 

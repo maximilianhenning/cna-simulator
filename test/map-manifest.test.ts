@@ -5,7 +5,7 @@ import {
   buildMapManifest,
   enumerateLatticeHexIds,
 } from '../src/index.js';
-import type { MapLatticeBounds } from '../src/index.js';
+import type { MapFeatureSet, MapLatticeBounds } from '../src/index.js';
 
 const bounds: MapLatticeBounds = {
   section: 'C',
@@ -68,4 +68,54 @@ test('map manifest: rejects duplicate terrain and references from another sectio
     () => buildMapManifest(bounds, [terrain('D0201', 'clear', 'visual-tile')], []),
     /does not belong to section C/,
   );
+});
+
+test('map manifest: includes layered features and preserves cross-section references without misfiling hexes', () => {
+  const features: MapFeatureSet = {
+    locationSymbols: [{
+      hexId: 'C0201',
+      locationId: null,
+      symbol: 'village-bir',
+      verification: 'visual-tile',
+      verifiedAt: '2026-12-27',
+      source: bounds.source,
+    }],
+    facilitySymbols: [],
+    surfaces: [
+      {
+        hexId: 'C0201',
+        surface: 'track',
+        connectedHexIds: null,
+        verification: 'visual-tile',
+        verifiedAt: '2026-12-27',
+        source: bounds.source,
+      },
+      {
+        hexId: 'C0201',
+        surface: 'railroad',
+        connectedHexIds: ['D0201'],
+        verification: 'visual-tile',
+        verifiedAt: '2026-12-27',
+        source: bounds.source,
+      },
+    ],
+    hexsides: [],
+    adjacency: [{
+      fromHexId: 'C0201',
+      toHexId: 'D0201',
+      verification: 'visual-tile',
+      verifiedAt: '2026-12-27',
+      source: bounds.source,
+    }],
+  };
+  const manifest = buildMapManifest(bounds, [], [], features);
+  const hex = manifest.hexes.find(candidate => candidate.hexId === 'C0201');
+  assert.deepEqual(hex?.features.locationSymbols, ['unregistered:village-bir']);
+  assert.deepEqual(hex?.features.surfaces, [
+    { surface: 'railroad', connectedHexIds: ['D0201'], connectivity: 'verified' },
+    { surface: 'track', connectedHexIds: null, connectivity: 'pending' },
+  ]);
+  assert.deepEqual(hex?.features.adjacentHexIds, ['D0201']);
+  assert.equal(manifest.hexes.some(candidate => candidate.hexId === 'D0201'), false);
+  assert.equal(manifest.schemaVersion, 2);
 });
