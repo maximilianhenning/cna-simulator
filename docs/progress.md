@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-27 (commit `95f2d68`). This file is the resume point for any
+Last updated: 2026-12-27 (commit `3dea3c6`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 `docs/map-coordinate-system.md`, and `docs/map-completion-plan.md`. Update it at every commit.
 
@@ -22,7 +22,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 ## Current state
 
 - Tests: 283 Node tests plus 33 script tests passing; typecheck clean on
-  2026-12-27. Full `verify:sources` was not run; only the targeted map cache was restored.
+  2026-12-27. Full `verify:sources` was not run; targeted S6.10 maps and S1 map/rule pages were restored.
 - Canonical data modules: `map-grid.ts` (hex IDs, section registry, numbering
   semantics), `locations.ts` (31-row Summary of Important Locations), `terrain-key.ts`
   (32-entry TERRAIN KEY), `map-terrain.ts` (base terrain), `map-features.ts`
@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,788 hexes total: **297 visually verified** + **2,491 classifier-auto-accept**
+2,790 hexes total: **299 visually verified** + **2,491 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -54,20 +54,36 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,095 | 233 | 862 | 844 | 1 |
+| C | 1,939 | 1,097 | 235 | 862 | 842 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,788** | **297** | **2,491** | **5,033** | **12** |
+| **Total** | **7,821** | **2,790** | **299** | **2,491** | **5,031** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
 `B5917`, `B5925`). These prove the OCR rectangles are incomplete.
 
-Layered Map C pilot: 4 location-symbol records (3 registry-linked + 1
-unregistered), 0 facility-symbol records, 8 surface records on 6 hexes
-(1 connection set verified, 7 pending, 2 multi-surface hexes), and 0 verified
-hexside/adjacency records. See `docs/map-completion-plan.md` for exact records,
-open evidence issues, and completion gates.
+### Second visual pass (20 reads, 2026-12-27)
+
+Clean second-pass and direct key-comparison reads confirmed `C0127` Clear/Oasis,
+`C3019` Clear/dot/track, `C3419` Clear, `C1715` Clear/track, and `C4218` Clear
+plus railroad connections to `C4217`/`C4219`. `C4507` was added as Clear on the
+latest clean read; independent review is still required. `C0127` track was added.
+
+Disputed records were removed rather than left verified: `C3618` and `C4218`
+boundary-dot symbols, `C3419` track ownership, and `C4108` unfinished road.
+Current layered totals are **2 location symbols**, **7 surface records on 6
+hexes** (1 connection set verified, 6 pending, 1 multi-surface hex), and 0
+facility-symbol/hexside/adjacency records. Coastal `C4807`/`C4321`/`C4021`
+remain unrecorded pending duplicate-printing reads.
+
+S1 PDF 53–54 Cases 36.11/36.2 establish that airfields and landing strips use
+**counters**; landing strips have capacity one and otherwise follow airfield
+rules. They do not specify printed-key symbol equivalence, so the facility
+validator no longer infers it. S1 Map C PDF 190 was also restored; programmatic
+OCR selected **rotation 90** over rotation 0 and detected title/place names.
+Its provisional lattice is for targeted duplicate crops only. Full evidence and
+remaining gates are in `docs/map-completion-plan.md`.
 
 ### Historical visual-count notes (superseded by the manifest above)
 
@@ -137,9 +153,11 @@ concluding a prediction is wrong. Threshold lowering decisions based solely
 on contact-sheet precision are overly conservative.
 - Current gaps: most base-terrain hexes; most location/facility map symbols;
   nearly all surface connectivity; all canonical hexsides and adjacency;
-  final map-boundary verification; independent audit of classifier records.
-  Coastal city assignments, `C4507`, airfield symbology, multi-surface runtime
-  encoding, and Sea/Coast runtime encoding remain explicit open issues.
+  final map-boundary verification; independent review and classifier audit.
+  Coastal city assignments, `C3618`/`C4218` boundary dots, `C3419` track
+  ownership, `C4108` base/green band, `C3019` possible railroad, multi-surface
+  runtime encoding, and Sea/Coast runtime encoding remain explicit open issues.
+  `C4507` is recorded Clear but still needs independent review.
 
 ### Map D reference set findings (2026-12-26)
 
@@ -229,12 +247,15 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
 
 ## Next actions (in order)
 
-1. **Independently review the 2026-12-27 Map C pilot records** in
-   `docs/map-completion-plan.md`; then resolve `C4507`, coastal `C4807`/
-   `C4321`/`C4021`, and the airfield/landing-strip symbol convention using
-   duplicate printings and less obstructive 400 DPI crops.
-2. **Complete Map C location/facility symbols and surface connectivity.**
-   Keep presence separate from connectivity; preserve multiple printed surfaces.
+1. **Use the S1 rotation-90 duplicate Map C** for clean coastal `C4807`/
+   `C4321`/`C4021` reads, then resolve `C3618`, `C3419`, `C4108`, `C3019`,
+   and `C1014` with direct key comparisons. Independently review all
+   second-pass confirmations, including `C4507`.
+2. **Record the counter-versus-printed-symbol facility convention and complete
+   Map C location checks and surface connectivity.** S1 Cases 36.11/36.2
+   establish counter-based facilities; do not infer printed overlays from
+   registry membership. Keep presence separate from connectivity and preserve
+   multiple printed surfaces.
 3. **Transcribe Map C hexsides and adjacency** as canonical undirected edges
    with explicit directed-side state. Do not infer runtime directions until the
    geometry and reciprocal checks pass.
@@ -260,7 +281,10 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
   not fit the current runtime `CNAHexState` without a sourced adaptation decision.
   Keep transcription layered and fail loudly until that decision is recorded.
 - **Map evidence issues:** see `docs/map-completion-plan.md` for coastal city
-  identity, `C4507`, airfield/landing-strip symbology, and inventory boundaries.
+  identity, boundary dots, `C3419` track ownership, `C4108` base/green band,
+  `C3019` possible railroad, independent review, and inventory boundaries.
+  S1 facility rules support counter-based setup data, not automatic printed-
+  symbol equivalence.
 - **Map A preprocessing:** contrast enhancement enabled the provisional lattice,
   but original images remain required for classification and final boundaries
   still need visual verification.

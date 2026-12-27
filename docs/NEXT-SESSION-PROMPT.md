@@ -76,8 +76,8 @@ self-contained; do not ask the user for context recorded here or in the repo doc
   started), complete map/hex data, most OA/counter/chart data, all game mechanics,
   a complete executable phase graph, a CLI, canonical CNA AI policies, full-campaign
   validation, or balance runs. Map work now has a deterministic layered manifest:
-  7,821 provisional working hex IDs, 2,788 base-terrain records (297 visual and
-  2,491 classifier candidates), and a small Map C feature pilot. It is not complete
+  7,821 provisional working hex IDs, 2,790 base-terrain records (299 visual and
+  2,491 classifier candidates), and a second-pass Map C feature pilot. It is not complete
   map coverage; see `docs/map-completion-plan.md` for exact gaps and next gates.
   Coverage matrix (`docs/rules-coverage.md`): ~29 sections Not implemented, ~29 In
   progress (mostly data-only), 0 fully implemented.
@@ -189,11 +189,14 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 
 After the Section 1 checks pass: continue Phase 1 with the **layered map data**
 (everything else depends on it). Read `docs/map-completion-plan.md` and run
-`npm run map:manifest`. Independently review the 2026-12-27 Map C pilot, resolve
-`C4507`, coastal `C4807`/`C4321`/`C4021`, and airfield/landing-strip symbology;
-then complete Map C location/facility symbols, surface connectivity, hexsides,
-and adjacency before scaling to other sections. Audit the 2,491 classifier
-candidates by map/class/ratio/region and do not add bulk Clear auto-accepts before
-that audit. Preserve multiple surfaces and fail loudly on unresolved Sea/Coast or
-multi-surface runtime encoding. Continue with counters and remaining OA/chart data
-only after the map workflow is validated.
+`npm run map:manifest`. Use the S1 Map C PDF 190 duplicate at programmatically
+verified rotation 90 for clean coastal `C4807`/`C4321`/`C4021` reads; then resolve
+`C3618`, `C3419`, `C4108`, `C3019`, and `C1014` with direct key comparisons and
+independently review all second-pass confirmations, including `C4507`. S1 Cases
+36.11/36.2 establish counter-based airfields/landing strips, not automatic
+printed-symbol equivalence. Complete location checks, surface connectivity,
+hexsides, and adjacency before scaling to other sections. Audit the 2,491
+classifier candidates by map/class/ratio/region and do not add bulk Clear
+auto-accepts before that audit. Preserve multiple surfaces and fail loudly on
+unresolved Sea/Coast or multi-surface runtime encoding. Continue with counters
+and remaining OA/chart data only after the map workflow is validated.

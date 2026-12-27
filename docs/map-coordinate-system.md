@@ -80,8 +80,8 @@ Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
   table as complete map content.
 - Full per-hex transcription of all five maps remains outstanding (Phase 1
   bulk work). As of 2026-12-27 the deterministic working manifest contains 7,821
-  provisional hex IDs and 2,788 base-terrain records (297 visual, 2,491 classifier
-  candidates), plus a small layered Map C feature pilot. Current coverage, open
+  provisional hex IDs and 2,790 base-terrain records (299 visual, 2,491 classifier
+  candidates), plus a second-pass layered Map C feature pilot. Current coverage, open
   evidence issues, and completion gates are in [map-completion-plan.md](map-completion-plan.md).
 
 ## Grid-label extraction tool (added 2026-12-25)
