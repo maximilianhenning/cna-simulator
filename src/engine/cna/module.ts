@@ -412,21 +412,6 @@ export class CnaModule implements RulesModule<CNAState> {
         }
       }
     }
-    const segmentState = ensureSegmentBreakingOffState(state, actor);
-    for (const unit of Object.values(segmentState.units)) {
-      if (unit.side !== actor || unit.status !== 'active' || unit.attachedToUnitId === null) {
-        continue;
-      }
-      const parent = segmentState.units[unit.attachedToUnitId];
-      if (parent && truckDetachmentBreakOff(segmentState, unit, parent).cp > 0) {
-        seeds.push({
-          ruleId: CNA_MODULE_RULE_IDS.detachUnit,
-          type: 'detach-unit',
-          actor,
-          payload: { unitId: unit.id },
-        });
-      }
-    }
     seeds.push({ ruleId: CNA_MODULE_RULE_IDS.passMovement, type: 'pass-movement', actor, payload: {} });
     return seeds;
   }

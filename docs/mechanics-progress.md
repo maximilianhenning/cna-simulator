@@ -1,14 +1,15 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #30
-review resolution: preserved phase-start Contact and narrowed follow-ups).
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #31
+breaking-off/Contact/Engaged checkpoint in draft PR #84).
 Baseline at session start: 174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
 After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251.
 After M3 movement core: 264/264 tests, typecheck clean.
 After issue #29 (8.2/8.21/8.23 continual movement): 272/272 tests, typecheck clean.
 After issue #30 (8.22/8.24/8.25 movement-cycle decisions): 280/280 tests, typecheck clean.
 After issue #30 review resolution: 299/299 Node tests + 33/33 script tests, typecheck clean.
+After issue #31 checkpoint: 317/317 Node tests + 33/33 script tests, typecheck clean; PR #84 CI passed.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -20,7 +21,7 @@ comment) before editing, work on the policy branch, open a draft PR with
 URL. Direct pushes to `main` are superseded by this board process; dependency
 chains (`depends/<n>` labels) gate which issues are claimable.
 
-## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (#29) + preserved phase-start Contact and cycle-sequence plumbing (#30) engine-integrated
+## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (#29) + phase-start Contact (#30) + segment breaking-off/Contact/Engaged state (#31 draft PR #84) engine-integrated
 
 The simulator is still INCOMPLETE and the official campaign is not playable.
 What is now engine-integrated (code + tests + coverage entries):
@@ -217,6 +218,45 @@ What is now engine-integrated (code + tests + coverage entries):
   original issue was narrowed: #72 owns the player-facing 8.22 decision, #73
   the 8.24 Engaged variant, and #74 the 8.25 Ammunition/CP checks. PR #69
   intentionally has no closing keyword.
+- **M3 increment — breaking off and Contact/Engaged state, issue #31 / draft PR #84**
+  (`src/engine/cna/breaking-off.ts`, `src/engine/cna/state.ts`,
+  `src/engine/cna/module.ts`, `src/scenario/cp-costs.ts`,
+  `test/mechanics/breaking-off.test.ts`, 2026-12-27): S1 8.6 is implemented
+  with serializable per-unit markers sharing deterministic placement IDs.
+  Contact is placed at segment start from current enemy ZOC and 10.26 negation;
+  only combat units present at placement are affected, and later arrivals do
+  not inherit markers (8.62/8.68). `evaluateBreakOffForMove` is shared by legal
+  generation and payment and takes the maximum of the 8.24 phase-start and 8.6
+  segment obligations, preventing double-charging while preserving the 8.17 cap.
+  Contact pays the chart's 2 CP row; explicit Engaged markers pay 4 CP even
+  without ZOC (8.65/8.66). Payment marks every pending relationship for the
+  mover, and 8.67 clears an enemy relationship only after all affected friendly
+  units have paid. Unpaid movement with a marker at a different hex fails loudly.
+  - Engaged markers are explicit state, not invented combat results: Assault CRT
+    creation remains with #66 and 8.24-specific provenance with #73. They persist
+    across segments in the same Operations Stage and are removed at its end under
+    15.81; the pure expiry transition is tested, while an implemented end-to-end
+    stage crossing remains unavailable.
+  - First Line truck detachment pays the normal detach row plus Contact/Engaged
+    break-off only through an already-legal action and records paid marker IDs
+    so a subsequent move is not charged again. No independent movement
+    detachment is generated: 8.18/8.97 timing is preserved and tested through
+    an Organization Segment detachment. Second/Third Line attachment adds no
+    break-off CP. Optional `truckLine` state is validated; undefined
+    classification fails loudly with
+    `MissingCanonicalDataError('truck-line-classification')` when 8.64 applies.
+  - Fifteen new synthetic tests cover positive, negative, boundary, group
+    clearing, placement, truck, and invariant behavior; the approved #30
+    cycleIndex-1 test now expects TEC 2 + segment Contact 2 and no second 8.24
+    charge. S1 PDF 14/15/16/24/96 and S6.1 PDF 14–15 were visually checked;
+    PDF 16 supplies 8.97 timing context and has no 8.6 continuation. No official
+    example attaches, so no golden example is applicable. Current total: 317
+    Node + 33 script tests, typecheck clean, PR #84 CI green.
+  - Delivery blocker: the approved update to
+    `test/mechanics/movement-cycle.test.ts` is not yet in policy #31's
+    `allowedPaths` on `main`, so final worker validation awaits the coordinator's
+    policy-file synchronization. Reaction (#32), Retreat Before Assault, and
+    Assault CRT integration were not expanded.
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 
@@ -347,6 +387,30 @@ What is now engine-integrated (code + tests + coverage entries):
     Contact, 8.22 decision plumbing, and 8.25 sequence encoding remain in #30/
     PR #69. Blocked combat-dependent work was split to #72/#73/#74 and the
     closing keyword was removed; no blocked segment is bypassed.
+21. **Phase-start and segment break-off are one obligation, not additive**
+    (2026-12-27, issue #31): when 8.24 and 8.15/8.65 apply to the same move,
+    `evaluateBreakOffForMove` uses the maximum applicable CP charge and marks
+    both records paid. This preserves the #30 phase-start regression while
+    adding later-segment Contact/Engaged behavior without charging 4 CP for a
+    single 2 CP Contact obligation.
+22. **Marker state is placement-scoped (2026-12-27, issue #31):** shared marker
+    IDs link units affected by one placement, while paid flags remain per unit.
+    Contact markers are replaced on each new segment; Engaged markers persist
+    within their Operations Stage and are removed at its end (15.81). Later
+    arrivals receive no existing marker (8.68), and an unpaid marker carried to
+    another hex is an invariant failure rather than a silently waived charge.
+23. **Truck classification is explicit (2026-12-27, issue #31):** `truckLine:
+    null` means confirmed non-truck; undefined means classification is missing
+    and fails loudly when 8.64 applies. The 6.3 detach row and the applicable
+    8.65/8.66 row are separate expenditures for a First Line detachment;
+    Second/Third Line attachment adds no break-off CP. The 8.18/8.97 timing
+    rules are preserved, so no independent movement detachment is generated.
+    No truck class is inferred from labels, motorization, or attachment alone.
+24. **Policy amendment checkpoint (2026-12-27, issue #31):** the coordinator
+    approved updating the obsolete #30 cycleIndex-1 test in conversation, but
+    `docs/automation/tasks/31.json` on `main` did not yet contain that path at
+    the checkpoint. PR #84 therefore remains without a closing keyword until
+    the policy file and final validator are synchronized.
 
 ## Blocked on missing canonical data (exact names)
 
@@ -354,6 +418,10 @@ See `CNA_SETUP_BLOCKERS` in `src/engine/cna/state.ts`:
 `commonwealth-oa`, `counter-characteristics`, `oa-expansion-linking`,
 `map-terrain`, `map-adjacency`, `combat-crt-charts`,
 `air-naval-logistics-charts`, `section-64-victory-evaluation`.
+
+Additional mechanic-local missing data: `truck-line-classification` is required
+by 8.64 only when a unit attaches to or detaches from a Contacted/Engaged parent;
+it is not a universal setup blocker and fails loudly only on that path.
 
 Consequence for the canonical game path: after the turn-1 initiative
 determination, the Strategic Air Planning Stage blocks at `air-designation`
@@ -371,23 +439,18 @@ by walking the full canonical path.
 
 ## Next actions
 
-1. **M3 remainder via the issue board (docs/AUTOMATION.md):** issue #29 is
-   merged. Narrowed issue #30/PR #69 is ready for coordinator review; its
-   blocked follow-ups are #72 (8.22 player decision), #73 (8.24 Engaged), and
-   #74 (8.25 Ammunition/CP). The coordinator’s next action is to review #69
-   and resolve the narrowed issue so **#31 (8.6 breaking off and contact
-   state)** can unblock, followed by **#32 (8.5 reaction movement)**, **#33
-   (8.7 rail)**, **#34 (8.9 trucks)**, **#35 (9.33 road space)**, **#36 (8.19
-   Marble Arch)**, and **#37 (weather movement effects)**. Each has a reviewed
-   policy in `docs/automation/tasks/<n>.json`; claim with `status/in-flight`
-   before editing. Section 8/9/10 source text (S1 PDF 14-18) is already read;
-   encode case-by-case with tests. Design notes for #31 (breaking off):
-   contact = in enemy ZOC at segment start (8.62), 2 CP break-off added to
-   the first move at cycleIndex > 0 (8.15/8.24/8.65) — extends the #30
-   phase-start charge to every segment; engaged (8.63/8.66, 4 CP) is
-   follow-up #73 until combat results exist. For #32 (reaction): needs
-   pending-reaction state + non-phasing actor actions; 8.53b/8.54 need
-   classification data (defer/document).
+1. **M3 remainder via the issue board (docs/AUTOMATION.md):** issues #29 and
+   #30 are merged. **#31/PR #84** contains the 8.6 implementation and 14 new
+   synthetic tests; its exact delivery blocker is the approved
+   `test/mechanics/movement-cycle.test.ts` path missing from policy #31 on
+   `main`. The coordinator’s next action is to synchronize that policy file,
+   then review PR #84 and resolve #31 so **#32 (8.5 reaction movement)** can
+   unblock, followed by **#33 (8.7 rail)**, **#34 (8.9 trucks and 8.18/8.97 timing)**, **#35 (9.33
+   road space)**, **#36 (8.19 Marble Arch)**, and **#37 (weather effects)**.
+   Follow-ups #72/#73/#74 remain blocked as recorded. For #32, preserve
+   pending-reaction state + non-phasing actor actions, waive break-off CP under
+   8.52, and enforce the 8.53d prohibition for units in combat or Engaged;
+   8.53b/8.54 still need classification data.
 2. **Counter characteristics transcription** (unit-class data) to convert
    the loud 'counter-characteristics' failures (8.32/8.44/8.45 prohibitions,
    10.15 ZOC threshold, 10.26 negation) into evaluable checks, and the

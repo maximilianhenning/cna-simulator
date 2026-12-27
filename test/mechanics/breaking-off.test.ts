@@ -9,6 +9,7 @@ import {
   BREAKING_OFF_RULE_IDS,
   clearEngagedMarkersAtOperationStageEnd,
   ensureSegmentBreakingOffState,
+  markTruckDetachmentPaid,
   placeEngagedMarker,
   segmentBreakOffCharge,
   truckAttachmentBreakOffCp,
@@ -351,7 +352,7 @@ test('6.3/8.65/8.66: chart rows retain canonical costs and case sources', () => 
   assert.ok(engaged.additionalSources.some(source => source.reference === '8.15'));
 });
 
-test('8.64: First Line truck detachment pays normal detach CP plus Contact break-off and does not pay again on movement', () => {
+test('8.64/8.18/8.97: First Line CP evaluation does not create an independent movement detachment', () => {
   const parent = syntheticUnit({ id: 'parent', hexId: 'C0201', stackingPoints: 2 });
   const truck = syntheticUnit({
     id: 'truck',
@@ -364,29 +365,55 @@ test('8.64: First Line truck detachment pays normal detach CP plus Contact break
   });
   const initial = stateAtMovement([parent, truck, enemyAt('C0301')], LINE, cursorAtCycle(1));
   const ensured = ensureSegmentBreakingOffState(initial, 'axis');
-  const detach = module_.listLegalActions(ensured).find(seed =>
-    seed.ruleId === 'cna.6.3.detach-unit' && seed.payload.unitId === 'truck');
-  assert.ok(detach, 'expected the First Line truck detachment action under 8.64');
-  const detachContext = new ScriptedRulesContext([]);
-  const detached = module_.applyAction(ensured, toAction(detach), detachContext);
-  assert.equal(detached.units.truck?.attachedToUnitId, null);
-  assert.equal(detached.units.truck?.hexId, 'C0201');
-  assert.equal(detached.units.truck?.capability.expendedCp, 3, 'expected detach 1 + Contact 2');
-  assert.equal(detached.units.parent?.capability.expendedCp, 1);
-  assert.equal(detachContext.events.find(entry => entry.type === 'organization.detached')?.data?.breakOffCp, 2);
-  assert.equal(detachContext.events.find(entry => entry.type === 'movement.break-off')?.ruleId, BREAKING_OFF_RULE_IDS.contact);
-  assert.equal(detached.units.truck?.breakOffMarkers?.[0]?.paid, true);
-  assert.equal(detached.units.parent?.breakOffMarkers?.[0]?.paid, false);
+  const charge = truckDetachmentBreakOff(
+    ensured,
+    ensured.units.truck as CNAUnitState,
+    ensured.units.parent as CNAUnitState,
+  );
+  assert.equal(charge.cp, 2);
+  assert.equal(charge.status, 'contact');
+  assert.equal(module_.listLegalActions(ensured).some(seed =>
+    seed.ruleId === 'cna.6.3.detach-unit' && seed.payload.unitId === 'truck'), false,
+  'expected no independent movement detachment outside the 8.18/8.97 timing rules');
 
-  const move = moveSeeds(detached).find(candidate => candidate.payload.unitId === 'truck' && candidate.payload.toHexId === 'C0101');
-  assert.ok(move);
-  const moveContext = new ScriptedRulesContext([]);
-  const moved = module_.applyAction(detached, toAction(move), moveContext);
-  assert.equal(moved.units.truck?.capability.expendedCp, 5, 'expected only TEC 2 after the paid detachment');
-  assert.equal(moveContext.events.some(entry => entry.type === 'movement.break-off'), false);
+  const transition = markTruckDetachmentPaid(ensured, 'truck', 'parent');
+  assert.equal(transition.state.units.truck?.breakOffMarkers?.[0]?.paid, true);
+  assert.equal(transition.state.units.parent?.breakOffMarkers?.[0]?.paid, false);
+  assert.equal(segmentBreakOffCharge(
+    transition.state,
+    transition.state.units.truck as CNAUnitState,
+    'C0201',
+  ).cp, 0, 'expected the paid marker not to charge a second time');
 });
 
-test('8.64: missing truck-line classification fails loudly for a Contacted parent', () => {
+test('8.64/8.18/8.97: an Organization Segment detachment pays normal detach CP plus Engaged break-off', () => {
+  const parent = syntheticUnit({ id: 'parent', hexId: 'C0201', stackingPoints: 2 });
+  const truck = syntheticUnit({
+    id: 'truck',
+    hexId: null,
+    assignedToUnitId: 'parent',
+    attachedToUnitId: 'parent',
+    truckLine: 'first',
+    combatUnit: false,
+    stackingPoints: 0,
+  });
+  const enemy = enemyAt('C0301');
+  const initial = stateAtMovement([parent, truck, enemy], LINE, cursorAt('first-operations-stage', 2));
+  const placed = placeEngagedMarker(initial, 'C0201', 'axis', enemy.id);
+  const detach = module_.listLegalActions(placed).find(seed =>
+    seed.ruleId === 'cna.6.3.detach-unit' && seed.payload.unitId === 'truck');
+  assert.ok(detach, 'expected the already-legal Organization Segment detachment');
+  const context = new ScriptedRulesContext([]);
+  const detached = module_.applyAction(placed, toAction(detach), context);
+  assert.equal(detached.units.truck?.capability.expendedCp, 5, 'expected detach 1 + Engaged 4');
+  assert.equal(detached.units.parent?.capability.expendedCp, 1);
+  assert.equal(context.events.find(entry => entry.type === 'organization.detached')?.data?.breakOffCp, 4);
+  assert.equal(context.events.find(entry => entry.type === 'movement.break-off')?.ruleId, BREAKING_OFF_RULE_IDS.engaged);
+  assert.equal(detached.units.truck?.breakOffMarkers?.[0]?.paid, true);
+  assert.equal(detached.units.parent?.breakOffMarkers?.[0]?.paid, false);
+});
+
+test('8.64: missing truck-line classification fails loudly when Contacted-parent CP is evaluated', () => {
   const parent = syntheticUnit({ id: 'parent', hexId: 'C0201', stackingPoints: 2 });
   const truck = syntheticUnit({
     id: 'truck',
@@ -398,7 +425,11 @@ test('8.64: missing truck-line classification fails loudly for a Contacted paren
   const initial = stateAtMovement([parent, truck, enemyAt('C0301')], LINE, cursorAtCycle(1));
   const ensured = ensureSegmentBreakingOffState(initial, 'axis');
   assert.throws(
-    () => module_.listLegalActions(ensured),
+    () => truckDetachmentBreakOff(
+      ensured,
+      ensured.units.truck as CNAUnitState,
+      ensured.units.parent as CNAUnitState,
+    ),
     (error: unknown) => error instanceof MissingCanonicalDataError && error.dataId === 'truck-line-classification',
   );
 });
