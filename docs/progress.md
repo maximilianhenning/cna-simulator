@@ -505,3 +505,63 @@ Therefore **rotation 90 is the working S1 Map C orientation**, consistent with S
 - Every hexside and adjacency edge is transcribed once with explicit direction/orientation state and reciprocal validation.
 - Cross-section connections and duplicate-printing discrepancies are resolved or logged through the SI process.
 - Feature coverage is complete for every layer, independent review passes, and generated manifest totals contain no unexplained missing or outside-lattice entries.
+
+## Issue #94 — Map A base terrain visual verification batch 1 (columns 01–10), 2026-12-27
+
+Track `map-section-a`. Visually verified 20 Map A hexes in columns 01–10 against the
+TERRAIN KEY printed on the same page. Source for every record: **S6.10 PDF 1** (Map A;
+duplicate printing S1 PDF 188), 200 DPI render of the ORIGINAL page image (orientation:
+image x = column, image y = row). Each hex was read from a high-zoom contextual crop
+(±160 px around the lattice cell center, 3x upscale, JPEG q90). Lattice from
+`.cache/cna-sources/grid/A.json` (x = 107.9634·col + 159.3123; y = 125.7774·row +
+21.0111 even col / −41.4342 odd col), extracted from the `-contrast-stretch 2%x2%`
+enhanced render used for grid/OCR only; classification and visual reads used the
+original image. Holding-box insets (x≈5600–7063) lie far outside columns 01–10
+(x≈267–1239), so cream label areas could not contaminate these reads.
+
+Records: 20 entries at the top of `MAP_TERRAIN_A` in
+`src/scenario/map-terrain/section-a.ts` with `verification: 'visual-tile'`,
+`verifiedAt: '2026-12-27'`, and a local `MAP_A_SOURCE` (`S6.10`, pdfPage 1, reference
+noting the TERRAIN KEY cross-read). 15 of the 20 replace prior `classifierAccepted`
+records in place (the 5 new hexes are A0130, A0715, A0812, A0912, A1017), so section A
+has no duplicate hex IDs (417 records: 20 visual, 397 classifier).
+
+| Hex | Visual base | Classifier predicted (ratio) | Verdict |
+| --- | --- | --- | --- |
+| A0120 | clear | clear (1.436) | agree; upgraded from classifier clear (3.2) |
+| A0130 | desert | salt-marsh (1.001) | corrected; new record |
+| A0220 | clear | desert | corrected; upgraded from classifier clear (5.0) |
+| A0320 | clear | desert | corrected; upgraded from classifier clear (5.7) |
+| A0415 | clear | desert | corrected; upgraded from classifier clear (6.8) |
+| A0425 | clear | salt-marsh | corrected; upgraded from classifier clear (6.4) |
+| A0520 | clear | desert | corrected; upgraded from classifier clear (5.6) |
+| A0615 | clear | desert (0.369) | corrected; upgraded from classifier clear (8.0) |
+| A0617 | clear | sea (0.992) | corrected; upgraded from classifier clear (3.5); see needs-human flag below |
+| A0626 | desert | clear | corrected; prior classifier record desert (6.6) agreed with visual |
+| A0715 | clear | salt-marsh | corrected; new record |
+| A0716 | clear | clear | agree; upgraded from classifier clear (8.6) |
+| A0727 | desert | clear (8.271) | corrected; upgraded from classifier desert (8.8) |
+| A0812 | salt-marsh | salt-marsh (1.313) | agree; new record |
+| A0828 | desert | clear (23.878) | corrected; upgraded from classifier desert (8.0) |
+| A0912 | salt-marsh | salt-marsh (1.358) | agree; new record |
+| A0929 | desert | clear (26.826) | corrected; upgraded from classifier desert (18.7) |
+| A1017 | clear | salt-marsh | corrected; new record |
+| A1019 | clear | desert (−1.16) | corrected; upgraded from classifier clear (7.2) |
+| A1030 | desert | clear (17.721) | corrected; upgraded from classifier desert (22.4) |
+
+Classifier cross-check (`.cache/cna-sources/grid/A-classified.json`): **4 agreements**
+(A0120, A0716, A0812, A0912), **16 disagreements** — in columns 01–10 the classifier
+over-predicts desert/salt-marsh; the visual read is authoritative for these 20 hexes.
+Neighboring-hex patterns at crop edges (A0526 desert, A0619/A0620 rough, A0714 rough,
+A0814 salt-marsh, A0916/A0918 veins, A0919/A1119/A1120 rough, dashed border overlay at
+A0320) were excluded from each hex's own read.
+
+**Needs-human flag:** A0617 shows one tiny orange dot upper-left of the hex label — a
+possible rock/gravel speck. Recorded as clear; not decided here (SI/needs-human process).
+
+Checks: `npm run typecheck` and `npm run build` pass. `npm test`: 323/326 pass; the 3
+failures are exactly the count literals in map-track-owned `test/map-terrain.test.ts`
+(total 2804→2809, visual 343→363, classifier 2461→2441, desert 446→447, clear 1805→1807,
+salt-marsh 33→35) and need a map-track update — handoff, not fixed here. Section A now:
+417 base records (20 visual, 397 classifier), 1,103 still missing of 1,520 manifest hexes.
+See `docs/map-completion-plan.md` for the batch plan.
