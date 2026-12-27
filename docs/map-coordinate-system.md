@@ -80,7 +80,7 @@ Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
   table as complete map content.
 - Full per-hex transcription of all five maps remains outstanding (Phase 1
   bulk work). As of 2026-12-27 the deterministic working manifest contains 7,821
-  provisional hex IDs and 2,790 base-terrain records (299 visual, 2,491 classifier
+  provisional hex IDs and 2,796 base-terrain records (319 visual, 2,477 classifier
   candidates), plus a second-pass layered Map C feature pilot. Current coverage, open
   evidence issues, and completion gates are in [map-completion-plan.md](map-completion-plan.md).
 
@@ -292,3 +292,23 @@ These records should be treated as lower-confidence than visually verified
 records and are candidates for future visual confirmation. The standing rule
 that canonical game mechanics must be visually verified against source scans
 is not affected — this policy applies only to base terrain fill classification.
+
+## Contextual candidate audit — Map C columns 06–15, batch 1 (2026-12-27)
+
+Issue #7 selected the 20 lowest-ratio remaining unverified rough/salt-marsh
+predictions, excluding earlier visual reads. Source reads used S6.10 PDF 3 crops
+at ±160 px with 3× upscale and the printed TERRAIN KEY on S6.10 PDF 1. The three
+Desert results were confirmed with second, wider contextual reads.
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Salt Marsh | Clear | `C1027`, `C0827`, `C1411`, `C1222`, `C0729`, `C0815`, `C1412`, `C1322`, `C0725`, `C1127`, `C0802`, `C0933`, `C1022`, `C1125`, `C0915` |
+| Rough | Clear | `C1205`, `C0610` |
+| Rough | Desert | `C1108`, `C1521`, `C1105` |
+
+No selected hex was confirmed as Rough or Salt Marsh. Fourteen classifier-auto-
+accept Clear records were upgraded to `visual-tile`; six previously unrecorded
+hexes were added with the same verification method and source. This is a bounded
+candidate audit, not complete-map coverage or independent review. The exact
+provisional next queue and post-merge regeneration requirement are recorded in
+[progress.md](progress.md).

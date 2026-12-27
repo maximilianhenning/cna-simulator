@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 2790);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 2796);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   const pageBySection: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5 };
   for (const record of MAP_TERRAIN_VERIFIED) {
@@ -31,8 +31,8 @@ test('map terrain: base terrain counts match pilot + classifier-auto-accept sets
   for (const record of MAP_TERRAIN_VERIFIED) {
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
-  assert.equal(byBase.get('desert'), 441);
-  assert.equal(byBase.get('clear'), 1798);
+  assert.equal(byBase.get('desert'), 444);
+  assert.equal(byBase.get('clear'), 1801);
   assert.equal(byBase.get('salt-marsh'), 32);
   assert.equal(byBase.get('rough'), 30);
   assert.equal(byBase.get('coast'), 19);
@@ -45,8 +45,41 @@ test('map terrain: verification method breakdown', () => {
     byMethod.set(record.verification, (byMethod.get(record.verification) ?? 0) + 1);
   }
   const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
-  assert.equal(visual, 299);
-  assert.equal(byMethod.get('classifier-auto-accept'), 2491);
+  assert.equal(visual, 319);
+  assert.equal(byMethod.get('classifier-auto-accept'), 2477);
+});
+
+test('map terrain: columns 06–15 rough/salt-marsh candidate batch 1 matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    C1027: 'clear',
+    C1108: 'desert',
+    C0827: 'clear',
+    C1411: 'clear',
+    C1222: 'clear',
+    C0729: 'clear',
+    C0815: 'clear',
+    C1412: 'clear',
+    C1521: 'desert',
+    C1322: 'clear',
+    C0725: 'clear',
+    C1127: 'clear',
+    C1205: 'clear',
+    C0802: 'clear',
+    C0933: 'clear',
+    C1022: 'clear',
+    C1105: 'desert',
+    C1125: 'clear',
+    C0610: 'clear',
+    C0915: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-27', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 3, hexId);
+  }
 });
 
 test('map terrain: column 04 transect is complete', () => {
