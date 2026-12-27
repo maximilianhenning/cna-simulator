@@ -1,0 +1,45 @@
+{
+  "issue": 76,
+  "track": "data",
+  "mode": "coding",
+  "branch": "cna/76-formation-legend-right-dictionary",
+  "allowedPaths": [
+    "src/scenario/charts/formation-organization-commonwealth.ts",
+    "test/charts/formation-organization-commonwealth.test.ts",
+    "docs/rules-coverage.md"
+  ],
+  "requiredPaths": [
+    "src/scenario/charts/formation-organization-commonwealth.ts",
+    "test/charts/formation-organization-commonwealth.test.ts",
+    "docs/rules-coverage.md"
+  ],
+  "readPaths": [
+    "docs/AUTOMATION.md",
+    "docs/NEXT-SESSION-PROMPT.md",
+    "docs/automation/ownership.json",
+    "docs/sources.md",
+    "src/scenario/charts/formation-organization-commonwealth.ts",
+    "test/charts/formation-organization-commonwealth.test.ts"
+  ],
+  "progressLog": "docs/automation/progress-log.md",
+  "commitMessage": "feat: complete Commonwealth formation symbol dictionary",
+  "progressSummary": "Transcribed the nine right-column legend entries and completed the 18-entry chart 19.31 symbol dictionary with source-linked tests and coverage.",
+  "source": {
+    "sourceId": "S6.5",
+    "pdfPage": 24,
+    "pdfPath": ".cache/cna-sources/components/CNA_ChartsCWPlayer.pdf",
+    "imagePath": ".cache/cna-sources/worker/issue-76/page-0024.png",
+    "ocrPath": ".cache/cna-sources/worker/issue-76/page-0024.txt"
+  },
+  "requiredPatterns": {
+    "src/scenario/charts/formation-organization-commonwealth.ts": [
+      "S6\\.5",
+      "19\\.31",
+      "pdfPage:\\s*24\\b"
+    ],
+    "test/charts/formation-organization-commonwealth.test.ts": [
+      "S6\\.5",
+      "19\\.31"
+    ]
+  }
+}
