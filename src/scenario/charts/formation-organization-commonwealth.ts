@@ -77,6 +77,16 @@ export const FORMATION_LEGEND_ENTRIES: readonly FormationLegendEntry[] = [
     inlineSymbols: [],
     source: chartSource,
   },
+  {
+    semanticId: 'infantry-division',
+    columnPosition: 4,
+    printedQuantity: '(5)',
+    glyph: { frame: 'rectangle', inner: 'hollow-capsule', echelonMark: 'XX' },
+    suffix: null,
+    printedText: '= Infantry division.',
+    inlineSymbols: [],
+    source: chartSource,
+  },
 ];
 
 export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[] = [
@@ -89,7 +99,12 @@ export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[]
     source: chartSource,
   },
   {
+  {
     text: 'Left-01 prints the typo "Organizatino" (for "Organization") and a comma after "Type"; both preserved as printed. Left-02 prints "Organization" without the typo and without a comma after "Type". The echelon marks are printed as small diagonal crosses ("X", "XX") or small vertical bars ("II") above the rectangular frame.',
+    source: chartSource,
+  },
+  {
+    text: 'The printed left-04 (Infantry division) glyph appears identical to left-01 (Armored division) in this printing at every zoom level checked: quantity "(5)", "XX" echelon mark, rectangular frame, hollow-capsule inner symbol. The main table on the same page instead distinguishes armored-division rows (capsule inner symbol) from the infantry-division row (crossed-box inner symbol). Both legend entries are transcribed with distinct semantic IDs and the identical recorded glyph shape; the discrepancy is escalated to the coordinator in the PR body and issue comment rather than silently resolved, and a duplicate-printing cross-check against S1 (cnab5) is recorded as a handoff.',
     source: chartSource,
   },
 ];

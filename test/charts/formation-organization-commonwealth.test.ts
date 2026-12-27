@@ -36,6 +36,15 @@ const expectedEntries = [
     printedText: '= Tank battalion.',
     inlineSymbols: [],
   },
+  {
+    semanticId: 'infantry-division',
+    columnPosition: 4,
+    printedQuantity: '(5)',
+    glyph: { frame: 'rectangle', inner: 'hollow-capsule', echelonMark: 'XX' },
+    suffix: null,
+    printedText: '= Infantry division.',
+    inlineSymbols: [],
+  },
 ] as const;
 
 test('chart 19.31 sources and rule context are exact', () => {
@@ -80,6 +89,13 @@ test('chart 19.31 source notes are source-linked', () => {
   for (const note of FORMATION_LEGEND_SOURCE_NOTES) {
     assert.equal(note.source, FORMATION_ORGANIZATION_COMMONWEALTH_SOURCES.chart);
   }
+});
+
+test('chart 19.31 semantic identity stays separate from glyph shape', () => {
+  const armored = getFormationLegendEntry('armored-division');
+  const infantry = getFormationLegendEntry('infantry-division');
+  assert.notEqual(armored.semanticId, infantry.semanticId);
+  assert.deepEqual(armored.glyph, infantry.glyph);
 });
 
 test('chart 19.31 lookup returns printed entries and rejects unknown ids', () => {
