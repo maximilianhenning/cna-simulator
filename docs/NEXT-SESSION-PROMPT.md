@@ -1,7 +1,7 @@
 # CNA Simulator — continuation prompt (self-contained, safe for a fresh session)
 
 Paste everything below this line into a new session. It is self-contained: all context a
-new session needs is here or in the repo docs. Last updated 2026-12-26.
+new session needs is here or in the repo docs. Last updated 2026-12-27.
 
 ---
 
@@ -14,29 +14,43 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 - GitHub repo: `maximilianhenning/cna-simulator` (gh CLI authenticated). Local path:
   `/workspace/github__maximilianhenning__cna-simulator`. If absent, clone with:
   `gh repo clone maximilianhenning/cna-simulator /workspace/github__maximilianhenning__cna-simulator -- --depth 1`
-- Branch: `main`. This project's standing convention: focused commits, staged by
-  explicit file path, pushed to `origin main`. Never `git add -A` (there is no
-  `.gitignore`): never commit `.cache/`, `dist/`, `node_modules/`, coverage output.
-  No force-push, no bypassing hooks.
+- Integration branch: `main`. Workers derive short-lived task branches at runtime
+  from the discovered issue and matching policy, and use draft PRs. The
+  coordinator has standing approval for routine squash merges after reviews and
+  checks; workers never push directly to `main` or merge their own PRs. The
+  legacy orchestrator and Actions worker are retired; do
+  not restart them. Read `docs/AUTOMATION.md` and the assigned role prompt in
+  `docs/automation/prompts/` before starting.
+- Focused commits are staged by explicit file path. Never `git add -A` (there is
+  no `.gitignore`): never commit `.cache/`, `dist/`, `node_modules/`, coverage
+  output. No force-push, no bypassing hooks.
 - Stack: TypeScript on Node.js >= 22, zero runtime dependencies, built-in `node:test`.
   Do not add dependencies without justification.
 - Commands: `npm ci` · `npm test` (build + all tests) · `npm run typecheck` ·
   `npm run build` · `npm run verify:sources` · `npm run cache:rebuild` ·
-  `npm run cache:fetch -- --only <sourceId>` (targeted single-PDF restore).
-  Baseline as of 2026-12-26: 174/174 tests pass, typecheck clean.
+  `npm run cache:fetch -- --only <sourceId>` (targeted single-PDF restore) ·
+  `npm run map:manifest` (deterministic layered map coverage report).
+  Baseline as of 2026-12-27: 288 Node tests plus 33 script tests pass, typecheck clean.
 
 ## 1. First actions in any new session (in order)
 
-1. `git status` / `git log --oneline -20`; confirm the working tree is clean before
-   editing and preserve unrelated work. Read `docs/progress.md` — its "Next actions"
-   list is the resume point. Read the other docs (`README.md`, `docs/sources.md`,
-   `docs/rules-coverage.md`, `docs/source-issues.md`, `docs/architecture.md`,
-   `docs/source-cache.md`, `docs/balance-reporting.md`) only when the current task
-   needs them; do not re-read all of them every session.
+1. Read `docs/AUTOMATION.md` and your role prompt in `docs/automation/prompts/`.
+   Discover your current assignment at runtime by querying open GitHub issues and
+   PRs with `gh`, selecting the unique in-flight issue with your track label and
+   latest coordinator assignment comment, and reading its body, comments, linked
+   PR, and reviews. No issue numbers or branch names are embedded in the prompts.
+   Do not self-assign or guess when the match is missing or ambiguous. Then run
+   `git status` / `git log --oneline -20` and preserve unrelated work. Role progress
+   documents provide technical next actions only within that assignment. Read other
+   docs (`README.md`, `docs/sources.md`, `docs/rules-coverage.md`,
+   `docs/source-issues.md`, `docs/architecture.md`, `docs/source-cache.md`,
+   `docs/balance-reporting.md`) only when the task needs them.
 2. Verify the committed state — this needs no cache. Route noisy output to log
    files and read only the tails; session context is a limited resource:
    ```sh
-   npm ci > /tmp/npm-ci.log 2>&1 && npm test > /tmp/npm-test.log 2>&1 && npm run typecheck > /tmp/typecheck.log 2>&1
+   npm ci > /tmp/npm-ci.log 2>&1
+   rm -rf dist
+   npm test > /tmp/npm-test.log 2>&1 && npm run typecheck > /tmp/typecheck.log 2>&1
    tail -5 /tmp/npm-test.log /tmp/typecheck.log
    ```
    If tests or typecheck fail, stop and report the exact errors before anything else.
@@ -60,22 +74,18 @@ self-contained; do not ask the user for context recorded here or in the repo doc
   AI-vs-AI play, human-directed inspection/play, deterministic save/load/replay, and
   full-campaign balance analysis. No reduced scenario, no vertical slice, no generic
   WWII wargame, no placeholder mechanics, no invented rules, no AI-only exemptions.
-- **Current state (2026-12-25): INCOMPLETE — do not present it as otherwise.**
-  What exists: a generic deterministic engine (`src/engine/`: RulesModule interface,
-  SHA-256 action IDs, seeded counter-based RNG, hash-chained append-only event log,
-  versioned saves with replay-divergence verification — all tested only against a
-  synthetic module); generic AI/batch infrastructure (`src/ai/`: random-legal and
-  lexical policies, stall/limit accounting where limits report `unfinished` never
-  draws, Wilson 95% intervals — synthetic-tested only); source-attributed CNA data
-  and pure helper fragments (`src/scenario/`: CP cost chart, cohesion helpers,
-  64-node sequence outline as DATA ONLY, terrain effects chart, initiative, weather,
-  Italian OA/characteristics slices, initial deployment/support/facilities registries,
-  convoy capacity, victory modifiers). Excellent documentation discipline.
-  What does NOT exist: any CNA RulesModule (the official campaign cannot be started),
-  the map/hex data, most OA/counter/chart data, all game mechanics, an executable
-  phase graph, a CLI, canonical CNA AI policies, full-campaign validation, balance runs.
-  Coverage matrix (`docs/rules-coverage.md`): ~29 sections Not implemented, ~29 In
-  progress (mostly data-only), 0 fully implemented.
+- **Current state: INCOMPLETE — do not present it as otherwise.** The official
+  campaign is not playable. See `docs/progress.md`, `docs/mechanics-progress.md`,
+  `docs/map-completion-plan.md`, and `docs/rules-coverage.md` for the latest
+  verified counts, mechanics, and gates; older summaries may be stale.
+  What exists: a generic deterministic engine and AI/batch infrastructure; a
+  partial CNA RulesModule with an executable 64-node phase graph, M0–M2, and
+  in-progress M3 movement mechanics; source-attributed scenario/data fragments;
+  and a layered map manifest with visual and classifier-candidate records.
+  What does NOT exist: complete official setup, map, OA/counter/chart data,
+  complete land/air/logistics mechanics, a CLI, canonical CNA AI policies,
+  full-campaign validation, or balance runs. Synthetic and partial runs are not
+  valid campaign results or balance evidence.
 
 ## 3. Sources and the binding S5 decision
 
@@ -113,8 +123,9 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 - Ambiguity protocol: check duplicate printings (S1 vs S6) and zoomed page reads
   first; then community consensus (non-authoritative evidence only); then an
   explicit project decision logged as a new SI-xxx in `docs/source-issues.md`.
-  Existing rulings SI-001 through SI-013 are binding — do not silently revisit them.
-  Never present project decisions or community interpretations as official errata.
+  Every recorded ruling in `docs/source-issues.md`, including later additions, is
+  binding — do not silently revisit them. Never present project decisions or
+  community interpretations as official errata.
 - Engine architecture (see `docs/architecture.md`): pure rules engine separate from
   CLI/persistence/AI/reporting; ONE legal-action generator and validator shared by
   human and AI; serializable actions with stable IDs; explicit phases/active
@@ -129,15 +140,15 @@ self-contained; do not ask the user for context recorded here or in the repo doc
   in `src/ai/statistics.ts`); distinguish engine correctness from policy strength;
   report policy limitations (pass loops, invalid actions, avoidance of major systems).
 
-## 5. Remaining work plan (execute in order)
+## 5. Remaining work plan (coordinator sequences assignments)
 
-- **Phase 1 — Static data transcription (largest work package; start here):**
+- **Phase 1 — Static data transcription (largest work package; coordinator sequences it with other tracks):**
   complete map/hex grid and connections (S6.10 + S1 map pages, visual transcription),
   all counters (S6.9), full OA/arrival/production charts, all unit characteristics
   rows, every chart/table. Data-driven modules in `src/scenario/` with source
   references and tests; validate the Section 60 initial setup. Cross-check S6 against
   S1 as duplicate printings before logging any ambiguity.
-- **Phase 2 — CNA RulesModule** implementing the `RulesModule` interface in
+- **Phase 2 — CNA RulesModule** completing the `RulesModule` interface in
   `src/engine/engine.ts`: executable phase graph derived from
   `src/scenario/sequence.ts`; Land game (sections 5–31) → Air (33–46) →
   Logistics (48–57) → scenario setup/termination (59–64); complete legal-action
@@ -182,8 +193,10 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 
 ## 7. Recommended first task
 
-After the Section 1 checks pass: begin Phase 1 with the **map/hex data** (everything
-else depends on it) — visually transcribe the map sections from the S6.10/S1 page
-images (targeted restore per `docs/source-cache.md`) into a data-driven module with
-tests and case-level coverage entries, then continue with counters and the remaining
-OA/chart data.
+Do not self-assign work. The coordinator starts by reconstructing the issue board,
+open PRs, reviews, dependencies, and CI, then assigns independent bounded issues
+to the rules, map, and data workers. Workers follow their discovered assignment
+and role prompt, update existing branches and PRs in place, and checkpoint
+recoverable work.
+Role-specific next actions in the progress documents are technical inputs to an
+assignment, not permission to start unassigned work.

@@ -78,8 +78,11 @@ Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
   el Alamein (E2805, S1 PDF 85, Scenario Group IV) does not appear in it, and many
   airfields/deployment hexes from Cases 60.31/60.5 are also absent. Do not treat the
   table as complete map content.
-- Full per-hex terrain transcription of all five maps remains outstanding (Phase 1
-  bulk work); only the location registry and grid semantics are implemented so far.
+- Full per-hex transcription of all five maps remains outstanding (Phase 1
+  bulk work). As of 2026-12-27 the deterministic working manifest contains 7,821
+  provisional hex IDs and 2,790 base-terrain records (299 visual, 2,491 classifier
+  candidates), plus a second-pass layered Map C feature pilot. Current coverage, open
+  evidence issues, and completion gates are in [map-completion-plan.md](map-completion-plan.md).
 
 ## Grid-label extraction tool (added 2026-12-25)
 

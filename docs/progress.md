@@ -1,8 +1,8 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `912c9a7`). This file is the resume point for any
-session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
-`docs/map-coordinate-system.md`. Update it at every commit.
+Last updated: 2026-12-27 (commit `3dea3c6`). This file is the resume point for any
+session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
+`docs/map-coordinate-system.md`, and `docs/map-completion-plan.md`. Update it at every commit.
 
 ## Vision budget protocol
 
@@ -21,27 +21,71 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 
 ## Current state
 
-- Tests: 174/174 passing; typecheck clean; targeted S6.10 PDF SHA-256 verification
-  passed during restore (full `verify:sources` requires the complete cache).
+- Tests: 283 Node tests plus 33 script tests passing; typecheck clean on
+  2026-12-27. Full `verify:sources` was not run; targeted S6.10 maps and S1 map/rule pages were restored.
 - Canonical data modules: `map-grid.ts` (hex IDs, section registry, numbering
   semantics), `locations.ts` (31-row Summary of Important Locations), `terrain-key.ts`
-  (32-entry TERRAIN KEY), `map-terrain.ts` (verified hex terrain, see below).
+  (32-entry TERRAIN KEY), `map-terrain.ts` (base terrain), `map-features.ts`
+  (layered location/facility/surface/hexside/adjacency transcription), and
+  `map-manifest.ts` (per-hex coverage manifest).
 - Tooling (tracked): `scripts/extract-map-grid.mjs` (lattice extraction),
   `scripts/sample-hex-colors.py` (full-lattice color classification),
   `scripts/make-hex-contact-sheet.py` (verification sheets, supports `--hexes`),
-  `scripts/hash-hex-tiles.py` (k-NN classifier: LOO cross-validation and
-  `--classify-all` full-map mode with holding-box exclusion).
+  `scripts/hash-hex-tiles.py` (k-NN classifier), and
+  `scripts/build-map-manifest.mjs` (deterministic layered coverage report via
+  `npm run map:manifest`).
 - Extracted grid JSONs (untracked, regenerable): `.cache/cna-sources/grid/{A..E}.json`
   and `C-colors.json` (full-lattice color classes for Map C, 1,938 cells),
   `C-classified.json` (full-map classifier output with per-hex predictions).
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,785 hexes total: **293 visually verified** (high-zoom contextual crops,
-±160px, 3× upscale) + **2,492 classifier-auto-accept** (k-NN classifier,
-clearly marked as not visually verified). **Goal of 2,000+ exceeded.**
+2,790 hexes total: **299 visually verified** + **2,491 classifier-auto-accept**
+(clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
+but this is base-terrain coverage only, not complete map coverage.
 
-### Visually verified (258)
+### Authoritative working manifest (2026-12-27)
+
+`npm run map:manifest` deterministically generates `.cache/cna-sources/grid/manifest.json`.
+The current working inventory is **7,821 hex IDs**: 7,809 provisional OCR-lattice
+cells plus 12 referenced outside-range hexes. It is not a final printed-map total.
+
+| Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
+| B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
+| C | 1,939 | 1,097 | 235 | 862 | 842 | 1 |
+| D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
+| E | 1,428 | 500 | 24 | 476 | 928 | 0 |
+| **Total** | **7,821** | **2,790** | **299** | **2,491** | **5,031** | **12** |
+
+Outside-range references are `A2703`, `C0127`, and ten Map B hexes
+(`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
+`B5917`, `B5925`). These prove the OCR rectangles are incomplete.
+
+### Second visual pass (20 reads, 2026-12-27)
+
+Clean second-pass and direct key-comparison reads confirmed `C0127` Clear/Oasis,
+`C3019` Clear/dot/track, `C3419` Clear, `C1715` Clear/track, and `C4218` Clear
+plus railroad connections to `C4217`/`C4219`. `C4507` was added as Clear on the
+latest clean read; independent review is still required. `C0127` track was added.
+
+Disputed records were removed rather than left verified: `C3618` and `C4218`
+boundary-dot symbols, `C3419` track ownership, and `C4108` unfinished road.
+Current layered totals are **2 location symbols**, **7 surface records on 6
+hexes** (1 connection set verified, 6 pending, 1 multi-surface hex), and 0
+facility-symbol/hexside/adjacency records. Coastal `C4807`/`C4321`/`C4021`
+remain unrecorded pending duplicate-printing reads.
+
+S1 PDF 53–54 Cases 36.11/36.2 establish that airfields and landing strips use
+**counters**; landing strips have capacity one and otherwise follow airfield
+rules. They do not specify printed-key symbol equivalence, so the facility
+validator no longer infers it. S1 Map C PDF 190 was also restored; programmatic
+OCR selected **rotation 90** over rotation 0 and detected title/place names.
+Its provisional lattice is for targeted duplicate crops only. Full evidence and
+remaining gates are in `docs/map-completion-plan.md`.
+
+### Historical visual-count notes (superseded by the manifest above)
 
 - Map C (214): Desert 94, Clear 50, Salt Marsh 21, Rough 20, Coast 14, Sea 15.
   Columns 02–05 complete. Rough spans columns 04–45.
@@ -54,7 +98,7 @@ clearly marked as not visually verified). **Goal of 2,000+ exceeded.**
 - Map C batch 2 (15): Desert 5, Salt Marsh 4, Clear 4, Sea 1, Coast 1.
   Rough predictions 0/5 (all desert!), salt-marsh 4/5 (80%), coast 1/5 (20%).
 
-### Classifier-auto-accept (1,007)
+### Historical classifier-count notes (superseded by the manifest above)
 
 - Map A (412): 187 sea (ratio ≥ 3.0), 48 desert (ratio ≥ 5.0), 177 clear
   (ratio ≥ 3.0, lowered from 5.0 after 95% spot-check; A1219/A1923 excluded).
@@ -71,14 +115,11 @@ clearly marked as not visually verified). **Goal of 2,000+ exceeded.**
   crops showed 100% vs contact-sheet 85%), 4 coast→sea corrections.
   Spot-check: clear 100%, sea 100%, desert 100%, salt-marsh 100%.
 
-### Coverage
+### Historical coverage narrative (superseded by the manifest above)
 
-- Map A: 412/1,519 hexes (27%)
-- Map B: 541/1,598 hexes (34%)
-- Map C: 1,092/1,938 hexes (56%)
-- Map D: 229/1,326 hexes (17%)
-- Map E: 500/1,428 hexes (35%)
-- **Total: 2,785/~7,800 hexes (~36%)**
+The earlier narrative reported Map B as 541 and Map D as 229; direct generated
+counts are 537 and 244 respectively. Use the manifest table, not these older
+percentages, for current work.
 
 ### Session milestone: 1,789 → 2,785 (+996, +56%) in one session
 
@@ -110,8 +151,13 @@ and for sea at ratio ≥5.0 on Map D.
 screening. Always resolve flagged errors with contextual crops before
 concluding a prediction is wrong. Threshold lowering decisions based solely
 on contact-sheet precision are overly conservative.
-- Not yet transcribed: all city/holding-box hexes, all linear features
-  (roads, rail, tracks, wadis, escarpments), most hexes on all maps.
+- Current gaps: most base-terrain hexes; most location/facility map symbols;
+  nearly all surface connectivity; all canonical hexsides and adjacency;
+  final map-boundary verification; independent review and classifier audit.
+  Coastal city assignments, `C3618`/`C4218` boundary dots, `C3419` track
+  ownership, `C4108` base/green band, `C3019` possible railroad, multi-surface
+  runtime encoding, and Sea/Coast runtime encoding remain explicit open issues.
+  `C4507` is recorded Clear but still needs independent review.
 
 ### Map D reference set findings (2026-12-26)
 
@@ -201,23 +247,29 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
 
 ## Next actions (in order)
 
-1. **Continue visual verification** of remaining Map C hexes, prioritizing:
-   rough and salt-marsh (weakest classes), column 06+, and the Tobruk coast
-   (columns 44–52). Use `C-classified.json` to prioritize: hexes with low
-   classifier confidence (ratio < 2.0) are most likely to need attention.
-2. **Visually verify Map E non-sea hexes** to build a Map E reference set.
-   Cross-map transfer from Map C works for sea (95%) but not clear (75%).
-   A Map E-specific reference set should improve all classes.
-3. **Apply classifier to Maps D and B** once their grids are extracted.
-   Map D needs `--scale 2` for OCR. Test cross-map transfer with spot-checks
-   before auto-accepting.
-4. **Resolve ambiguous hexes** with high-zoom contextual crops (±160 px, 3×
-   upscale) — never record terrain from tight label-centered crops alone.
-5. Add verified hexes to `src/scenario/map-terrain.ts`, update
-   `test/map-terrain.test.ts` counts/anchors, update this file and
-   `docs/map-coordinate-system.md`, commit and push.
-6. **Map A** requires scan preprocessing (contrast enhancement, adaptive
-   thresholding) — open problem, defer until Maps B–E are further along.
+1. **Use the S1 rotation-90 duplicate Map C** for clean coastal `C4807`/
+   `C4321`/`C4021` reads, then resolve `C3618`, `C3419`, `C4108`, `C3019`,
+   and `C1014` with direct key comparisons. Independently review all
+   second-pass confirmations, including `C4507`.
+2. **Record the counter-versus-printed-symbol facility convention and complete
+   Map C location checks and surface connectivity.** S1 Cases 36.11/36.2
+   establish counter-based facilities; do not infer printed overlays from
+   registry membership. Keep presence separate from connectivity and preserve
+   multiple printed surfaces.
+3. **Transcribe Map C hexsides and adjacency** as canonical undirected edges
+   with explicit directed-side state. Do not infer runtime directions until the
+   geometry and reciprocal checks pass.
+4. **Audit the 2,491 classifier-auto-accept records** by map, class, ratio band,
+   and region using contextual crops. Demote unreliable bands to candidates;
+   do not add more bulk Clear predictions before this audit.
+5. **Finish remaining Map C base terrain**, prioritizing rare classes and
+   special/holding-box hexes. Regenerate `npm run map:manifest` after each batch.
+6. **Resolve runtime adaptation explicitly:** runtime `CNAHexState` currently
+   allows one surface and TEC base rows only. Multi-surface hexes and map-key
+   Sea/Coast must fail loudly rather than receive invented or lossy encodings.
+7. **Scale to other sections only after Map C is feature-complete and
+   independently checked.** Update tests, this file, `docs/rules-coverage.md`,
+   and the manifest documentation at every commit.
 
 ## Open questions / decisions needed from the user
 
@@ -225,13 +277,21 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
   classifier predictions (ratio ≥ 3.0 desert/sea, ≥ 5.0 clear) are committed
   with `verification: 'classifier-auto-accept'`, clearly marked as not visually
   verified. User directed this policy; review and adjust thresholds as needed.
-- **Map A preprocessing:** the scan yields almost no OCR-readable grid labels;
-  options are contrast enhancement, adaptive thresholding, or fully manual
-  transcription. No decision needed yet — defer until Maps B–E are further along.
+- **Map runtime encoding:** multi-surface hexes and Sea/Coast base classes do
+  not fit the current runtime `CNAHexState` without a sourced adaptation decision.
+  Keep transcription layered and fail loudly until that decision is recorded.
+- **Map evidence issues:** see `docs/map-completion-plan.md` for coastal city
+  identity, boundary dots, `C3419` track ownership, `C4108` base/green band,
+  `C3019` possible railroad, independent review, and inventory boundaries.
+  S1 facility rules support counter-based setup data, not automatic printed-
+  symbol equivalence.
+- **Map A preprocessing:** contrast enhancement enabled the provisional lattice,
+  but original images remain required for classification and final boundaries
+  still need visual verification.
 
 ## Throughput reference
 
 ~85–100 visually verified hexes per 20-vision-call response. Classifier
 auto-accept adds ~230–645 hexes per run at zero vision cost (with lower
-confidence). Total map hexes ≈ 7,800 (A ~1,551; B 1,598; C 1,938; D 1,326;
-E 1,428; ranges from OCR fits, A/B possibly underestimated).
+confidence). Current working manifest: 7,821 hex IDs (7,809 provisional lattice
+cells + 12 referenced outside-range hexes); final printed totals remain unknown.

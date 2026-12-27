@@ -17,8 +17,14 @@ npm run build
 
 `npm test` builds the project and runs the Node test suite. At the current handoff, these checks cover the generic engine, synthetic autonomous/batch runs, and the isolated scenario helpers; they do not demonstrate full-campaign correctness. When the local source cache is present, `npm run verify:sources` also verifies all cached source PDFs, page images, and OCR outputs against the tracked hash manifest.
 
+## Manual coordination
+
+Work is assigned through GitHub issues by a coordinator Vibe session and completed by rules, map, and data workers on short-lived issue branches. The legacy orchestrator and Actions worker are retired. Every session must read [the manual coordination rules](docs/AUTOMATION.md) and its assigned role prompt before starting.
+
 ## Documentation
 
+- [Manual coordination and worker rules](docs/AUTOMATION.md)
+- Session prompts: [coordinator](docs/automation/prompts/coordinator.md), [rules](docs/automation/prompts/rules.md), [map](docs/automation/prompts/map.md), [data](docs/automation/prompts/data.md)
 - [Source registry and access limitations](docs/sources.md)
 - [Reusable local source cache](docs/source-cache.md)
 - [Rules coverage and validation gates](docs/rules-coverage.md)
@@ -26,6 +32,7 @@ npm run build
 - [Engine architecture and current boundaries](docs/architecture.md)
 - [Autonomous batch metrics and limitations](docs/balance-reporting.md)
 - [Map coordinate system and transcription conventions](docs/map-coordinate-system.md)
+- [Map completion plan and current manifest](docs/map-completion-plan.md)
 - [Progress and resume state](docs/progress.md)
 - [Self-contained continuation prompt for new sessions](docs/NEXT-SESSION-PROMPT.md)
 
