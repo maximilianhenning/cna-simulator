@@ -3,6 +3,14 @@
 Quick reference for all project documentation. Read this first, then only the
 docs relevant to your current task.
 
+## Autonomous workflow
+
+The project runs on the **cna-orchestrator** (Mistral Studio) — a scheduled
+autonomous system that claims issues, spawns sandboxed agents, and auto-merges
+PRs. See [`AUTOMATION.md`](AUTOMATION.md) for the full description, schedules,
+safety properties, and the manual fallback model. Orchestrator source code lives
+in `maximilianhenning/cna-simulator-orchestrator`.
+
 ## Start here
 
 | Doc | Purpose | Owner |
