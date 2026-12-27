@@ -1,0 +1,74 @@
+{
+  "issue": 31,
+  "track": "mechanics",
+  "mode": "coding",
+  "branch": "cna/31-breaking-off-contact-state",
+  "allowedPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/cp-economy.ts",
+    "src/engine/cna/movement-cost.ts",
+    "src/scenario/cp-costs.ts",
+    "src/engine/cna/breaking-off.ts",
+    "test/mechanics/breaking-off.test.ts"
+  ],
+  "requiredPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/breaking-off.ts",
+    "test/mechanics/breaking-off.test.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md"
+  ],
+  "readPaths": [
+    "docs/AUTOMATION.md",
+    "docs/NEXT-SESSION-PROMPT.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "test/cna-fixtures.ts",
+    "src/engine/cna/movement-cycle.ts",
+    "test/mechanics/movement-cycle.test.ts",
+    "src/engine/cna/cp-economy.ts",
+    "src/engine/cna/movement-cost.ts",
+    "test/cna-movement.test.ts",
+    "test/cp-economy.test.ts"
+  ],
+  "progressLog": "docs/automation/progress-log.md",
+  "commitMessage": "feat: implement breaking off and contact state",
+  "progressSummary": "Implemented breaking off, contact state, and associated CP behavior for case 8.6 with source-linked tests and coverage.",
+  "source": {
+    "sourceId": "S1",
+    "pdfPage": 14,
+    "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+    "imagePath": ".cache/cna-sources/worker/issue-31/page-0014.png",
+    "ocrPath": ".cache/cna-sources/worker/issue-31/page-0014.txt"
+  },
+  "additionalSources": [
+    {
+      "sourceId": "S1",
+      "pdfPage": 15,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-31/page-0015.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-31/page-0015.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 16,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-31/page-0016.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-31/page-0016.txt"
+    }
+  ],
+  "requiredPatterns": {
+    "src/engine/cna/breaking-off.ts": [
+      "8\\.6\\b",
+      "S1"
+    ],
+    "test/mechanics/breaking-off.test.ts": [
+      "8\\.6\\b",
+      "S1"
+    ]
+  }
+}

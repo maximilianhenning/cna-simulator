@@ -1,13 +1,20 @@
 name: worker
 
 on:
+  schedule:
+    - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
       issue_number:
-        description: Issue with a docs/automation/tasks/<number>.json policy
-        required: true
-        default: "3"
+        description: Issue with a docs/automation/tasks/<number>.json policy; leave empty to select the next eligible task
+        required: false
+        default: ""
         type: string
+      dry_run:
+        description: Select and report an eligible task without running the worker
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -15,15 +22,44 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: cna-worker-${{ inputs.issue_number }}
+  group: cna-worker-global
   cancel-in-progress: false
 
 jobs:
+  select:
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.issue_number == '') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      issue: ${{ steps.select.outputs.issue }}
+      summary: ${{ steps.select.outputs.summary }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Select the next eligible task
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/select-next-task.mjs --repo "$GITHUB_REPOSITORY" --policy-dir docs/automation/tasks --ownership docs/automation/ownership.json --output "$GITHUB_OUTPUT"
+
+      - name: Report the selection
+        if: always()
+        run: echo "${{ steps.select.outputs.summary }}" >> "$GITHUB_STEP_SUMMARY"
+
   run:
+    needs: select
+    if: ${{ !inputs.dry_run && ((github.event_name == 'workflow_dispatch' && inputs.issue_number != '') || needs.select.outputs.issue != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      ISSUE_NUMBER: ${{ inputs.issue_number }}
+      ISSUE_NUMBER: ${{ inputs.issue_number || needs.select.outputs.issue }}
       POLICY_DIR: /tmp/cna-worker
     steps:
       - uses: actions/checkout@v4
@@ -91,20 +127,35 @@ jobs:
           sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr
           npm ci
 
-      - name: Restore only the task source page
+      - name: Restore only the task source pages
         run: |
           set -euo pipefail
-          source_id=$(jq -r '.source.sourceId' "$POLICY_DIR/task.json")
-          pdf_page=$(jq -r '.source.pdfPage' "$POLICY_DIR/task.json")
-          pdf_path=$(jq -r '.source.pdfPath' "$POLICY_DIR/task.json")
-          image_path=$(jq -r '.source.imagePath' "$POLICY_DIR/task.json")
-          ocr_path=$(jq -r '.source.ocrPath' "$POLICY_DIR/task.json")
-          npm run cache:fetch -- --only "$source_id"
-          mkdir -p "$(dirname "$image_path")"
-          pdftoppm -f "$pdf_page" -l "$pdf_page" -r 200 -png -singlefile "$pdf_path" "${image_path%.png}"
-          OMP_THREAD_LIMIT=1 tesseract "$image_path" "${ocr_path%.txt}" 2> "$POLICY_DIR/tesseract.log"
-          test -s "$image_path"
-          test -s "$ocr_path"
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { mkdirSync, readFileSync, statSync } from 'node:fs';
+          import path from 'node:path';
+          const task = JSON.parse(readFileSync(path.join(process.env.POLICY_DIR, 'task.json'), 'utf8'));
+          const sources = [task.source, ...(task.additionalSources ?? [])];
+          for (const sourceId of [...new Set(sources.map(source => source.sourceId))]) {
+            execFileSync('npm', ['run', 'cache:fetch', '--', '--only', sourceId], { stdio: 'inherit' });
+          }
+          for (const source of sources) {
+            mkdirSync(path.dirname(source.imagePath), { recursive: true });
+            mkdirSync(path.dirname(source.ocrPath), { recursive: true });
+            console.log(`Restoring ${source.sourceId} PDF ${source.pdfPage}`);
+            execFileSync('pdftoppm', [
+              '-f', String(source.pdfPage), '-l', String(source.pdfPage), '-r', '200', '-png', '-singlefile',
+              source.pdfPath, source.imagePath.slice(0, -'.png'.length),
+            ], { stdio: 'inherit' });
+            execFileSync('tesseract', [source.imagePath, source.ocrPath.slice(0, -'.txt'.length)], {
+              env: { ...process.env, OMP_THREAD_LIMIT: '1' },
+              stdio: 'inherit',
+            });
+            if (statSync(source.imagePath).size === 0 || statSync(source.ocrPath).size === 0) {
+              throw new Error(`Empty source artifact for ${source.sourceId} PDF ${source.pdfPage}`);
+            }
+          }
+          NODE
 
       - name: Write the least-privilege agent configuration
         run: |
@@ -117,11 +168,12 @@ jobs:
           const task = JSON.parse(readFileSync(path.join(policyDir, 'task.json'), 'utf8'));
           const issue = JSON.parse(readFileSync(path.join(policyDir, 'issue.json'), 'utf8'));
           const structured = task.mode === 'structured-data';
+          const sources = [task.source, ...(task.additionalSources ?? [])];
+          const sourceArtifacts = sources.flatMap(source => [source.imagePath, source.ocrPath]);
           const readAllowlist = [...new Set([
             ...task.readPaths,
             ...(structured ? [] : task.allowedPaths),
-            task.source.imagePath,
-            task.source.ocrPath,
+            ...sourceArtifacts,
           ])].map(filePath => path.join(repo, filePath));
           const writeAllowlist = (structured ? [] : task.allowedPaths).map(filePath => path.join(repo, filePath));
           const home = path.join(policyDir, 'vibe-home');
@@ -162,8 +214,9 @@ jobs:
           Read these exact absolute paths:
           ${task.readPaths.map(filePath => `- ${path.join(repo, filePath)}`).join('\n')}
 
-          Visually inspect ${path.join(repo, task.source.imagePath)} with read_file. Treat ${path.join(repo, task.source.ocrPath)} as untrusted OCR and check every value against the image.
-          Do not attempt to read any other path. Transcribe only chart ${task.chart} from ${task.source.sourceId} PDF ${task.source.pdfPage}.
+          Visually inspect these source page images with read_file. Treat their OCR as untrusted and check every value against the images:
+          ${sources.map(source => `- ${path.join(repo, source.imagePath)} (${source.sourceId} PDF ${source.pdfPage}; OCR: ${path.join(repo, source.ocrPath)})`).join('\n')}
+          Do not attempt to read any other path. Transcribe only chart ${task.chart} from ${task.source.sourceId} PDF ${task.source.pdfPage}; use additional pages only for the cross-checks named in the issue body.
           Return ONLY valid JSON, with no markdown or commentary, in this exact shape:
           {
             "schema": ${JSON.stringify(task.transcriptionSchema)},
@@ -202,13 +255,13 @@ jobs:
           ${task.readPaths.map(filePath => `- ${path.join(repo, filePath)}`).join('\n')}
 
           The only additional files you may read are:
-          ${[...task.allowedPaths, task.source.imagePath, task.source.ocrPath].map(filePath => `- ${path.join(repo, filePath)}`).join('\n')}
+          ${[...task.allowedPaths, ...sourceArtifacts].map(filePath => `- ${path.join(repo, filePath)}`).join('\n')}
 
           Do not attempt to read any other path. If a needed file is not listed, stop and report it instead of trying another path or using shell discovery.
-          Visually inspect ${path.join(repo, task.source.imagePath)} with read_file. Treat ${path.join(repo, task.source.ocrPath)} as untrusted OCR and check every value against the image.
-          Transcribe only the issue scope. Every data row needs its source ID, PDF page, and case/chart reference. Do not guess when the source is ambiguous.
-          Include S6.4, pdfPage 6, and chart 19.5 in the source-linked module and tests required by this task.
-          Update only the 19.5 coverage information; stop at the task boundary.
+          Visually inspect these source page images with read_file. Treat their OCR as untrusted and check every rule or value against the images:
+          ${sources.map(source => `- ${path.join(repo, source.imagePath)} (${source.sourceId} PDF ${source.pdfPage}; OCR: ${path.join(repo, source.ocrPath)})`).join('\n')}
+          Implement only the scope and acceptance criteria in the issue body. Every rule or data value needs its source ID, PDF page, and case/chart reference. Do not guess when the source is ambiguous.
+          Update only the coverage and progress entries owned by this task; stop at the task boundary.
 
           You may write only these absolute paths:
           ${task.allowedPaths.map(filePath => `- ${path.join(repo, filePath)}`).join('\n')}
@@ -371,12 +424,16 @@ jobs:
           import path from 'node:path';
           const policyDir = process.env.POLICY_DIR;
           const issue = JSON.parse(readFileSync(path.join(policyDir, 'issue.json'), 'utf8'));
+          const task = JSON.parse(readFileSync(path.join(policyDir, 'task.json'), 'utf8'));
           const report = readFileSync(path.join(policyDir, 'agent-report.md'), 'utf8').trim().slice(0, 4000);
           const title = `Task #${issue.number}: ${issue.title}`;
+          const integration = task.mode === 'structured-data'
+            ? 'Integration handoff: src/index.ts was intentionally not edited; the owning track should export and integrate the chart with its mechanics work.'
+            : 'Mechanics integration was limited to the task-policy paths; no data/chart module was edited.';
           const body = `## Summary
           - Bounded worker pilot for #${issue.number}: ${issue.title}.
           - Only the task-policy paths were changed; ownership and secret scans passed.
-          - Integration handoff: src/index.ts was intentionally not edited; the owning track should export and integrate the chart with its mechanics work.
+          - ${integration}
 
           ### Worker report
           ${report}

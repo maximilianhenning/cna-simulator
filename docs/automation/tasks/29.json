@@ -1,0 +1,75 @@
+{
+  "issue": 29,
+  "track": "mechanics",
+  "mode": "coding",
+  "branch": "cna/29-continual-movement-eligibility",
+  "allowedPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/movement-cost.ts",
+    "src/engine/cna/map.ts",
+    "src/engine/cna/continual-movement.ts",
+    "test/mechanics/continual-movement.test.ts"
+  ],
+  "requiredPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/continual-movement.ts",
+    "test/mechanics/continual-movement.test.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md"
+  ],
+  "readPaths": [
+    "docs/AUTOMATION.md",
+    "docs/NEXT-SESSION-PROMPT.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "test/cna-fixtures.ts",
+    "src/engine/cna/movement-cost.ts",
+    "src/engine/cna/map.ts",
+    "src/engine/cna/zoc.ts",
+    "test/cna-movement.test.ts"
+  ],
+  "progressLog": "docs/automation/progress-log.md",
+  "commitMessage": "feat: implement continual movement eligibility",
+  "progressSummary": "Implemented continual-movement eligibility for cases 8.2, 8.21, and 8.23 with source-linked tests and coverage.",
+  "source": {
+    "sourceId": "S1",
+    "pdfPage": 14,
+    "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+    "imagePath": ".cache/cna-sources/worker/issue-29/page-0014.png",
+    "ocrPath": ".cache/cna-sources/worker/issue-29/page-0014.txt"
+  },
+  "additionalSources": [
+    {
+      "sourceId": "S1",
+      "pdfPage": 15,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-29/page-0015.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-29/page-0015.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 16,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-29/page-0016.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-29/page-0016.txt"
+    }
+  ],
+  "requiredPatterns": {
+    "src/engine/cna/continual-movement.ts": [
+      "8\\.2\\b",
+      "8\\.21\\b",
+      "8\\.23\\b",
+      "S1"
+    ],
+    "test/mechanics/continual-movement.test.ts": [
+      "8\\.2\\b",
+      "8\\.21\\b",
+      "8\\.23\\b",
+      "S1"
+    ]
+  }
+}

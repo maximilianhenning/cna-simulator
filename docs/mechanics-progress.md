@@ -1,13 +1,24 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-26 (M0+M1+M2+
-section-19 reorganization actions committed). Baseline at session start:
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #29
+continual-movement eligibility committed). Baseline at session start:
 174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
 After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251.
 After M3 movement core: 264/264 tests, typecheck clean.
+After issue #29 (8.2/8.21/8.23 continual movement): 272/272 tests, typecheck clean.
 
-## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) is next
+**Workflow change (2026-12-27):** mechanics work now goes through the
+automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
+`status/ready` + `track/mechanics` with reviewed policies in
+`docs/automation/tasks/<issue>.json` (branch, allowed paths, commit message,
+required source patterns). Claim the issue (`status/in-flight` label +
+comment) before editing, work on the policy branch, open a draft PR with
+`Closes #<issue>`, then append `docs/automation/progress-log.md` with the PR
+URL. Direct pushes to `main` are superseded by this board process; dependency
+chains (`depends/<n>` labels) gate which issues are claimable.
+
+## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (issue #29) engine-integrated
 
 The simulator is still INCOMPLETE and the official campaign is not playable.
 What is now engine-integrated (code + tests + coverage entries):
@@ -154,6 +165,26 @@ What is now engine-integrated (code + tests + coverage entries):
   ZOC at its source hex, which would have made 10.23 halts meaningless.
   Known untested-end-to-end: segment-restart halt clearing (needs
   breakdown/combat mechanics to re-enter the movement node).
+- **M3 increment — continual-movement eligibility, issue #29**
+  (`src/engine/cna/continual-movement.ts`, `test/mechanics/continual-movement.test.ts`,
+  2026-12-27): 8.2/8.21/8.23 engine-integrated. `movementCombatCycleIndex`
+  reads the materialized movement-combat cursor frame (absent frame = 0 =
+  first segment of the phase; at cycle k the current phasing player has
+  completed exactly k Movement Segments). `withinTwoHexesOfEnemy` is a BFS
+  depth-≤2 proximity check over map adjacency (destroyed/surrendered
+  enemies excluded). `movementSeeds` skips ineligible units when
+  cycleIndex > 0; eligibility earned at a unit's first move persists for
+  the rest of the segment via the new optional unit field
+  `hasMovedThisSegment` (optional because older fixtures/saves predate it;
+  undefined reads as false). Segment-EXIT clearing of
+  `haltedByZocThisSegment` + `hasMovedThisSegment` replaced the unreachable
+  segment-entry clearing (interpretation decision 16). Source verified
+  visually on S1 PDF 14 col 1 and cross-checked against the S6.1 duplicate
+  printing (identical); no official example attaches to these cases, so all
+  8 tests are synthetic-fixture tests. Deferred: the 8.23 Reserve Status
+  exception (18.0) until section 18 exists; the sentence-1/sentence-2
+  "enemy unit"/"enemy combat unit" tension needs a formal SI entry
+  (decision 15).
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 
@@ -228,6 +259,27 @@ What is now engine-integrated (code + tests + coverage entries):
     phase cannot advance past them) and surface as 'cna.unimplemented'
     pending decisions. The reorganization pass action ('cna.19.0') is a flow
     convention for ending a multi-action segment, not rule data.
+15. **8.23 sentence tension (2026-12-27, issue #29):** sentence 1 says
+    "within two hexes of an enemy unit", sentence 2 says "more than two
+    hexes from an enemy combat unit"; S1 PDF 14 and the S6.1 duplicate
+    printing carry identical wording. Implemented the sentence-1 reading
+    (any enemy unit counts, including non-combat units) in
+    `src/engine/cna/continual-movement.ts`
+    (`CONTINUAL_MOVEMENT_PROJECT_RULINGS` preserves the alternative). A
+    formal SI-xxx entry in `docs/source-issues.md` is still required — that
+    file was outside issue #29's allowed paths, so the decision is recorded
+    here and in the PR body instead. Also noted: eligibility is
+    re-evaluated per segment from current positions (sentence-1 reading);
+    sentence 2's "may not continue to move during that Movement Phase"
+    could alternatively be read as once-barred-always-barred for the phase.
+16. **Segment-exit flag clearing (2026-12-27, issue #29):** the previous
+    segment-ENTRY clearing of `haltedByZocThisSegment` was unreachable
+    through implemented actions (no implemented action completes the node
+    preceding the Movement Segment), so halts would never have cleared once
+    segment cycles exist. Clearing now happens at segment EXIT (phase leaves
+    'movement', reachable via the pass action) for both
+    `haltedByZocThisSegment` and the new `hasMovedThisSegment` — equivalent
+    semantics because no movement actions exist between segments.
 
 ## Blocked on missing canonical data (exact names)
 
@@ -252,12 +304,21 @@ by walking the full canonical path.
 
 ## Next actions
 
-1. **M3 remainder — continual movement (8.2/8.21-8.25), breaking off
-   (8.6, contact/engaged state + 2/4 CP costs), reaction (8.5), rail (8.7),
-   trucks (8.9), 9.33 road space, 8.19 Marble Arch, weather movement
-   effects.** Section 8/9/10 source text (S1 PDF 14-18) is already read;
-   encode case-by-case with tests. The movement/combat segment cycle in the
-   phase graph is ready for 8.22 cycle decisions (cycleContinue).
+1. **M3 remainder via the issue board (docs/AUTOMATION.md):** issue #29
+   (8.2/8.21/8.23 continual movement) is implemented and in a draft PR.
+   Next claimable in the dependency chain: **#30 (8.22/8.24/8.25
+   movement-cycle decisions — cycleContinue wiring)**, then **#31 (8.6
+   breaking off and contact state)**, **#32 (8.5 reaction movement)**,
+   **#33 (8.7 rail)**, **#34 (8.9 trucks)**, **#35 (9.33 road space)**,
+   **#36 (8.19 Marble Arch)**, **#37 (weather movement effects)**. Each has
+   a reviewed policy in `docs/automation/tasks/<n>.json`; claim with
+   `status/in-flight` before editing. Section 8/9/10 source text (S1 PDF
+   14-18) is already read; encode case-by-case with tests. Design notes for
+   #31 (breaking off): contact = in enemy ZOC at segment start (8.62), 2 CP
+   break-off added to the first move (8.15/8.24/8.65); engaged (8.63/8.66,
+   4 CP) stays deferred until combat results exist. For #32 (reaction):
+   needs pending-reaction state + non-phasing actor actions; 8.53b/8.54
+   need classification data (defer/document).
 2. **Counter characteristics transcription** (unit-class data) to convert
    the loud 'counter-characteristics' failures (8.32/8.44/8.45 prohibitions,
    10.15 ZOC threshold, 10.26 negation) into evaluable checks, and the
@@ -275,6 +336,10 @@ by walking the full canonical path.
 
 ## Session workflow reminders
 
+- Mechanics work goes through the issue board (see the workflow-change note
+  at the top): claim the issue, use the policy branch/allowed paths/commit
+  message from `docs/automation/tasks/<n>.json`, open a draft PR with
+  `Closes #<n>`, then append `docs/automation/progress-log.md`.
 - `git pull --rebase origin main` before every push; never force-push; stage
   by explicit path (no .gitignore).
 - Do not edit map-session files (see §7 of the goal prompt).

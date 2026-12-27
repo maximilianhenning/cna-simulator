@@ -1,0 +1,95 @@
+{
+  "issue": 50,
+  "track": "mechanics",
+  "mode": "coding",
+  "branch": "cna/50-counter-movement-prohibitions",
+  "allowedPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/movement-cost.ts",
+    "src/engine/cna/counter-movement-prohibitions.ts",
+    "test/mechanics/counter-movement-prohibitions.test.ts"
+  ],
+  "requiredPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/counter-movement-prohibitions.ts",
+    "test/mechanics/counter-movement-prohibitions.test.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md"
+  ],
+  "readPaths": [
+    "docs/AUTOMATION.md",
+    "docs/NEXT-SESSION-PROMPT.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "test/cna-fixtures.ts",
+    "src/engine/cna/weather-movement.ts",
+    "test/mechanics/weather-movement.test.ts",
+    "src/engine/cna/movement-cost.ts",
+    "src/engine/cna/zoc.ts",
+    "src/scenario/charts/unit-characteristics-commonwealth.ts",
+    "src/scenario/charts/unit-characteristics-italian.ts",
+    "src/scenario/charts/unit-characteristics-german.ts",
+    "src/scenario/charts/tank-gun-characteristics-commonwealth.ts",
+    "src/scenario/charts/tank-gun-characteristics-italian.ts",
+    "src/scenario/charts/tank-gun-characteristics-german.ts",
+    "test/cna-movement.test.ts"
+  ],
+  "progressLog": "docs/automation/progress-log.md",
+  "commitMessage": "feat: integrate counters with movement prohibitions",
+  "progressSummary": "Integrated transcribed counter characteristics into movement prohibitions 8.32, 8.44, and 8.45 with boundary tests and coverage.",
+  "source": {
+    "sourceId": "S1",
+    "pdfPage": 14,
+    "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+    "imagePath": ".cache/cna-sources/worker/issue-50/page-0014.png",
+    "ocrPath": ".cache/cna-sources/worker/issue-50/page-0014.txt"
+  },
+  "additionalSources": [
+    {
+      "sourceId": "S1",
+      "pdfPage": 15,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-50/page-0015.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-50/page-0015.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 16,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-50/page-0016.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-50/page-0016.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 17,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-50/page-0017.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-50/page-0017.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 18,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-50/page-0018.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-50/page-0018.txt"
+    }
+  ],
+  "requiredPatterns": {
+    "src/engine/cna/counter-movement-prohibitions.ts": [
+      "8\\.32\\b",
+      "8\\.44\\b",
+      "8\\.45\\b",
+      "S1"
+    ],
+    "test/mechanics/counter-movement-prohibitions.test.ts": [
+      "8\\.32\\b",
+      "8\\.44\\b",
+      "8\\.45\\b",
+      "S1"
+    ]
+  }
+}

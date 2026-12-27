@@ -107,8 +107,14 @@ export interface CNAUnitState {
    * transcribed; checks that need it fail loudly.
    */
   combatUnit: boolean | null;
-  /** S1 8.14/10.23: set when a unit enters an enemy-controlled hex; cleared on Movement Segment re-entry. */
+  /** S1 8.14/10.23: set when a unit enters an enemy-controlled hex; cleared when the Movement Segment ends. */
   haltedByZocThisSegment: boolean;
+  /**
+   * S1 8.23: set once the unit has moved during the current Movement Segment.
+   * Optional because older saved states and synthetic fixtures predate the
+   * field; undefined reads as false. Cleared when the Movement Segment ends.
+   */
+  hasMovedThisSegment?: boolean;
 }
 
 export type CNAUnitStatus = 'active' | 'disabled' | 'destroyed' | 'surrendered';
@@ -456,6 +462,9 @@ function validateUnits(state: Readonly<CNAState>): void {
     }
     if (typeof unit.haltedByZocThisSegment !== 'boolean') {
       throw new StateInvariantError(`unit ${unit.id} haltedByZocThisSegment must be boolean`);
+    }
+    if (unit.hasMovedThisSegment !== undefined && typeof unit.hasMovedThisSegment !== 'boolean') {
+      throw new StateInvariantError(`unit ${unit.id} hasMovedThisSegment must be boolean when present`);
     }
   }
 }

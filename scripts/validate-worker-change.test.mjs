@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -159,13 +159,46 @@ test('rejects unsafe task paths and branch names before looking at a diff', () =
   assert.throws(() => validateTask(readTask, ownership), /normalized relative path/);
 });
 
+test('accepts bounded additional source pages and rejects duplicates', () => {
+  const task = makeTask();
+  task.additionalSources = [{
+    sourceId: 'S1',
+    pdfPage: 14,
+    pdfPath: '.cache/cna-sources/CampaignNorthAfrica.pdf',
+    imagePath: '.cache/cna-sources/worker/issue-3/page-0014.png',
+    ocrPath: '.cache/cna-sources/worker/issue-3/page-0014.txt',
+  }];
+  assert.equal(validateTask(task, ownership), task);
+  const duplicate = makeTask();
+  duplicate.additionalSources = [duplicate.source];
+  assert.throws(() => validateTask(duplicate, ownership), /duplicate task source page: S6.4:6/);
+  const tooMany = makeTask();
+  tooMany.additionalSources = Array.from({ length: 9 }, (_, index) => ({
+    ...task.additionalSources[0],
+    pdfPage: index + 20,
+    imagePath: `.cache/cna-sources/worker/issue-3/page-${index + 20}.png`,
+    ocrPath: `.cache/cna-sources/worker/issue-3/page-${index + 20}.txt`,
+  }));
+  assert.throws(() => validateTask(tooMany, ownership), /at most 8 pages/);
+});
+
 test('matches exact shared files and track directory prefixes', () => {
   assert.equal(matchesOwnership(modulePath, 'data', ownership), true);
   assert.equal(matchesOwnership(coveragePath, 'data', ownership), true);
   assert.equal(matchesOwnership('src/index.ts', 'data', ownership), false);
 });
 
-test('accepts the reviewed structured task policy', () => {
-  const task = JSON.parse(readFileSync(new URL('../docs/automation/tasks/3.json', import.meta.url), 'utf8'));
-  assert.equal(validateTask(task, ownership), task);
+test('accepts every reviewed task policy and its allowed ownership', () => {
+  const directory = new URL('../docs/automation/tasks/', import.meta.url);
+  const actualOwnership = JSON.parse(readFileSync(new URL('../docs/automation/ownership.json', import.meta.url), 'utf8'));
+  const files = readdirSync(directory).filter(filename => filename.endsWith('.json')).sort();
+  assert.ok(files.length > 1);
+  for (const filename of files) {
+    const task = JSON.parse(readFileSync(new URL(filename, directory), 'utf8'));
+    assert.equal(task.issue, Number(filename.replace(/\.json$/, '')));
+    assert.equal(validateTask(task, actualOwnership), task);
+    for (const filePath of task.allowedPaths) {
+      assert.equal(matchesOwnership(filePath, task.track, actualOwnership), true, `#${task.issue} owns ${filePath}`);
+    }
+  }
 });

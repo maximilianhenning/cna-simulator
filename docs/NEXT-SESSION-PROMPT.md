@@ -1,7 +1,7 @@
 # CNA Simulator — continuation prompt (self-contained, safe for a fresh session)
 
 Paste everything below this line into a new session. It is self-contained: all context a
-new session needs is here or in the repo docs. Last updated 2026-12-26.
+new session needs is here or in the repo docs. Last updated 2026-12-27.
 
 ---
 
@@ -22,8 +22,9 @@ self-contained; do not ask the user for context recorded here or in the repo doc
   Do not add dependencies without justification.
 - Commands: `npm ci` · `npm test` (build + all tests) · `npm run typecheck` ·
   `npm run build` · `npm run verify:sources` · `npm run cache:rebuild` ·
-  `npm run cache:fetch -- --only <sourceId>` (targeted single-PDF restore).
-  Baseline as of 2026-12-26: 174/174 tests pass, typecheck clean.
+  `npm run cache:fetch -- --only <sourceId>` (targeted single-PDF restore) ·
+  `npm run map:manifest` (deterministic layered map coverage report).
+  Baseline as of 2026-12-27: 283 Node tests plus 33 script tests pass, typecheck clean.
 
 ## 1. First actions in any new session (in order)
 
@@ -60,7 +61,7 @@ self-contained; do not ask the user for context recorded here or in the repo doc
   AI-vs-AI play, human-directed inspection/play, deterministic save/load/replay, and
   full-campaign balance analysis. No reduced scenario, no vertical slice, no generic
   WWII wargame, no placeholder mechanics, no invented rules, no AI-only exemptions.
-- **Current state (2026-12-25): INCOMPLETE — do not present it as otherwise.**
+- **Current state (2026-12-27): INCOMPLETE — do not present it as otherwise.**
   What exists: a generic deterministic engine (`src/engine/`: RulesModule interface,
   SHA-256 action IDs, seeded counter-based RNG, hash-chained append-only event log,
   versioned saves with replay-divergence verification — all tested only against a
@@ -71,9 +72,13 @@ self-contained; do not ask the user for context recorded here or in the repo doc
   64-node sequence outline as DATA ONLY, terrain effects chart, initiative, weather,
   Italian OA/characteristics slices, initial deployment/support/facilities registries,
   convoy capacity, victory modifiers). Excellent documentation discipline.
-  What does NOT exist: any CNA RulesModule (the official campaign cannot be started),
-  the map/hex data, most OA/counter/chart data, all game mechanics, an executable
-  phase graph, a CLI, canonical CNA AI policies, full-campaign validation, balance runs.
+  What does NOT exist: a complete CNA RulesModule (the official campaign cannot be
+  started), complete map/hex data, most OA/counter/chart data, all game mechanics,
+  a complete executable phase graph, a CLI, canonical CNA AI policies, full-campaign
+  validation, or balance runs. Map work now has a deterministic layered manifest:
+  7,821 provisional working hex IDs, 2,790 base-terrain records (299 visual and
+  2,491 classifier candidates), and a second-pass Map C feature pilot. It is not complete
+  map coverage; see `docs/map-completion-plan.md` for exact gaps and next gates.
   Coverage matrix (`docs/rules-coverage.md`): ~29 sections Not implemented, ~29 In
   progress (mostly data-only), 0 fully implemented.
 
@@ -182,8 +187,16 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 
 ## 7. Recommended first task
 
-After the Section 1 checks pass: begin Phase 1 with the **map/hex data** (everything
-else depends on it) — visually transcribe the map sections from the S6.10/S1 page
-images (targeted restore per `docs/source-cache.md`) into a data-driven module with
-tests and case-level coverage entries, then continue with counters and the remaining
-OA/chart data.
+After the Section 1 checks pass: continue Phase 1 with the **layered map data**
+(everything else depends on it). Read `docs/map-completion-plan.md` and run
+`npm run map:manifest`. Use the S1 Map C PDF 190 duplicate at programmatically
+verified rotation 90 for clean coastal `C4807`/`C4321`/`C4021` reads; then resolve
+`C3618`, `C3419`, `C4108`, `C3019`, and `C1014` with direct key comparisons and
+independently review all second-pass confirmations, including `C4507`. S1 Cases
+36.11/36.2 establish counter-based airfields/landing strips, not automatic
+printed-symbol equivalence. Complete location checks, surface connectivity,
+hexsides, and adjacency before scaling to other sections. Audit the 2,491
+classifier candidates by map/class/ratio/region and do not add bulk Clear
+auto-accepts before that audit. Preserve multiple surfaces and fail loudly on
+unresolved Sea/Coast or multi-surface runtime encoding. Continue with counters
+and remaining OA/chart data only after the map workflow is validated.

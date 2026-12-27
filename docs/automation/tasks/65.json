@@ -1,0 +1,90 @@
+{
+  "issue": 65,
+  "track": "mechanics",
+  "mode": "coding",
+  "branch": "cna/65-close-assault-assignment-probes",
+  "allowedPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/cp-economy.ts",
+    "src/scenario/cohesion.ts",
+    "src/scenario/terrain.ts",
+    "src/engine/cna/close-assault-assignment.ts",
+    "test/mechanics/close-assault-assignment.test.ts"
+  ],
+  "requiredPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/close-assault-assignment.ts",
+    "test/mechanics/close-assault-assignment.test.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md"
+  ],
+  "readPaths": [
+    "docs/AUTOMATION.md",
+    "docs/NEXT-SESSION-PROMPT.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "test/cna-fixtures.ts",
+    "src/engine/cna/anti-armor-combat.ts",
+    "test/mechanics/anti-armor-combat.test.ts",
+    "src/engine/cna/retreat-before-assault.ts",
+    "src/scenario/charts/close-assault-crt.ts",
+    "src/engine/cna/cp-economy.ts",
+    "src/scenario/cohesion.ts",
+    "src/scenario/terrain.ts",
+    "test/cohesion.test.ts"
+  ],
+  "progressLog": "docs/automation/progress-log.md",
+  "commitMessage": "feat: implement close assault assignment and probes",
+  "progressSummary": "Implemented section 15 participation, assignment, modifiers, and probes while leaving final CRT resolution to issue #66.",
+  "source": {
+    "sourceId": "S1",
+    "pdfPage": 22,
+    "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+    "imagePath": ".cache/cna-sources/worker/issue-65/page-0022.png",
+    "ocrPath": ".cache/cna-sources/worker/issue-65/page-0022.txt"
+  },
+  "additionalSources": [
+    {
+      "sourceId": "S1",
+      "pdfPage": 23,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-65/page-0023.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-65/page-0023.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 24,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-65/page-0024.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-65/page-0024.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 25,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-65/page-0025.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-65/page-0025.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 26,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-65/page-0026.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-65/page-0026.txt"
+    }
+  ],
+  "requiredPatterns": {
+    "src/engine/cna/close-assault-assignment.ts": [
+      "15\\.[0-9]+",
+      "S1"
+    ],
+    "test/mechanics/close-assault-assignment.test.ts": [
+      "15\\.[0-9]+",
+      "S1"
+    ]
+  }
+}
