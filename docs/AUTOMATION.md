@@ -37,12 +37,15 @@ selector succeeds and the worker skips; this is a safe no-op, not a failure.
 Manual dispatch accepts an optional explicit issue number for compatibility with
 the pilot. Leaving it empty selects the next eligible task, and `dry_run` reports
 the selection without starting the worker. Each enabled issue needs a bounded
-policy naming its mode, branch, allowed, required, and readable paths, source
-page, commit message, and required source markers. Structured-data policies also
-define the JSON schema, expected row counts, output paths, and coverage row.
-Issue #3 is the initial pilot; other issues are not enabled until they receive
-their own reviewed policy. Adding the remaining issues to the board does not
-enable them for automatic selection.
+policy naming its mode, branch, allowed, required, and readable paths, primary
+source page, up to eight additional source pages, commit message, and required
+source markers. Structured-data policies also define the JSON schema, expected
+row counts, output paths, and coverage row. Issue #3 is the initial structured
+pilot. Reviewed coding policies now cover mechanics issues #29–#37, #50–#53,
+#56, and #61–#66; their dependency chains remain enforced, so preparing the
+batch does not make every issue immediately eligible. Data and map issues stay
+unactivated until their workers support bounded policies for their distinct data
+and image-tooling requirements. Adding an issue to the board does not enable it.
 
 The workflow copies the policy, validator, and generator to runner-local storage
 before the agent starts. It pins `mistral-vibe==3.2.9`, uses headless `ask`
@@ -55,13 +58,15 @@ plugins, skills, and subagents are not enabled. The GitHub token is absent durin
 the agent run. The Mistral key is supplied only to the CLI process; no shell or
 other tool is enabled to read its environment or credential files.
 
-Deterministic workflow steps restore only the named source page, validate task
+Deterministic workflow steps restore only the named source pages, validate task
 paths and track ownership, reject raw artifacts and likely secrets, run all
 checks including nested test suites, stage explicit paths, and push the task
-branch. A draft PR is opened only after those checks pass. The workflow then appends the progress log with the real
-PR URL, repeats validation and checks, and pushes that docs commit. It never
-auto-merges. An unresolved source ambiguity fails the run instead of producing a
-partial PR.
+branch. Mechanics policies require a focused module and test plus integration
+through `src/engine/cna/module.ts`; predecessor outputs are readable handoffs,
+not write permissions. A draft PR is opened only after those checks pass. The
+workflow then appends the progress log with the real PR URL, repeats validation
+and checks, and pushes that docs commit. It never auto-merges. An unresolved
+source ambiguity fails the run instead of producing a partial PR.
 
 ## File ownership
 

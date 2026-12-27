@@ -1,0 +1,75 @@
+{
+  "issue": 64,
+  "track": "mechanics",
+  "mode": "coding",
+  "branch": "cna/64-anti-armor-combat",
+  "allowedPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/cp-economy.ts",
+    "src/scenario/terrain.ts",
+    "src/engine/cna/anti-armor-combat.ts",
+    "test/mechanics/anti-armor-combat.test.ts"
+  ],
+  "requiredPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/anti-armor-combat.ts",
+    "test/mechanics/anti-armor-combat.test.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md"
+  ],
+  "readPaths": [
+    "docs/AUTOMATION.md",
+    "docs/NEXT-SESSION-PROMPT.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "test/cna-fixtures.ts",
+    "src/engine/cna/retreat-before-assault.ts",
+    "test/mechanics/retreat-before-assault.test.ts",
+    "src/engine/cna/barrage.ts",
+    "src/scenario/charts/anti-armor-crt.ts",
+    "src/engine/cna/cp-economy.ts",
+    "src/scenario/terrain.ts"
+  ],
+  "progressLog": "docs/automation/progress-log.md",
+  "commitMessage": "feat: implement anti-armor combat",
+  "progressSummary": "Implemented section 14 participation, restrictions, terrain effects, damage, captured equipment, and 14.6 resolution.",
+  "source": {
+    "sourceId": "S1",
+    "pdfPage": 21,
+    "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+    "imagePath": ".cache/cna-sources/worker/issue-64/page-0021.png",
+    "ocrPath": ".cache/cna-sources/worker/issue-64/page-0021.txt"
+  },
+  "additionalSources": [
+    {
+      "sourceId": "S1",
+      "pdfPage": 22,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-64/page-0022.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-64/page-0022.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 98,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-64/page-0098.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-64/page-0098.txt"
+    }
+  ],
+  "requiredPatterns": {
+    "src/engine/cna/anti-armor-combat.ts": [
+      "14\\.[0-9]+",
+      "14\\.6\\b",
+      "S1"
+    ],
+    "test/mechanics/anti-armor-combat.test.ts": [
+      "14\\.[0-9]+",
+      "14\\.6\\b",
+      "S1"
+    ]
+  }
+}

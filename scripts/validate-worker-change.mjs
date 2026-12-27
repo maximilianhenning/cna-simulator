@@ -65,6 +65,47 @@ function validateStringArray(value, label, { nonEmpty = false } = {}) {
   if (new Set(value).size !== value.length) throw new Error(`${label} contains duplicates`);
 }
 
+function validateSource(source, label) {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) throw new Error(`${label} must be an object`);
+  if (typeof source.sourceId !== 'string' || source.sourceId.length === 0) {
+    throw new Error(`${label}.sourceId must be a non-empty string`);
+  }
+  if (!Number.isInteger(source.pdfPage) || source.pdfPage < 1) {
+    throw new Error(`${label}.pdfPage must be a positive integer`);
+  }
+  for (const [key, extension] of [['pdfPath', '.pdf'], ['imagePath', '.png'], ['ocrPath', '.txt']]) {
+    const filePath = validateRelativePath(source[key], `${label}.${key}`);
+    if (!filePath.startsWith('.cache/') || !filePath.endsWith(extension)) {
+      throw new Error(`${label}.${key} must be an ephemeral .cache/${extension} path`);
+    }
+  }
+  return source;
+}
+
+function validateSources(task) {
+  const sources = [validateSource(task.source, 'task.source')];
+  if (task.additionalSources !== undefined) {
+    if (!Array.isArray(task.additionalSources) || task.additionalSources.length > 8) {
+      throw new Error('task.additionalSources must be an array with at most 8 pages');
+    }
+    task.additionalSources.forEach((source, index) => {
+      sources.push(validateSource(source, `task.additionalSources[${index}]`));
+    });
+  }
+  const pages = new Set();
+  const artifacts = new Set();
+  for (const source of sources) {
+    const page = `${source.sourceId}:${source.pdfPage}`;
+    if (pages.has(page)) throw new Error(`duplicate task source page: ${page}`);
+    pages.add(page);
+    for (const key of ['imagePath', 'ocrPath']) {
+      if (artifacts.has(source[key])) throw new Error(`duplicate task source artifact: ${source[key]}`);
+      artifacts.add(source[key]);
+    }
+  }
+  return sources;
+}
+
 export function validateTask(task, ownership) {
   if (!task || typeof task !== 'object' || Array.isArray(task)) throw new Error('task policy must be an object');
   const mode = task.mode ?? 'coding';
@@ -93,19 +134,7 @@ export function validateTask(task, ownership) {
   if (typeof task.progressSummary !== 'string' || task.progressSummary.length === 0) {
     throw new Error('task.progressSummary must be a non-empty string');
   }
-  if (!task.source || typeof task.source !== 'object') throw new Error('task.source must be an object');
-  if (typeof task.source.sourceId !== 'string' || task.source.sourceId.length === 0) {
-    throw new Error('task.source.sourceId must be a non-empty string');
-  }
-  if (!Number.isInteger(task.source.pdfPage) || task.source.pdfPage < 1) {
-    throw new Error('task.source.pdfPage must be a positive integer');
-  }
-  for (const [key, extension] of [['pdfPath', '.pdf'], ['imagePath', '.png'], ['ocrPath', '.txt']]) {
-    const filePath = validateRelativePath(task.source[key], `task.source.${key}`);
-    if (!filePath.startsWith('.cache/') || !filePath.endsWith(extension)) {
-      throw new Error(`task.source.${key} must be an ephemeral .cache/${extension} path`);
-    }
-  }
+  validateSources(task);
   if (!task.requiredPatterns || typeof task.requiredPatterns !== 'object' || Array.isArray(task.requiredPatterns)) {
     throw new Error('task.requiredPatterns must be an object');
   }

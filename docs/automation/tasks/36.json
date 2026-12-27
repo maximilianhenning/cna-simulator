@@ -1,0 +1,73 @@
+{
+  "issue": 36,
+  "track": "mechanics",
+  "mode": "coding",
+  "branch": "cna/36-marble-arch-movement",
+  "allowedPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/map.ts",
+    "src/engine/cna/movement-cost.ts",
+    "src/engine/cna/marble-arch.ts",
+    "test/mechanics/marble-arch.test.ts"
+  ],
+  "requiredPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/marble-arch.ts",
+    "test/mechanics/marble-arch.test.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md"
+  ],
+  "readPaths": [
+    "docs/AUTOMATION.md",
+    "docs/NEXT-SESSION-PROMPT.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "test/cna-fixtures.ts",
+    "src/engine/cna/road-space.ts",
+    "test/mechanics/road-space.test.ts",
+    "src/engine/cna/map.ts",
+    "src/engine/cna/movement-cost.ts",
+    "test/cna-movement.test.ts",
+    "test/cna-map.test.ts"
+  ],
+  "progressLog": "docs/automation/progress-log.md",
+  "commitMessage": "feat: implement Marble Arch movement effects",
+  "progressSummary": "Implemented Marble Arch movement effects for case 8.19 with source-linked tests and coverage.",
+  "source": {
+    "sourceId": "S1",
+    "pdfPage": 14,
+    "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+    "imagePath": ".cache/cna-sources/worker/issue-36/page-0014.png",
+    "ocrPath": ".cache/cna-sources/worker/issue-36/page-0014.txt"
+  },
+  "additionalSources": [
+    {
+      "sourceId": "S1",
+      "pdfPage": 15,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-36/page-0015.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-36/page-0015.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 16,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-36/page-0016.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-36/page-0016.txt"
+    }
+  ],
+  "requiredPatterns": {
+    "src/engine/cna/marble-arch.ts": [
+      "8\\.19\\b",
+      "S1"
+    ],
+    "test/mechanics/marble-arch.test.ts": [
+      "8\\.19\\b",
+      "S1"
+    ]
+  }
+}

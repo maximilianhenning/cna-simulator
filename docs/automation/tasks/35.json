@@ -1,0 +1,66 @@
+{
+  "issue": 35,
+  "track": "mechanics",
+  "mode": "coding",
+  "branch": "cna/35-road-space-limits",
+  "allowedPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/zoc.ts",
+    "src/engine/cna/map.ts",
+    "src/engine/cna/road-space.ts",
+    "test/mechanics/road-space.test.ts"
+  ],
+  "requiredPaths": [
+    "src/engine/cna/module.ts",
+    "src/engine/cna/road-space.ts",
+    "test/mechanics/road-space.test.ts",
+    "docs/rules-coverage.md",
+    "docs/mechanics-progress.md"
+  ],
+  "readPaths": [
+    "docs/AUTOMATION.md",
+    "docs/NEXT-SESSION-PROMPT.md",
+    "docs/mechanics-progress.md",
+    "src/engine/cna/module.ts",
+    "src/engine/cna/state.ts",
+    "test/cna-fixtures.ts",
+    "src/engine/cna/truck-movement.ts",
+    "test/mechanics/truck-movement.test.ts",
+    "src/engine/cna/zoc.ts",
+    "src/engine/cna/map.ts",
+    "test/cna-movement.test.ts",
+    "test/cna-map.test.ts"
+  ],
+  "progressLog": "docs/automation/progress-log.md",
+  "commitMessage": "feat: implement road space limits",
+  "progressSummary": "Implemented road-space stacking and movement limits for case 9.33 with source-linked tests and coverage.",
+  "source": {
+    "sourceId": "S1",
+    "pdfPage": 16,
+    "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+    "imagePath": ".cache/cna-sources/worker/issue-35/page-0016.png",
+    "ocrPath": ".cache/cna-sources/worker/issue-35/page-0016.txt"
+  },
+  "additionalSources": [
+    {
+      "sourceId": "S1",
+      "pdfPage": 17,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-35/page-0017.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-35/page-0017.txt"
+    }
+  ],
+  "requiredPatterns": {
+    "src/engine/cna/road-space.ts": [
+      "9\\.33\\b",
+      "S1"
+    ],
+    "test/mechanics/road-space.test.ts": [
+      "9\\.33\\b",
+      "S1"
+    ]
+  }
+}
