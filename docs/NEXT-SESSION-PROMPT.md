@@ -14,12 +14,13 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 - GitHub repo: `maximilianhenning/cna-simulator` (gh CLI authenticated). Local path:
   `/workspace/github__maximilianhenning__cna-simulator`. If absent, clone with:
   `gh repo clone maximilianhenning/cna-simulator /workspace/github__maximilianhenning__cna-simulator -- --depth 1`
-- Integration branch: `main`. Workers use short-lived
-  `cna/<issue-number>-<short-slug>` branches from latest `origin/main` and draft
-  PRs; the coordinator reviews and merges with explicit user approval. Workers
-  never push directly to `main`. The legacy orchestrator and Actions worker are
-  retired; do not restart them. Read `docs/AUTOMATION.md` and the assigned role
-  prompt in `docs/automation/prompts/` before starting.
+- Integration branch: `main`. Workers derive short-lived task branches at runtime
+  from the discovered issue and matching policy, and use draft PRs. The
+  coordinator has standing approval for routine squash merges after reviews and
+  checks; workers never push directly to `main` or merge their own PRs. The
+  legacy orchestrator and Actions worker are retired; do
+  not restart them. Read `docs/AUTOMATION.md` and the assigned role prompt in
+  `docs/automation/prompts/` before starting.
 - Focused commits are staged by explicit file path. Never `git add -A` (there is
   no `.gitignore`): never commit `.cache/`, `dist/`, `node_modules/`, coverage
   output. No force-push, no bypassing hooks.
@@ -33,14 +34,17 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 
 ## 1. First actions in any new session (in order)
 
-1. Confirm your role and assigned issue with the coordinator. Read
-   `docs/AUTOMATION.md` and your role prompt in `docs/automation/prompts/`; do not
-   self-assign work. Then run `git status` / `git log --oneline -20`, preserve
-   unrelated work, and read the assigned issue, its comments, and any linked PR
-   and reviews. Role progress documents provide technical next actions only within
-   that assignment. Read other docs (`README.md`, `docs/sources.md`,
-   `docs/rules-coverage.md`, `docs/source-issues.md`, `docs/architecture.md`,
-   `docs/source-cache.md`, `docs/balance-reporting.md`) only when the task needs them.
+1. Read `docs/AUTOMATION.md` and your role prompt in `docs/automation/prompts/`.
+   Discover your current assignment at runtime by querying open GitHub issues and
+   PRs with `gh`, selecting the unique in-flight issue with your track label and
+   latest coordinator assignment comment, and reading its body, comments, linked
+   PR, and reviews. No issue numbers or branch names are embedded in the prompts.
+   Do not self-assign or guess when the match is missing or ambiguous. Then run
+   `git status` / `git log --oneline -20` and preserve unrelated work. Role progress
+   documents provide technical next actions only within that assignment. Read other
+   docs (`README.md`, `docs/sources.md`, `docs/rules-coverage.md`,
+   `docs/source-issues.md`, `docs/architecture.md`, `docs/source-cache.md`,
+   `docs/balance-reporting.md`) only when the task needs them.
 2. Verify the committed state — this needs no cache. Route noisy output to log
    files and read only the tails; session context is a limited resource:
    ```sh
@@ -191,7 +195,8 @@ self-contained; do not ask the user for context recorded here or in the repo doc
 
 Do not self-assign work. The coordinator starts by reconstructing the issue board,
 open PRs, reviews, dependencies, and CI, then assigns independent bounded issues
-to the rules, map, and data workers. Workers follow their assigned issue and role
-prompt, update existing branches and PRs in place, and checkpoint recoverable work.
+to the rules, map, and data workers. Workers follow their discovered assignment
+and role prompt, update existing branches and PRs in place, and checkpoint
+recoverable work.
 Role-specific next actions in the progress documents are technical inputs to an
 assignment, not permission to start unassigned work.

@@ -14,13 +14,15 @@ role are in `docs/automation/prompts/`.
 
 | Role | Responsibility | Limits |
 | --- | --- | --- |
-| Coordinator | Assigns and claims issues, sequences independent work, reviews PRs, resolves integration conflicts, and verifies `main` | Merges or writes protected branches only with explicit user approval; does not self-assign canonical work |
+| Coordinator | Assigns and claims issues, sequences independent work, reviews PRs, resolves integration conflicts, and verifies `main` | Has standing approval for routine squash merges after reviews and checks; does not self-assign canonical work; non-routine protected actions need fresh approval |
 | Rules worker | Implements assigned mechanics issues and tests | One issue at a time; sole writer to `src/engine/`; no map/data edits |
 | Map worker | Completes assigned map transcription and verification batches | One issue at a time; no concurrent map writer until files are sharded; no mechanics/data edits |
 | Data worker | Transcribes assigned charts, counters, OA, and setup data | One issue at a time; no mechanics/map edits |
 
-Workers open and update draft PRs. They do not push directly to `main`, merge
-their own PRs, delete branches, or force-push without explicit approval.
+Workers open and update draft PRs. They do not push directly to `main` or merge
+their own PRs. The coordinator has standing approval for routine merges, so
+workers comment when ready for review instead of asking the user to merge. Workers
+do not delete branches or force-push without explicit approval.
 
 ## Task board and assignments
 
@@ -41,9 +43,16 @@ The coordinator follows this assignment protocol:
 4. Comment on the issue with the worker role, bounded scope, branch convention, required checks, and shared-file constraints.
 5. Move the issue from `status/ready` to `status/in-flight`. Workers must not claim issues themselves.
 
-A worker with no clear assignment stops and asks the coordinator. Older progress
-documents may contain legacy self-claiming instructions; this document and the
-coordinator's current assignment take precedence.
+Session prompts contain no embedded issue numbers or branch names. Workers
+discover their current assignment at runtime by querying open issues for their
+track and `status/in-flight`, then reading the latest coordinator assignment
+comment. They locate existing PRs through closing issue references or task
+branches derived from the runtime issue number, and select task policies by
+matching the policy's `issue` field. Zero or multiple matches mean stop and
+notify the coordinator; never guess or self-claim.
+
+Older progress documents may contain legacy self-claiming instructions; this
+document and the coordinator's current assignment take precedence.
 
 ## Status and completion
 
@@ -53,6 +62,22 @@ coordinator's current assignment take precedence.
 - The coordinator returns an issue to `status/ready` only when it is genuinely unassigned and eligible again.
 - Merge closes an issue only when every acceptance criterion is complete. Partial work must not use `Closes #<issue>`; create explicit follow-up issues for deferred scope.
 - Merging an issue's PR is what unblocks its dependents. CI green alone is not completion.
+
+## Merge authority
+
+The user has granted standing approval for routine coordinator squash merges;
+per-merge confirmation is not required. Before each merge, the coordinator
+verifies that:
+
+- acceptance criteria and review findings are resolved;
+- ownership and any task policy are satisfied, with no `status/blocked` or `needs-human` label;
+- fresh CI is green and the PR is mergeable;
+- integration conflicts are resolved without dropping either side's work.
+
+If any condition fails, the PR remains open and the coordinator reports the
+blocker. Standing approval does not cover force-pushes, branch deletion, hook
+bypasses, deployments, secret or workflow changes, or other non-routine protected
+actions; those require fresh explicit approval.
 
 ## Branches and pull requests
 
