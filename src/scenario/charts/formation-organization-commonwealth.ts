@@ -97,6 +97,16 @@ export const FORMATION_LEGEND_ENTRIES: readonly FormationLegendEntry[] = [
     inlineSymbols: [],
     source: chartSource,
   },
+  {
+    semanticId: 'infantry-brigade-battle-group',
+    columnPosition: 6,
+    printedQuantity: '(3)',
+    glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'X' },
+    suffix: null,
+    printedText: '= Infantry brigade (effectively a battle group): the 18th Australian, 1st Free French, and Polish brigades.',
+    inlineSymbols: [],
+    source: chartSource,
+  },
 ];
 
 export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[] = [

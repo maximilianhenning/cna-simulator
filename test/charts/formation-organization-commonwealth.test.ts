@@ -54,6 +54,15 @@ const expectedEntries = [
     printedText: '= Support Group, Organization Type I, II, or III depending upon the time period. Technically, the formation’s name was changed to Motor Brigade Group after Game-Turn 70. However, the counter symbol has been retained so as to avoid confusion with the “other” Commonwealth Motor Brigade Group, which was simply a motorized infantry brigade.',
     inlineSymbols: [],
   },
+  {
+    semanticId: 'infantry-brigade-battle-group',
+    columnPosition: 6,
+    printedQuantity: '(3)',
+    glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'X' },
+    suffix: null,
+    printedText: '= Infantry brigade (effectively a battle group): the 18th Australian, 1st Free French, and Polish brigades.',
+    inlineSymbols: [],
+  },
 ] as const;
 
 test('chart 19.31 sources and rule context are exact', () => {
