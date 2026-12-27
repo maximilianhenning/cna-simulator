@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-26 (commit `1b7c7b4`). This file is the resume point for any
+Last updated: 2026-12-26 (commit `912c9a7`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 `docs/map-coordinate-system.md`. Update it at every commit.
 
@@ -37,8 +37,8 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md` and
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,329 hexes total: **293 visually verified** (high-zoom contextual crops,
-±160px, 3× upscale) + **2,036 classifier-auto-accept** (k-NN classifier,
+2,785 hexes total: **293 visually verified** (high-zoom contextual crops,
+±160px, 3× upscale) + **2,492 classifier-auto-accept** (k-NN classifier,
 clearly marked as not visually verified). **Goal of 2,000+ exceeded.**
 
 ### Visually verified (258)
@@ -75,10 +75,28 @@ clearly marked as not visually verified). **Goal of 2,000+ exceeded.**
 
 - Map A: 412/1,519 hexes (27%)
 - Map B: 541/1,598 hexes (34%)
-- Map C: 780/1,938 hexes (40%)
+- Map C: 1,092/1,938 hexes (56%)
 - Map D: 229/1,326 hexes (17%)
-- Map E: 356/1,428 hexes (25%)
-- **Total: 2,329/~7,800 hexes (~30%)**
+- Map E: 500/1,428 hexes (35%)
+- **Total: 2,785/~7,800 hexes (~36%)**
+
+### Session milestone: 1,789 → 2,785 (+996, +56%) in one session
+
+Re-ran classifiers with expanded 293-hex visual reference (B+C+D+E).
+Dramatically improved confidence across all maps. Key enabler: adding
+Map B and Map D visual reference data improved cross-map transfer.
+
+Clear threshold lowered from ≥5.0 to ≥3.0 on Maps C and E after
+contextual crop validation showed 100% precision at ratios 3.4–5.0
+(10/10 samples). Map E clear improved from 75% (C-only reference) to
+~100% (C+E+B+D reference). Map E rough also improved (86% at ≥3.0).
+
+**Validation methodology lesson:** contact-sheet spot-checks
+systematically underestimate precision due to edge contamination from
+neighboring hexes. Always resolve flagged errors with high-zoom
+contextual crops (±160px, 3× upscale) before concluding a prediction
+is wrong. All 6 contact-sheet 'errors' on Maps C/D were confirmed
+correct by contextual crops.
 
 ### Critical finding: contact-sheet spot-checks underestimate precision (2026-12-26)
 
