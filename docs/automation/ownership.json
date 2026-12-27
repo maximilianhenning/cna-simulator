@@ -1,5 +1,6 @@
 {
   "shared": [
+    "docs/README.md",
     "docs/rules-coverage.md",
     "docs/source-issues.md",
     "docs/automation/",
@@ -58,7 +59,6 @@
     "test/initial-support.test.ts",
     "test/charts/",
     "docs/sources.md",
-    "docs/source-cache.md",
     "docs/source-cache-manifest.json",
     "scripts/build-component-cache.mjs",
     "scripts/verify-source-cache.mjs"

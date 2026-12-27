@@ -8,7 +8,7 @@ available for manual use.
 
 This document is the coordination contract. Its machine-readable ownership
 counterpart is `docs/automation/ownership.json`. Restartable prompts for every
-role are in `docs/automation/prompts/`.
+role are in `docs/automation/roles.md`.
 
 ## Roles and authority
 

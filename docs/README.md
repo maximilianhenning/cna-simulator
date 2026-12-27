@@ -1,0 +1,51 @@
+# Documentation index
+
+Quick reference for all project documentation. Read this first, then only the
+docs relevant to your current task.
+
+## Start here
+
+| Doc | Purpose | Owner |
+|-----|---------|-------|
+| [`AUTOMATION.md`](AUTOMATION.md) | Coordination contract: roles, task board, labels, merge authority, engineering rules | Shared |
+| [`automation/ownership.json`](automation/ownership.json) | Machine-readable file ownership map | Shared |
+| [`automation/roles.md`](automation/roles.md) | Role prompts for coordinator, map, data, and rules workers | Shared |
+
+## Progress and resume state
+
+| Doc | Purpose | Owner |
+|-----|---------|-------|
+| [`progress.md`](progress.md) | Map terrain progress, classifier findings, next actions, open questions | Map |
+| [`mechanics-progress.md`](mechanics-progress.md) | Mechanics implementation log and current state | Mechanics |
+| [`automation/progress-log.md`](automation/progress-log.md) | Append-only cross-track session log | Shared |
+
+## Technical reference
+
+| Doc | Purpose | Owner |
+|-----|---------|-------|
+| [`architecture.md`](architecture.md) | Engine architecture and design boundaries | Mechanics |
+| [`map-coordinate-system.md`](map-coordinate-system.md) | Hex grid geometry, classifier methodology, pilot findings | Map |
+| [`rules-coverage.md`](rules-coverage.md) | Case-level rules coverage matrix (binding) | Shared |
+| [`balance-reporting.md`](balance-reporting.md) | Batch metrics and statistical caveats | Mechanics |
+
+## Sources
+
+| Doc | Purpose | Owner |
+|-----|---------|-------|
+| [`sources.md`](sources.md) | Source registry, access status, cache management | Data |
+| [`source-issues.md`](source-issues.md) | SI-xxx ambiguity log and project rulings (binding) | Shared |
+| [`source-cache-manifest.json`](source-cache-manifest.json) | Pinned SHA-256 hashes for all cached sources | Data |
+
+## Session continuity
+
+| Doc | Purpose | Owner |
+|-----|---------|-------|
+| [`NEXT-SESSION-PROMPT.md`](NEXT-SESSION-PROMPT.md) | Binding engineering rules (section 4) and project context for fresh sessions | Shared |
+
+## Machine-readable automation
+
+| Path | Purpose |
+|------|---------|
+| [`automation/ownership.json`](automation/ownership.json) | File ownership by track |
+| [`automation/tasks/<issue>.json`](automation/tasks/) | Per-issue task policies (scope, paths, validation) |
+| [`automation/progress-log.md`](automation/progress-log.md) | Append-only session log |
