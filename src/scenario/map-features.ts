@@ -96,6 +96,43 @@ function surface(
 export const MAP_LOCATION_SYMBOLS_VERIFIED: readonly MapLocationSymbolRecord[] = deepFreeze([
   locationSymbol('C0127', 'siwa', 'oasis', 'Direct comparison with the printed key confirms blue palms/pool inside C0127; a clean second read also confirms Clear base.'),
   locationSymbol('C3019', 'fort-maddalena', 'village-bir', 'Clean second read confirms a single solid blue dot inside printed 3019, matching the Village/Bir key symbol.'),
+  // Map C full location-symbol transcription (issue #96). All dots below are solid blue disks read at 150 DPI
+  // on S6.10 PDF 3 (Map C) against the TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 190, rotation 90), using the
+  // corrected hexagon geometry (pointy left/right vertices, s=53.72 px); ownership is interior when the disk
+  // centroid lies inside the hex with the stated edge distance in px.
+  // Registry-linked village/bir dots (S1 PDF 73 Summary of Important Locations):
+  locationSymbol('C1014', 'giarabub', 'village-bir', 'Solid blue disk ~15 px at px(942.1,1360.9), interior of C1014 (edge distance 15.7 px); registry-linked Giarabub.'),
+  locationSymbol('C1715', 'el-grein', 'village-bir', 'Solid blue disk at px(1516.0,1401.9), interior of C1715 (edge distance 21.3 px); registry-linked el Grein; resolves the earlier boundary/corner doubt via corrected hexagon geometry.'),
+  locationSymbol('C3419', 'bir-scheferzen', 'village-bir', 'Solid blue disk at px(2887.5,1790.8), interior of C3419 (edge distance 41.4 px); registry-linked Bir Scheferzen.'),
+  locationSymbol('C3618', 'sidi-omar', 'village-bir', 'DISPUTED DOT RESOLVED: pure solid blue disk 14x14 px at px(3041.1,1723.0), centroid interior of C3618 (edge distance 26.4 px) -> owned by C3618, not a boundary share; registry-linked Sidi Omar.'),
+  locationSymbol('C4021', 'sollum', 'village-bir', 'Solid blue disk at px(3376.0,2018.1), interior of C4021 (edge distance 10.9 px); registry-linked Sollum. Port symbol is separate, on sea hex C4022.'),
+  locationSymbol('C4131', 'sidi-barrani', 'village-bir', 'Solid blue disk at px(3452.9,2886.1), interior of coast hex C4131 (edge distance 28.3 px); disk abuts the coastline waterline band, which merges it in raw scans; registry-linked Sidi Barrani.'),
+  // Unregistered village/bir dots (no row in the S1 PDF 73 registry; locationId null):
+  locationSymbol('C0805', null, 'village-bir', 'Solid blue disk 16x13 px at px(774.7,480.8), interior of C0805 (edge distance 26.7 px); small dark overprint specks at the edge.'),
+  locationSymbol('C0812', null, 'village-bir', 'Pure solid blue disk 13x14 px at px(764.8,1116.9), interior of C0812 (edge distance 10.1 px).'),
+  locationSymbol('C1118', null, 'village-bir', 'Solid blue disk at px(1029.6,1640.7), interior of C1118 (edge distance 31.1 px).'),
+  locationSymbol('C3020', null, 'village-bir', 'Solid blue disk ~14x12 px at px(2573.3,1908.4), interior of C3020 (edge distance 27.4 px); dark overprint patch upper-right is a label/track glyph, not part of the dot.'),
+  locationSymbol('C3111', null, 'village-bir', 'Solid blue disk at px(2643.1,992.2), interior of C3111 (edge distance 35.0 px); dark core-left overprint is a single-disk label overprint.'),
+  locationSymbol('C3029', null, 'village-bir', 'Solid blue disk at px(2553.7,2752.5), interior of C3029 (edge distance 22.1 px).'),
+  locationSymbol('C3125', null, 'village-bir', 'Solid blue disk at px(2669.3,2336.2), interior of C3125 (edge distance 11.6 px).'),
+  locationSymbol('C3427', null, 'village-bir', 'Solid blue disk at px(2877.0,2559.4), interior of C3427 (edge distance 28.8 px).'),
+  locationSymbol('C3617', null, 'village-bir', 'Solid blue disk at px(3039.8,1624.0), interior of C3617 (edge distance 32.2 px).'),
+  locationSymbol('C3630', null, 'village-bir', 'Solid blue disk at px(3077.4,2845.1), interior of C3630 (edge distance 9.0 px).'),
+  locationSymbol('C3714', null, 'village-bir', 'Solid blue disk at px(3114.2,1272.4), interior of C3714 (edge distance 28.8 px).'),
+  locationSymbol('C3721', null, 'village-bir', 'Solid blue disk at px(3121.2,1945.5), interior of C3721 (edge distance 35.4 px).'),
+  locationSymbol('C3927', null, 'village-bir', 'Solid blue disk 17x13 px at px(3274.4,2453.1); centroid is interior of C3927 (edge distance 4.7 px) with the disk spilling across the top flat edge into C3926; owned by C3927 by centroid.'),
+  locationSymbol('C4020', null, 'village-bir', 'Solid blue disk at px(3377.6,1874.7), interior of C4020 (edge distance 31.7 px).'),
+  locationSymbol('C4218', null, 'village-bir', 'DISPUTED DOT RESOLVED: solid blue disk 13x13 px with dark vertical bar at right edge (label/track overprint) at px(3533.7,1720.6), centroid interior of C4218 (edge distance 28.8 px) -> owned by C4218. Not in the S1 PDF 73 registry (locationId null). The adjacent ring is an airfield facility mark (counter per S1 PDF 53-54 Cases 36.11/36.2), not a location symbol.'),
+  locationSymbol('C4102', null, 'village-bir', 'Solid blue disk at px(3469.9,171.5), interior of C4102 (edge distance 26.6 px).'),
+  locationSymbol('C4303', null, 'village-bir', 'Solid blue disk at px(3634.4,262.6), interior of C4303 (edge distance 24.8 px).'),
+  locationSymbol('C4409', null, 'village-bir', 'Solid blue disk at px(3686.9,860.0), interior of C4409 (edge distance 39.8 px).'),
+  locationSymbol('C4414', null, 'village-bir', 'Solid blue disk at px(3706.3,1336.3), interior of C4414 (edge distance 31.3 px).'),
+  // Major cities and ports (non-dot key symbols):
+  locationSymbol('C4807', 'tobruk', 'major-city', 'Major-city blue-gray block cluster (x3971-4055, y629-725) interior of C4807; registry-linked Tobruk. Port anchor is separate, on sea hex C4907.'),
+  locationSymbol('C4321', 'bardia', 'major-city', 'Major-city blue-gray block cluster (size ~1445 px, x3568-3652, y1926-1983) on C4321; registry-linked Bardia.'),
+  locationSymbol('C4321', 'bardia', 'port', 'Port white circle + dark anchor; anchor cluster at px(3643.2,1957.8) lies 5.9 px inside C4321 (edge distance 6.0 px; col 43/44 boundary at x=3652.13), circle straddles into sea hex C4421; owned by C4321. Registry-linked Bardia (port).'),
+  locationSymbol('C4907', null, 'port', 'Port anchor at px(4067.9,671.4) inside sea hex C4907 (edge distance 6.2 px); serves Tobruk (C4807), so locationId null with the served city noted.'),
+  locationSymbol('C4022', null, 'port', 'Port anchor at px(3378.8,2052.7) deep inside sea hex C4022; serves Sollum (C4021), so locationId null with the served city noted.'),
 ]);
 
 export const MAP_FACILITY_SYMBOLS_VERIFIED: readonly MapFacilitySymbolRecord[] = deepFreeze([]);
