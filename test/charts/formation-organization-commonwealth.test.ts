@@ -8,6 +8,27 @@ import {
   getFormationLegendEntry,
 } from '../../src/scenario/charts/formation-organization-commonwealth.js';
 
+const expectedEntries = [
+  {
+    semanticId: 'armored-division',
+    columnPosition: 1,
+    printedQuantity: '(5)',
+    glyph: { frame: 'rectangle', inner: 'hollow-capsule', echelonMark: 'XX' },
+    suffix: null,
+    printedText: '= Armored division, Organizatino Type, I, II, III, or IV, depending upon the time period.',
+    inlineSymbols: [],
+  },
+  {
+    semanticId: 'armored-brigade',
+    columnPosition: 2,
+    printedQuantity: '(2)',
+    glyph: { frame: 'rectangle', inner: 'hollow-capsule', echelonMark: 'X' },
+    suffix: null,
+    printedText: '= Armored brigade, Organization Type I, II, or III depending upon the time period.',
+    inlineSymbols: [],
+  },
+] as const;
+
 test('chart 19.31 sources and rule context are exact', () => {
   assert.deepEqual(FORMATION_ORGANIZATION_COMMONWEALTH_SOURCES.chart, {
     sourceId: 'S6.5',
@@ -20,12 +41,9 @@ test('chart 19.31 sources and rule context are exact', () => {
   ]);
 });
 
-test('chart 19.31 left-01 armored-division entry matches the bounded transcription', () => {
-  assert.equal(FORMATION_LEGEND_ENTRIES.length, 1);
-  const entry = FORMATION_LEGEND_ENTRIES[0];
-  assert.ok(entry);
+test('chart 19.31 left-column entries match the bounded transcription', () => {
   assert.deepEqual(
-    {
+    FORMATION_LEGEND_ENTRIES.map(entry => ({
       semanticId: entry.semanticId,
       columnPosition: entry.columnPosition,
       printedQuantity: entry.printedQuantity,
@@ -33,18 +51,19 @@ test('chart 19.31 left-01 armored-division entry matches the bounded transcripti
       suffix: entry.suffix,
       printedText: entry.printedText,
       inlineSymbols: entry.inlineSymbols,
-    },
-    {
-      semanticId: 'armored-division',
-      columnPosition: 1,
-      printedQuantity: '(5)',
-      glyph: { frame: 'rectangle', inner: 'hollow-capsule', echelonMark: 'XX' },
-      suffix: null,
-      printedText: '= Armored division, Organizatino Type, I, II, III, or IV, depending upon the time period.',
-      inlineSymbols: [],
-    },
+    })),
+    expectedEntries,
   );
-  assert.equal(entry.source, FORMATION_ORGANIZATION_COMMONWEALTH_SOURCES.chart);
+  for (const entry of FORMATION_LEGEND_ENTRIES) {
+    assert.equal(entry.source, FORMATION_ORGANIZATION_COMMONWEALTH_SOURCES.chart);
+  }
+});
+
+test('chart 19.31 column positions are contiguous from 1 (boundary)', () => {
+  assert.deepEqual(
+    FORMATION_LEGEND_ENTRIES.map(entry => entry.columnPosition),
+    expectedEntries.map((_, index) => index + 1),
+  );
 });
 
 test('chart 19.31 source notes are source-linked', () => {
@@ -54,7 +73,8 @@ test('chart 19.31 source notes are source-linked', () => {
   }
 });
 
-test('chart 19.31 lookup returns the printed entry and rejects unknown ids', () => {
+test('chart 19.31 lookup returns printed entries and rejects unknown ids', () => {
   assert.equal(getFormationLegendEntry('armored-division').printedQuantity, '(5)');
+  assert.equal(getFormationLegendEntry('armored-brigade').printedQuantity, '(2)');
   assert.throws(() => getFormationLegendEntry('not a printed entry'), /Unknown formation legend entry/);
 });

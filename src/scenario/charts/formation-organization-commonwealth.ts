@@ -57,6 +57,16 @@ export const FORMATION_LEGEND_ENTRIES: readonly FormationLegendEntry[] = [
     inlineSymbols: [],
     source: chartSource,
   },
+  {
+    semanticId: 'armored-brigade',
+    columnPosition: 2,
+    printedQuantity: '(2)',
+    glyph: { frame: 'rectangle', inner: 'hollow-capsule', echelonMark: 'X' },
+    suffix: null,
+    printedText: '= Armored brigade, Organization Type I, II, or III depending upon the time period.',
+    inlineSymbols: [],
+    source: chartSource,
+  },
 ];
 
 export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[] = [
@@ -69,7 +79,7 @@ export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[]
     source: chartSource,
   },
   {
-    text: 'Left-01 prints the typo "Organizatino" (for "Organization") and a comma after "Type"; both preserved as printed. The echelon marks are printed as small diagonal crosses ("X", "XX") or small vertical bars ("II") above the rectangular frame.',
+    text: 'Left-01 prints the typo "Organizatino" (for "Organization") and a comma after "Type"; both preserved as printed. Left-02 prints "Organization" without the typo and without a comma after "Type". The echelon marks are printed as small diagonal crosses ("X", "XX") or small vertical bars ("II") above the rectangular frame.',
     source: chartSource,
   },
 ];
