@@ -12,7 +12,8 @@
     "src/engine/cna/movement-cost.ts",
     "src/scenario/cp-costs.ts",
     "src/engine/cna/breaking-off.ts",
-    "test/mechanics/breaking-off.test.ts"
+    "test/mechanics/breaking-off.test.ts",
+    "test/mechanics/movement-cycle.test.ts"
   ],
   "requiredPaths": [
     "src/engine/cna/module.ts",
@@ -59,6 +60,13 @@
       "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
       "imagePath": ".cache/cna-sources/worker/issue-31/page-0016.png",
       "ocrPath": ".cache/cna-sources/worker/issue-31/page-0016.txt"
+    },
+    {
+      "sourceId": "S1",
+      "pdfPage": 96,
+      "pdfPath": ".cache/cna-sources/CampaignNorthAfrica.pdf",
+      "imagePath": ".cache/cna-sources/worker/issue-31/page-0096.png",
+      "ocrPath": ".cache/cna-sources/worker/issue-31/page-0096.txt"
     }
   ],
   "requiredPatterns": {
