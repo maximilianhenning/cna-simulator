@@ -136,6 +136,38 @@ export const FORMATION_LEGEND_ENTRIES: readonly FormationLegendEntry[] = [
     inlineSymbols: [],
     source: chartSource,
   },
+  {
+    semanticId: 'infantry-battalion',
+    columnPosition: 9,
+    printedQuantity: '1',
+    glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'II' },
+    suffix: null,
+    printedText: '= Infantry battalion (also 1 [inline-1] motorized infantry battalion, or 1[inline-2]:Marine infantry battalion, or 1 [inline-3] Commando infantry battalion.',
+    inlineSymbols: [
+      {
+        order: 1,
+        printedQuantity: '1',
+        glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: null },
+        suffix: null,
+        observation: 'Motorized inline symbol. Two small vertical strokes are printed above the frame and two small ring marks appear at the lower interior corners of the crossed box; both are miniature and only partially legible in the scan, so their identities are recorded as observed here without interpretation rather than guessed.',
+      },
+      {
+        order: 2,
+        printedQuantity: '1',
+        glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: null },
+        suffix: null,
+        observation: 'Marine inline symbol, printed as "1" immediately adjacent to the glyph and the glyph immediately adjacent to ":Marine" with no space after the colon. A single small stroke with a minor crossbar is printed above the frame and additional small marks appear inside the crossed box; both are miniature and only partially legible in the scan, so their identities are recorded as observed here without interpretation rather than guessed.',
+      },
+      {
+        order: 3,
+        printedQuantity: '1',
+        glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'II' },
+        suffix: null,
+        observation: 'Commando inline symbol. The quantity "1" is printed at a lowered (subscript) position to the left of the glyph, and "II" is printed above the frame.',
+      },
+    ],
+    source: chartSource,
+  },
 ];
 
 export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[] = [
@@ -161,6 +193,10 @@ export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[]
   },
   {
     text: 'Left-08 (Allied infantry brigade) is the only left-column entry printed with a suffix: a large capital "A" immediately to the right of the glyph frame, before the "=" sign; recorded in suffix and preserved as printed.',
+    source: chartSource,
+  },
+  {
+    text: 'Left-09 (Infantry battalion) prints three inline symbols in order — motorized, marine, and commando infantry battalions — recorded in inlineSymbols with their printed quantities, glyphs, and ordering. The marine inline symbol is printed as "1[glyph]:Marine" with no space after the colon, and the entry ends "battalion." with no closing parenthesis for the parenthesis opened by "(also"; both preserved as printed. The miniature marks above the motorized and marine inline glyphs are only partially legible in the scan and are documented in each inline symbol\'s observation without interpretation; resolving their identities is escalated to the coordinator rather than guessed.',
     source: chartSource,
   },
 ];

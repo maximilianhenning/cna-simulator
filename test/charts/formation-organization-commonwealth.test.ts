@@ -89,6 +89,37 @@ const expectedEntries = [
     printedText: '= Allied infantry brigade: 2nd Free French or 1st Greek brigades.',
     inlineSymbols: [],
   },
+  {
+    semanticId: 'infantry-battalion',
+    columnPosition: 9,
+    printedQuantity: '1',
+    glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'II' },
+    suffix: null,
+    printedText: '= Infantry battalion (also 1 [inline-1] motorized infantry battalion, or 1[inline-2]:Marine infantry battalion, or 1 [inline-3] Commando infantry battalion.',
+    inlineSymbols: [
+      {
+        order: 1,
+        printedQuantity: '1',
+        glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: null },
+        suffix: null,
+        observation: 'Motorized inline symbol. Two small vertical strokes are printed above the frame and two small ring marks appear at the lower interior corners of the crossed box; both are miniature and only partially legible in the scan, so their identities are recorded as observed here without interpretation rather than guessed.',
+      },
+      {
+        order: 2,
+        printedQuantity: '1',
+        glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: null },
+        suffix: null,
+        observation: 'Marine inline symbol, printed as "1" immediately adjacent to the glyph and the glyph immediately adjacent to ":Marine" with no space after the colon. A single small stroke with a minor crossbar is printed above the frame and additional small marks appear inside the crossed box; both are miniature and only partially legible in the scan, so their identities are recorded as observed here without interpretation rather than guessed.',
+      },
+      {
+        order: 3,
+        printedQuantity: '1',
+        glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'II' },
+        suffix: null,
+        observation: 'Commando inline symbol. The quantity "1" is printed at a lowered (subscript) position to the left of the glyph, and "II" is printed above the frame.',
+      },
+    ],
+  },
 ] as const;
 
 test('chart 19.31 sources and rule context are exact', () => {
