@@ -67,6 +67,16 @@ export const FORMATION_LEGEND_ENTRIES: readonly FormationLegendEntry[] = [
     inlineSymbols: [],
     source: chartSource,
   },
+  {
+    semanticId: 'tank-battalion',
+    columnPosition: 3,
+    printedQuantity: '1',
+    glyph: { frame: 'rectangle', inner: 'hollow-capsule', echelonMark: 'II' },
+    suffix: null,
+    printedText: '= Tank battalion.',
+    inlineSymbols: [],
+    source: chartSource,
+  },
 ];
 
 export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[] = [

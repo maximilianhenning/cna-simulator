@@ -27,6 +27,15 @@ const expectedEntries = [
     printedText: '= Armored brigade, Organization Type I, II, or III depending upon the time period.',
     inlineSymbols: [],
   },
+  {
+    semanticId: 'tank-battalion',
+    columnPosition: 3,
+    printedQuantity: '1',
+    glyph: { frame: 'rectangle', inner: 'hollow-capsule', echelonMark: 'II' },
+    suffix: null,
+    printedText: '= Tank battalion.',
+    inlineSymbols: [],
+  },
 ] as const;
 
 test('chart 19.31 sources and rule context are exact', () => {
