@@ -26,11 +26,8 @@ import {
  * 2026-12-27, identical wording). All fixtures are explicitly synthetic
  * (synthetic maps, units, cursors); the mechanics exercised are canonical.
  * No official rules example attaches to these cases in the rulebook.
- * Deferred and documented in docs/mechanics-progress.md: the 8.24 Engaged
- * variant (4 CP, needs Assault CRT results — M4), the 8.22 supplying
- * mechanic (canonical decision point after the Reserve Release Segment is
- * unreachable until breakdown/combat/reserve-release mechanics exist), and
- * the 8.25 ammunition/CP checks (M4 combat).
+ * Deferred to #72 (8.22 supplying player action), #73 (8.24 Engaged variant),
+ * and #74 (8.25 ammunition/CP checks); see docs/mechanics-progress.md.
  */
 
 const module_ = new CnaModule();
@@ -199,6 +196,46 @@ test('8.24 with 10.26: a friendly combat unit in the source hex negates the ZOC,
   assert.equal(context.events.some(entry => entry.type === 'movement.break-contact'), false);
 });
 
+test('8.24 regression: phase-start Contact survives a friendly unit entering the mover hex before exit', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const friend = syntheticUnit({ id: 'friend', hexId: 'C0101' });
+  const initial = stateAtMovement([mover, friend, enemyAt('C0301')], LINE);
+  const friendSeed = moveSeeds(initial).find(candidate =>
+    candidate.payload.unitId === 'friend' && candidate.payload.toHexId === 'C0201');
+  assert.ok(friendSeed);
+  const friendContext = new ScriptedRulesContext([]);
+  const afterFriend = module_.applyAction(initial, toAction(friendSeed), friendContext);
+  assert.equal(afterFriend.units.mover?.capability.expendedCp, 0);
+  assert.equal(afterFriend.movementCycle?.phaseStartContact?.contactByUnitId.mover, true);
+  assert.deepEqual(afterFriend.movementCycle?.phaseStartContact?.paidUnitIds, []);
+
+  const moverSeed = moveSeeds(afterFriend).find(candidate =>
+    candidate.payload.unitId === 'mover' && candidate.payload.toHexId === 'C0101');
+  assert.ok(moverSeed, 'expected current 10.26 negation to permit the move while the snapshot preserves the charge');
+  const moverContext = new ScriptedRulesContext([]);
+  const afterMover = module_.applyAction(afterFriend, toAction(moverSeed), moverContext);
+  assert.equal(afterMover.units.mover?.capability.expendedCp, 4, 'expected TEC 2 + preserved phase-start Contact 2');
+  assert.deepEqual(afterMover.movementCycle?.phaseStartContact?.paidUnitIds, ['mover']);
+  assert.equal(moverContext.events.filter(entry => entry.type === 'movement.break-contact').length, 1);
+});
+
+test('8.24 regression: preserved Contact still counts toward the cap after current ZOC negation', () => {
+  const mover = syntheticUnit({
+    id: 'mover',
+    hexId: 'C0201',
+    capability: { cpa: 8, expendedCp: 9, cohesionLevel: -1 },
+  });
+  const friend = syntheticUnit({ id: 'friend', hexId: 'C0101' });
+  const initial = stateAtMovement([mover, friend, enemyAt('C0301')], LINE);
+  const friendSeed = moveSeeds(initial).find(candidate =>
+    candidate.payload.unitId === 'friend' && candidate.payload.toHexId === 'C0201');
+  assert.ok(friendSeed);
+  const afterFriend = module_.applyAction(initial, toAction(friendSeed), new ScriptedRulesContext([]));
+  assert.equal(afterFriend.movementCycle?.phaseStartContact?.contactByUnitId.mover, true);
+  assert.equal(moveSeeds(afterFriend).some(candidate => candidate.payload.unitId === 'mover'), false,
+    'expected 9 expended + TEC 2 + preserved Contact 2 to exceed the 12 CP cap');
+});
+
 test('8.24 counts toward the 8.17 voluntary cap: boundary at exactly 150% of base CPA', () => {
   const capped = syntheticUnit({ id: 'capped', hexId: 'C0201', capability: { cpa: 8, expendedCp: 10, cohesionLevel: 0 } });
   const state = stateAtMovement([capped, enemyAt('C0301')], LINE);
@@ -210,11 +247,31 @@ test('8.24 counts toward the 8.17 voluntary cap: boundary at exactly 150% of bas
     'expected a legal move at exactly the cap: 8 + 2 + 2 = 12');
 });
 
-test('breakOffCpForMove: charge only at cycleIndex 0 with a controlled source (8.24)', () => {
+test('breakOffCpForMove: charge only at cycleIndex 0 with pending phase-start Contact (8.24)', () => {
   assert.equal(breakOffCpForMove(true, 0), 2);
   assert.equal(breakOffCpForMove(true, 1), 0);
   assert.equal(breakOffCpForMove(false, 0), 0);
   assert.equal(MOVEMENT_CYCLE_RULE_IDS.breakContactAtPhaseStart, 'cna.8.24');
+});
+
+test('8.24 boundary: preserved Contact is charged only once across multiple moves', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const initial = stateAtMovement([mover, enemyAt('C0301')], LINE);
+  const firstSeed = moveSeeds(initial).find(candidate =>
+    candidate.payload.unitId === 'mover' && candidate.payload.toHexId === 'C0101');
+  assert.ok(firstSeed);
+  const firstContext = new ScriptedRulesContext([]);
+  const afterFirst = module_.applyAction(initial, toAction(firstSeed), firstContext);
+  assert.equal(afterFirst.units.mover?.capability.expendedCp, 4);
+
+  const secondSeed = moveSeeds(afterFirst).find(candidate =>
+    candidate.payload.unitId === 'mover' && candidate.payload.toHexId === 'C0201');
+  assert.ok(secondSeed);
+  const secondContext = new ScriptedRulesContext([]);
+  const afterSecond = module_.applyAction(afterFirst, toAction(secondSeed), secondContext);
+  assert.equal(afterSecond.units.mover?.capability.expendedCp, 6, 'expected only the second TEC cost after the one-time charge');
+  assert.equal(secondContext.events.some(entry => entry.type === 'movement.break-contact'), false);
+  assert.deepEqual(afterSecond.movementCycle?.phaseStartContact?.paidUnitIds, ['mover']);
 });
 
 test('8.22: the segment-cycle decision requirement is rule-attributed and continue/exit behave canonically', () => {

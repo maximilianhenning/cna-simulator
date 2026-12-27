@@ -45,7 +45,8 @@ import {
 } from './continual-movement.js';
 import {
   MOVEMENT_CYCLE_RULE_IDS,
-  breakOffCpForMove,
+  ensurePhaseStartContactSnapshot,
+  markPhaseStartContactPaid,
   phaseBeginningBreakOffCp,
 } from './movement-cycle.js';
 import {
@@ -144,6 +145,7 @@ export class CnaModule implements RulesModule<CNAState> {
         landSupportMissionsAssigned: false,
         combatOccurredThisOperationStage: false,
       },
+      movementCycle: { phaseStartContact: null },
       units: {},
       formations: {},
       map: null,
@@ -208,6 +210,14 @@ export class CnaModule implements RulesModule<CNAState> {
       }
       positioned = { ...positioned, units: cleared };
     }
+    if (phase === 'movement' && activePlayer !== 'system') {
+      const movementCycle = ensurePhaseStartContactSnapshot(
+        positioned,
+        activePlayer,
+        movementCombatCycleIndex(cursor),
+      );
+      positioned = { ...positioned, movementCycle };
+    }
     const nextState: CNAState = {
       ...positioned,
       pendingDecisions: this.syncPendingDecisions(positioned, phase, graphContext),
@@ -237,6 +247,7 @@ export class CnaModule implements RulesModule<CNAState> {
       operationStageOrder: state.operationStageOrder,
       weather: state.weather,
       flags: state.flags,
+      movementCycle: state.movementCycle,
       units: state.units,
       formations: state.formations,
       setupBlockers: state.setupBlockers,
@@ -343,9 +354,8 @@ export class CnaModule implements RulesModule<CNAState> {
    * continual-movement eligibility filters which units may move at all:
    * unrestricted in the phasing player's first segment of the Movement and
    * Combat Phase, two-hex-filtered in later segments (continual-movement.ts).
-   * 8.24 adds a 2 CP Contact break-off charge to moves out of an enemy ZOC
-   * at phase start (cycleIndex 0), counted toward the 8.17 cap
-   * (movement-cycle.ts).
+   * 8.24 adds a preserved phase-start Contact break-off charge of 2 CP at
+   * cycleIndex 0, counted once toward the 8.17 cap (movement-cycle.ts).
    * Unit-class terrain prohibitions (8.32/8.44/8.45) and ZOC thresholds
    * (10.15) fail loudly when their counter-characteristics data is missing.
    * Deferred (documented in docs/mechanics-progress.md): 8.5 reaction, 8.6
@@ -434,7 +444,7 @@ export class CnaModule implements RulesModule<CNAState> {
       !friendlyCombatUnitPresent(state, fromHexId, unit.side, unit.id);
     // S1 8.24: breaking Contact when beginning the Movement/Combat Phase in
     // an enemy ZOC adds 2 CP to the move and counts toward the 8.17 cap.
-    const breakOffCp = breakOffCpForMove(fromControlled, cycleIndex);
+    const breakOffCp = phaseBeginningBreakOffCp(state, unit, fromHexId, cycleIndex);
     if (unit.capability.cpa <= 10 && unit.capability.expendedCp + cost + breakOffCp > unit.capability.cpa * 1.5) {
       return null;
     }
@@ -495,7 +505,9 @@ export class CnaModule implements RulesModule<CNAState> {
     }
     const cost = evaluateHexEntryCp(map, fromHexId, direction, unit, unit.capability.cpa);
     const cycleIndex = movementCombatCycleIndex(state.cursor);
-    const breakOffCp = phaseBeginningBreakOffCp(state, unit, fromHexId, cycleIndex);
+    const movementCycle = ensurePhaseStartContactSnapshot(state, unit.side, cycleIndex);
+    const cycleState = { ...state, movementCycle };
+    const breakOffCp = phaseBeginningBreakOffCp(cycleState, unit, fromHexId, cycleIndex);
     const expenditure = expendCapabilityPoints(unit.capability, cost + breakOffCp);
     const enemySide = otherSide(unit.side);
     const halted = isHexControlledBy(state, toHexId, enemySide) &&
@@ -526,7 +538,16 @@ export class CnaModule implements RulesModule<CNAState> {
         cp: breakOffCp,
       });
     }
-    return { updates: { units }, completeNode: false };
+    const paidMovementCycle = breakOffCp > 0
+      ? markPhaseStartContactPaid(movementCycle, unitId)
+      : movementCycle;
+    return {
+      updates: {
+        units,
+        ...(cycleIndex === 0 ? { movementCycle: paidMovementCycle } : {}),
+      },
+      completeNode: false,
+    };
   }
 
   /**
