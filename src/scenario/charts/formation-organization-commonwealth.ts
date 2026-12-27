@@ -99,7 +99,6 @@ export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[]
     source: chartSource,
   },
   {
-  {
     text: 'Left-01 prints the typo "Organizatino" (for "Organization") and a comma after "Type"; both preserved as printed. Left-02 prints "Organization" without the typo and without a comma after "Type". The echelon marks are printed as small diagonal crosses ("X", "XX") or small vertical bars ("II") above the rectangular frame.',
     source: chartSource,
   },
