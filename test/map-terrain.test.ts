@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 2788);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 2790);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   const pageBySection: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5 };
   for (const record of MAP_TERRAIN_VERIFIED) {
@@ -32,7 +32,7 @@ test('map terrain: base terrain counts match pilot + classifier-auto-accept sets
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
   assert.equal(byBase.get('desert'), 441);
-  assert.equal(byBase.get('clear'), 1796);
+  assert.equal(byBase.get('clear'), 1798);
   assert.equal(byBase.get('salt-marsh'), 32);
   assert.equal(byBase.get('rough'), 30);
   assert.equal(byBase.get('coast'), 19);
@@ -45,7 +45,7 @@ test('map terrain: verification method breakdown', () => {
     byMethod.set(record.verification, (byMethod.get(record.verification) ?? 0) + 1);
   }
   const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
-  assert.equal(visual, 297);
+  assert.equal(visual, 299);
   assert.equal(byMethod.get('classifier-auto-accept'), 2491);
 });
 
@@ -123,6 +123,8 @@ test('map terrain: anchor hexes match their visual verification', () => {
   assert.equal(findHexTerrain('C3419')?.base, 'clear');
   assert.equal(findHexTerrain('C1715')?.base, 'clear');
   assert.equal(findHexTerrain('C1715')?.verification, 'visual-tile');
+  assert.equal(findHexTerrain('C4507')?.base, 'clear');
+  assert.equal(findHexTerrain('C4218')?.base, 'clear');
 });
 
 test('map terrain: city hexes are not yet transcribed and stay absent', () => {

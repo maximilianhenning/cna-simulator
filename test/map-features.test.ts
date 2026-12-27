@@ -65,27 +65,31 @@ const adjacencyRecord = (overrides: Partial<MapAdjacencyRecord> = {}): MapAdjace
   ...overrides,
 });
 
-test('map features: Map C pilot records are sourced, linked, and valid', () => {
+test('map features: reviewed Map C pilot records are sourced, linked, and valid', () => {
   assert.deepEqual(findMapFeatureDataIssues(), []);
-  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.length, 4);
-  assert.equal(MAP_SURFACES_VERIFIED.length, 8);
+  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.length, 2);
+  assert.equal(MAP_SURFACES_VERIFIED.length, 7);
   assert.equal(MAP_FACILITY_SYMBOLS_VERIFIED.length, 0);
   assert.equal(MAP_FEATURES_VERIFIED.hexsides.length, 0);
   assert.equal(MAP_FEATURES_VERIFIED.adjacency.length, 0);
   assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.find(record => record.hexId === 'C0127')?.symbol, 'oasis');
-  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.find(record => record.hexId === 'C4218')?.locationId, null);
+  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.some(record => record.hexId === 'C3618'), false);
+  assert.equal(MAP_LOCATION_SYMBOLS_VERIFIED.some(record => record.hexId === 'C4218'), false);
 });
 
 test('map features: surface presence and connectivity are independent', () => {
   assert.equal(new Set(MAP_SURFACES_VERIFIED.map(record => record.hexId)).size, 6);
   assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.connectedHexIds !== null).length, 1);
-  assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.connectedHexIds === null).length, 7);
+  assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.connectedHexIds === null).length, 6);
   assert.deepEqual(
     MAP_SURFACES_VERIFIED.find(record => record.hexId === 'C4218' && record.surface === 'railroad')?.connectedHexIds,
     ['C4217', 'C4219'],
   );
   assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.hexId === 'C4218').length, 2);
-  assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.hexId === 'C4108').length, 2);
+  assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.hexId === 'C4108').length, 1);
+  assert.equal(MAP_SURFACES_VERIFIED.some(record => record.hexId === 'C3419'), false);
+  assert.equal(MAP_SURFACES_VERIFIED.some(record => record.hexId === 'C4108' && record.surface === 'unfinished-road'), false);
+  assert.equal(MAP_SURFACES_VERIFIED.some(record => record.hexId === 'C0127' && record.surface === 'track'), true);
 });
 
 test('map features: canonical edge IDs are order-independent and reject self-edges', () => {
@@ -94,7 +98,7 @@ test('map features: canonical edge IDs are order-independent and reject self-edg
   assert.throws(() => canonicalHexEdgeId('C0201', 'C0201'), /distinct hexes/);
 });
 
-test('map features: synthetic location and facility validators check registry links and key symbols', () => {
+test('map features: synthetic location and facility validators check registry links without inferring symbol equivalence', () => {
   assert.deepEqual(findMapLocationSymbolDataIssues([locationRecord()]), []);
   assert.match(
     findMapLocationSymbolDataIssues([locationRecord({ hexId: 'C0201' })]).join('\n'),
@@ -102,8 +106,8 @@ test('map features: synthetic location and facility validators check registry li
   );
   assert.deepEqual(findMapFacilitySymbolDataIssues([facilityRecord()]), []);
   assert.match(
-    findMapFacilitySymbolDataIssues([facilityRecord({ symbol: 'flying-boat-basin' })]).join('\n'),
-    /symbol does not match landing-strip/,
+    findMapFacilitySymbolDataIssues([facilityRecord({ hexId: 'C0201' })]).join('\n'),
+    /hex is not assigned to landing-strip:siwa/,
   );
 });
 

@@ -94,23 +94,20 @@ function surface(
 }
 
 export const MAP_LOCATION_SYMBOLS_VERIFIED: readonly MapLocationSymbolRecord[] = deepFreeze([
-  locationSymbol('C0127', 'siwa', 'oasis', 'Blue palm/pool symbol inside printed 0127; neighboring lettering is not treated as target-hex terrain.'),
-  locationSymbol('C3019', 'fort-maddalena', 'village-bir', 'Single solid blue dot inside printed 3019, matching the printed Village/Bir key symbol.'),
-  locationSymbol('C3618', 'sidi-omar', 'village-bir', 'Single solid blue dot inside C3618; the separate upper dot belongs to neighboring C3617 and is not recorded here.'),
-  locationSymbol('C4218', null, 'village-bir', 'Single solid blue dot inside C4218; no Summary of Important Locations linkage is asserted.'),
+  locationSymbol('C0127', 'siwa', 'oasis', 'Direct comparison with the printed key confirms blue palms/pool inside C0127; a clean second read also confirms Clear base.'),
+  locationSymbol('C3019', 'fort-maddalena', 'village-bir', 'Clean second read confirms a single solid blue dot inside printed 3019, matching the Village/Bir key symbol.'),
 ]);
 
 export const MAP_FACILITY_SYMBOLS_VERIFIED: readonly MapFacilitySymbolRecord[] = deepFreeze([]);
 
 export const MAP_SURFACES_VERIFIED: readonly MapSurfaceRecord[] = deepFreeze([
-  surface('C3019', 'track', null, 'Single thick dashed gray line through printed 3019; endpoints are not yet transcribed.'),
-  surface('C3419', 'track', null, 'Single thick dashed segment inside C3419; endpoints and the separate edge railroad remain unresolved.'),
-  surface('C1715', 'track', null, 'Single thick dashed gray line across lower C1715; endpoints are not yet transcribed.'),
-  surface('C4218', 'railroad', ['C4217', 'C4219'], 'Blue cross-tied line through C4218 toward C4217 and C4219.'),
-  surface('C4218', 'track', null, 'Separate single thick dashed line through C4218; endpoints are not yet transcribed.'),
-  surface('C1014', 'track', null, 'Single thick dashed gray track through C1014; endpoints are not yet transcribed.'),
-  surface('C4108', 'unfinished-road', null, 'Double-dashed line through C4108; endpoints are not yet transcribed.'),
-  surface('C4108', 'track', null, 'Separate single thick dashed line through C4108; endpoints are not yet transcribed.'),
+  surface('C0127', 'track', null, 'Direct key comparison confirms a single dashed track through C0127; printed endpoints remain unresolved.'),
+  surface('C3019', 'track', null, 'Clean second read confirms a single heavier long-dashed track through printed 3019; endpoints and a possible separate railroad remain unresolved.'),
+  surface('C1715', 'track', null, 'Clean second read and direct key comparison confirm track segments across C1715; endpoints are not yet transcribed.'),
+  surface('C4218', 'railroad', ['C4217', 'C4219'], 'Clean wide read supports the blue cross-tied railroad through C4218 toward both C4217 and C4219.'),
+  surface('C4218', 'track', null, 'Separate non-cross-tied dashed line through C4218; exact type endpoints remain pending.'),
+  surface('C1014', 'track', null, 'Clean second read confirms single heavier long-dashed track lines through C1014; endpoints are not yet transcribed.'),
+  surface('C4108', 'track', null, 'Direct key comparison confirms track only; the earlier unfinished-road record was removed as unsupported.'),
 ]);
 
 export const MAP_HEXSIDES_VERIFIED: readonly MapHexsideRecord[] = deepFreeze([]);
@@ -178,10 +175,8 @@ export function findMapFacilitySymbolDataIssues(
     if (record.facilityId !== null) {
       const facility = INITIAL_AIR_FACILITIES.find(candidate => candidate.id === record.facilityId);
       if (facility === undefined) issues.push(`${label}: unknown facility registry ID`);
-      else {
-        if (!facility.location.hexes.includes(record.hexId)) issues.push(`${label}: hex is not assigned to ${record.facilityId}`);
-        const expectedSymbol = facility.type === 'airfield' || facility.type === 'landing-strip' ? 'airfield' : facility.type;
-        if (record.symbol !== expectedSymbol) issues.push(`${label}: symbol does not match ${facility.type}`);
+      else if (!facility.location.hexes.includes(record.hexId)) {
+        issues.push(`${label}: hex is not assigned to ${record.facilityId}`);
       }
     }
   }
