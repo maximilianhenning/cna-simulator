@@ -34,6 +34,7 @@ export interface CNAState extends EngineState {
   weather: CNAWeatherState;
   flags: CNAOperationStageFlags;
   movementCycle?: CNAMovementCycleState;
+  breakingOff?: CNABreakingOffState;
   units: Readonly<Record<string, CNAUnitState>>;
   formations: Readonly<Record<string, CNAFormationState>>;
   /** Serializable map datum; null = canonical map data missing (M3 mechanics fail loudly). */
@@ -77,6 +78,24 @@ export interface CNAPhaseStartContactSnapshot {
 
 export interface CNAMovementCycleState {
   phaseStartContact: CNAPhaseStartContactSnapshot | null;
+}
+
+export type CNABreakOffStatus = 'contact' | 'engaged';
+
+export interface CNABreakOffMarker {
+  id: string;
+  status: CNABreakOffStatus;
+  hexId: string;
+  enemyUnitId: string;
+  segmentKey: string;
+  operationStageKey: string;
+  paid: boolean;
+}
+
+export interface CNABreakingOffState {
+  segmentKey: string | null;
+  operationStageKey: string | null;
+  nextMarkerId: number;
 }
 
 /**
@@ -126,6 +145,8 @@ export interface CNAUnitState {
    * field; undefined reads as false. Cleared when the Movement Segment ends.
    */
   hasMovedThisSegment?: boolean;
+  breakOffMarkers?: readonly CNABreakOffMarker[];
+  truckLine?: 'first' | 'second' | 'third' | null;
 }
 
 export type CNAUnitStatus = 'active' | 'disabled' | 'destroyed' | 'surrendered';
@@ -293,6 +314,7 @@ export function validateCNAState(state: Readonly<CNAState>): void {
   validateInitiativeState(state);
   validateWeatherState(state);
   validateMovementCycleState(state);
+  validateBreakingOffState(state);
   validateUnits(state);
   validateAttachmentCycles(state);
   validateFormations(state);
@@ -444,6 +466,66 @@ function validateMovementCycleState(state: Readonly<CNAState>): void {
   }
 }
 
+function validateBreakingOffState(state: Readonly<CNAState>): void {
+  const breakingOff = state.breakingOff;
+  if (breakingOff === undefined) {
+    return;
+  }
+  if (!Number.isSafeInteger(breakingOff.nextMarkerId) || breakingOff.nextMarkerId < 0) {
+    throw new StateInvariantError('breaking-off nextMarkerId must be a non-negative safe integer');
+  }
+  if ((breakingOff.segmentKey === null) !== (breakingOff.operationStageKey === null)) {
+    throw new StateInvariantError('breaking-off segment and Operations Stage keys must both be set or both be null');
+  }
+  for (const key of [breakingOff.segmentKey, breakingOff.operationStageKey]) {
+    if (key !== null && key.length === 0) {
+      throw new StateInvariantError('breaking-off keys must be non-empty when present');
+    }
+  }
+}
+
+function validateUnitBreakOffMarkers(state: Readonly<CNAState>, unit: Readonly<CNAUnitState>): void {
+  if (unit.truckLine !== undefined && unit.truckLine !== null &&
+      !['first', 'second', 'third'].includes(unit.truckLine)) {
+    throw new StateInvariantError(`unit ${unit.id} has invalid truck line ${unit.truckLine}`);
+  }
+  const markerIds = new Set<string>();
+  for (const marker of unit.breakOffMarkers ?? []) {
+    if (marker.id.length === 0 || markerIds.has(marker.id)) {
+      throw new StateInvariantError(`unit ${unit.id} has missing or duplicate break-off marker ID ${marker.id}`);
+    }
+    markerIds.add(marker.id);
+    if (marker.status !== 'contact' && marker.status !== 'engaged') {
+      throw new StateInvariantError(`unit ${unit.id} has invalid break-off marker status ${marker.status}`);
+    }
+    if (!isValidHexId(marker.hexId)) {
+      throw new StateInvariantError(`unit ${unit.id} has invalid break-off marker hex ${marker.hexId}`);
+    }
+    if (marker.segmentKey.length === 0 || marker.operationStageKey.length === 0) {
+      throw new StateInvariantError(`unit ${unit.id} has empty break-off marker keys`);
+    }
+    if (typeof marker.paid !== 'boolean') {
+      throw new StateInvariantError(`unit ${unit.id} break-off marker ${marker.id} paid must be boolean`);
+    }
+    const enemy = state.units[marker.enemyUnitId];
+    if (!enemy || enemy.side === unit.side) {
+      throw new StateInvariantError(`unit ${unit.id} break-off marker ${marker.id} has invalid enemy ${marker.enemyUnitId}`);
+    }
+    const breakingOff = state.breakingOff;
+    if (breakingOff !== undefined && breakingOff.operationStageKey === null && marker.status === 'engaged') {
+      throw new StateInvariantError(`Engaged marker ${marker.id} survived its Operations Stage`);
+    }
+    if (breakingOff !== undefined && breakingOff.operationStageKey !== null &&
+        marker.operationStageKey !== breakingOff.operationStageKey) {
+      throw new StateInvariantError(`break-off marker ${marker.id} belongs to a different Operations Stage`);
+    }
+    if (breakingOff !== undefined && breakingOff.segmentKey !== null && marker.status === 'contact' &&
+        marker.segmentKey !== breakingOff.segmentKey) {
+      throw new StateInvariantError(`Contact marker ${marker.id} belongs to a different Movement Segment`);
+    }
+  }
+}
+
 function validateUnits(state: Readonly<CNAState>): void {
   for (const unit of Object.values(state.units)) {
     if (unit.id.length === 0 || state.units[unit.id] !== unit) {
@@ -509,6 +591,7 @@ function validateUnits(state: Readonly<CNAState>): void {
     if (unit.hasMovedThisSegment !== undefined && typeof unit.hasMovedThisSegment !== 'boolean') {
       throw new StateInvariantError(`unit ${unit.id} hasMovedThisSegment must be boolean when present`);
     }
+    validateUnitBreakOffMarkers(state, unit);
   }
 }
 

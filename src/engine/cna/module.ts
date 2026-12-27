@@ -38,7 +38,7 @@ import {
   nextStageInstanceId,
 } from './phase-graph.js';
 import type { CNAState, CNAUnitState } from './state.js';
-import { applyOperationStageEntryRollover, expendCpForRowEach } from './cp-economy.js';
+import { applyOperationStageEntryRollover, expendCpForRow, expendCpForRowEach } from './cp-economy.js';
 import {
   isEligibleForContinualMovement,
   movementCombatCycleIndex,
@@ -47,8 +47,16 @@ import {
   MOVEMENT_CYCLE_RULE_IDS,
   ensurePhaseStartContactSnapshot,
   markPhaseStartContactPaid,
-  phaseBeginningBreakOffCp,
 } from './movement-cycle.js';
+import {
+  BREAKING_OFF_RULE_IDS,
+  ensureSegmentBreakingOffState,
+  evaluateBreakOffForMove,
+  markSegmentBreakOffPaid,
+  markTruckDetachmentPaid,
+  truckAttachmentBreakOffCp,
+  truckDetachmentBreakOff,
+} from './breaking-off.js';
 import {
   CNA_SETUP_BLOCKERS,
   deriveGraphContext,
@@ -146,6 +154,7 @@ export class CnaModule implements RulesModule<CNAState> {
         combatOccurredThisOperationStage: false,
       },
       movementCycle: { phaseStartContact: null },
+      breakingOff: { segmentKey: null, operationStageKey: null, nextMarkerId: 0 },
       units: {},
       formations: {},
       map: null,
@@ -216,7 +225,7 @@ export class CnaModule implements RulesModule<CNAState> {
         activePlayer,
         movementCombatCycleIndex(cursor),
       );
-      positioned = { ...positioned, movementCycle };
+      positioned = ensureSegmentBreakingOffState({ ...positioned, movementCycle }, activePlayer);
     }
     const nextState: CNAState = {
       ...positioned,
@@ -248,6 +257,7 @@ export class CnaModule implements RulesModule<CNAState> {
       weather: state.weather,
       flags: state.flags,
       movementCycle: state.movementCycle,
+      breakingOff: state.breakingOff,
       units: state.units,
       formations: state.formations,
       setupBlockers: state.setupBlockers,
@@ -389,12 +399,13 @@ export class CnaModule implements RulesModule<CNAState> {
         continue;
       }
       const fromHex = getHex(map, fromHexId);
+      const breakOffCp = evaluateBreakOffForMove(state, unit, fromHexId, cycleIndex).cp;
       for (const direction of HEX_DIRECTIONS) {
         const toHexId = fromHex.neighbors[direction];
         if (toHexId === undefined) {
           continue;
         }
-        const seed = this.tryMoveSeed(state, map, unit, fromHexId, toHexId, direction, actor, cycleIndex);
+        const seed = this.tryMoveSeed(state, map, unit, fromHexId, toHexId, direction, actor, breakOffCp);
         if (seed !== null) {
           seeds.push(seed);
         }
@@ -412,7 +423,7 @@ export class CnaModule implements RulesModule<CNAState> {
     toHexId: string,
     direction: HexDirection,
     actor: Actor,
-    cycleIndex: number,
+    breakOffCp: number,
   ): ActionSeed | null {
     const toHex = getHex(map, toHexId);
     for (const other of Object.values(state.units)) {
@@ -442,9 +453,6 @@ export class CnaModule implements RulesModule<CNAState> {
     const enemySide = otherSide(unit.side);
     const fromControlled = isHexControlledBy(state, fromHexId, enemySide) &&
       !friendlyCombatUnitPresent(state, fromHexId, unit.side, unit.id);
-    // S1 8.24: breaking Contact when beginning the Movement/Combat Phase in
-    // an enemy ZOC adds 2 CP to the move and counts toward the 8.17 cap.
-    const breakOffCp = phaseBeginningBreakOffCp(state, unit, fromHexId, cycleIndex);
     if (unit.capability.cpa <= 10 && unit.capability.expendedCp + cost + breakOffCp > unit.capability.cpa * 1.5) {
       return null;
     }
@@ -505,17 +513,31 @@ export class CnaModule implements RulesModule<CNAState> {
     }
     const cost = evaluateHexEntryCp(map, fromHexId, direction, unit, unit.capability.cpa);
     const cycleIndex = movementCombatCycleIndex(state.cursor);
-    const movementCycle = ensurePhaseStartContactSnapshot(state, unit.side, cycleIndex);
-    const cycleState = { ...state, movementCycle };
-    const breakOffCp = phaseBeginningBreakOffCp(cycleState, unit, fromHexId, cycleIndex);
+    const evaluation = evaluateBreakOffForMove(state, unit, fromHexId, cycleIndex);
+    const breakOffCp = evaluation.cp;
     const expenditure = expendCapabilityPoints(unit.capability, cost + breakOffCp);
     const enemySide = otherSide(unit.side);
     const halted = isHexControlledBy(state, toHexId, enemySide) &&
       !friendlyCombatUnitPresent(state, toHexId, unit.side);
+    let paidState = evaluation.state;
+    if (evaluation.phaseStartCp > 0) {
+      paidState = {
+        ...paidState,
+        movementCycle: markPhaseStartContactPaid(
+          paidState.movementCycle ?? { phaseStartContact: null },
+          unitId,
+        ),
+      };
+    }
+    const segmentTransition = evaluation.segmentCp > 0
+      ? markSegmentBreakOffPaid(paidState, unitId, fromHexId)
+      : { state: paidState, cleared: [] };
+    paidState = segmentTransition.state;
+    const paidUnit = paidState.units[unitId] as CNAUnitState;
     const units = {
-      ...state.units,
+      ...paidState.units,
       [unitId]: {
-        ...unit,
+        ...paidUnit,
         capability: expenditure.state,
         hexId: toHexId,
         haltedByZocThisSegment: halted,
@@ -528,23 +550,37 @@ export class CnaModule implements RulesModule<CNAState> {
       toHexId,
       cp: cost,
       breakOffCp,
+      phaseStartCp: evaluation.phaseStartCp,
+      segmentCp: evaluation.segmentCp,
+      breakOffStatus: evaluation.status,
       disorganizationPointsEarned: expenditure.disorganizationPointsEarned,
       haltedByZoc: halted,
     });
     if (breakOffCp > 0) {
-      context.emit(MOVEMENT_CYCLE_RULE_IDS.breakContactAtPhaseStart, 'movement.break-contact', {
+      const usePhaseStartRule = evaluation.phaseStartCp > 0 && evaluation.phaseStartCp >= evaluation.segmentCp;
+      const ruleId = usePhaseStartRule
+        ? MOVEMENT_CYCLE_RULE_IDS.breakContactAtPhaseStart
+        : evaluation.status === 'engaged' ? BREAKING_OFF_RULE_IDS.engaged : BREAKING_OFF_RULE_IDS.contact;
+      context.emit(ruleId, usePhaseStartRule ? 'movement.break-contact' : 'movement.break-off', {
         unitId,
         fromHexId,
         cp: breakOffCp,
+        phaseStartCp: evaluation.phaseStartCp,
+        segmentCp: evaluation.segmentCp,
+        status: evaluation.status,
       });
     }
-    const paidMovementCycle = breakOffCp > 0
-      ? markPhaseStartContactPaid(movementCycle, unitId)
-      : movementCycle;
+    for (const clearance of segmentTransition.cleared) {
+      context.emit(BREAKING_OFF_RULE_IDS.cleared, 'movement.break-off-cleared', {
+        unitId,
+        ...clearance,
+      });
+    }
     return {
       updates: {
         units,
-        ...(cycleIndex === 0 ? { movementCycle: paidMovementCycle } : {}),
+        ...(paidState.movementCycle !== undefined ? { movementCycle: paidState.movementCycle } : {}),
+        ...(paidState.breakingOff !== undefined ? { breakingOff: paidState.breakingOff } : {}),
       },
       completeNode: false,
     };
@@ -570,6 +606,7 @@ export class CnaModule implements RulesModule<CNAState> {
       if (unit.assignedToUnitId !== null && unit.attachedToUnitId === null) {
         const parent = state.units[unit.assignedToUnitId];
         if (parent && this.sameEffectiveHex(state, unit.id, parent.id)) {
+          truckAttachmentBreakOffCp(state, unit, parent);
           seeds.push({
             ruleId: CNA_MODULE_RULE_IDS.attachAssigned,
             type: 'attach-assigned',
@@ -579,6 +616,10 @@ export class CnaModule implements RulesModule<CNAState> {
         }
       }
       if (unit.attachedToUnitId !== null) {
+        const parent = state.units[unit.attachedToUnitId];
+        if (parent) {
+          truckDetachmentBreakOff(state, unit, parent);
+        }
         seeds.push({
           ruleId: CNA_MODULE_RULE_IDS.detachUnit,
           type: 'detach-unit',
@@ -652,6 +693,7 @@ export class CnaModule implements RulesModule<CNAState> {
     if (!this.sameEffectiveHex(state, unitId, parentUnitId)) {
       throw new StateInvariantError('attach-assigned requires both units in the same hex (19.41)');
     }
+    const breakOffCp = truckAttachmentBreakOffCp(state, unit, parent);
     const expenditure = expendCpForRowEach(state.units, [unitId, parentUnitId], 'attach-assigned-unit');
     const units = { ...expenditure.units };
     units[unitId] = { ...units[unitId] as CNAUnitState, attachedToUnitId: parentUnitId, hexId: null };
@@ -660,6 +702,7 @@ export class CnaModule implements RulesModule<CNAState> {
       parentUnitId,
       cpExpendedEach: expenditure.results.map(result => result.cpExpended),
       disorganizationPointsEach: expenditure.results.map(result => result.disorganizationPointsEarned),
+      breakOffCp,
     } as unknown as JsonObject);
     return { updates: { units }, completeNode: false };
   }
@@ -678,18 +721,72 @@ export class CnaModule implements RulesModule<CNAState> {
       throw new StateInvariantError('detach-unit requires an attached unit');
     }
     const parentUnitId = unit.attachedToUnitId;
+    const parent = state.units[parentUnitId];
+    if (!parent) {
+      throw new StateInvariantError(`detach-unit references unknown parent ${parentUnitId}`);
+    }
     const parentHex = effectiveHexId(state, parentUnitId);
+    const breakOff = truckDetachmentBreakOff(state, unit, parent);
     const expenditure = expendCpForRowEach(state.units, [unitId, parentUnitId], 'detach-unit');
-    const units = { ...expenditure.units };
+    let units = { ...expenditure.units };
+    let breakOffDisorganizationPoints = 0;
+    if (breakOff.cp > 0) {
+      const additional = expendCpForRow(
+        units,
+        unitId,
+        breakOff.status === 'engaged' ? 'disengage' : 'break-contact',
+        {},
+      );
+      if (additional.result.cpExpended !== breakOff.cp) {
+        throw new StateInvariantError(`detach break-off CP mismatch for ${unitId}`);
+      }
+      units = additional.units;
+      breakOffDisorganizationPoints = additional.result.disorganizationPointsEarned;
+    }
     units[unitId] = { ...units[unitId] as CNAUnitState, attachedToUnitId: null, hexId: parentHex };
+    let paidState: CNAState = { ...state, units };
+    let cleared: readonly { side: Side; enemyUnitId: string }[] = [];
+    if (breakOff.cp > 0) {
+      const transition = markTruckDetachmentPaid(paidState, unitId, parentUnitId);
+      paidState = transition.state;
+      cleared = transition.cleared;
+      units = { ...paidState.units };
+    }
     context.emit(CNA_MODULE_RULE_IDS.detachUnit, 'organization.detached', {
       unitId,
       parentUnitId,
       reattachedHexId: parentHex,
       cpExpendedEach: expenditure.results.map(result => result.cpExpended),
       disorganizationPointsEach: expenditure.results.map(result => result.disorganizationPointsEarned),
+      breakOffCp: breakOff.cp,
+      breakOffDisorganizationPoints,
     } as unknown as JsonObject);
-    return { updates: { units }, completeNode: false };
+    if (breakOff.cp > 0) {
+      context.emit(
+        breakOff.status === 'engaged' ? BREAKING_OFF_RULE_IDS.engaged : BREAKING_OFF_RULE_IDS.contact,
+        'movement.break-off',
+        {
+          unitId,
+          parentUnitId,
+          fromHexId: parentHex,
+          cp: breakOff.cp,
+          status: breakOff.status,
+        },
+      );
+    }
+    for (const clearance of cleared) {
+      context.emit(BREAKING_OFF_RULE_IDS.cleared, 'movement.break-off-cleared', {
+        unitId,
+        ...clearance,
+      });
+    }
+    return {
+      updates: {
+        units,
+        ...(paidState.breakingOff !== undefined ? { breakingOff: paidState.breakingOff } : {}),
+      },
+      completeNode: false,
+    };
   }
 
   private mechanicDetermineInitiative(state: Readonly<CNAState>, context: RulesContext): MechanicResult {

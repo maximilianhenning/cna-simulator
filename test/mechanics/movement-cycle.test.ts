@@ -173,15 +173,18 @@ test('8.24 negative: no charge when the source hex is not enemy-controlled', () 
   assert.equal(moved?.data?.breakOffCp, 0);
 });
 
-test('8.24 boundary: no phase-start charge at cycleIndex 1 (segment-beginning break-off 8.15/8.65 is issue #31 scope)', () => {
+test('8.24/8.65 boundary: cycleIndex 1 uses the segment Contact charge instead of the phase-start charge', () => {
   const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
   const state = stateAtMovement([mover, enemyAt('C0301')], LINE, cursorAtCycle(1));
   const seed = moveSeeds(state).find(candidate => candidate.payload.toHexId === 'C0101');
   assert.ok(seed, 'expected the mover to stay eligible at cycleIndex 1 (within two hexes of the enemy)');
   const context = new ScriptedRulesContext([]);
   const next = module_.applyAction(state, toAction(seed), context);
-  assert.equal(next.units.mover?.capability.expendedCp, 2, 'expected no 8.24 phase-start charge at cycleIndex 1');
+  assert.equal(next.units.mover?.capability.expendedCp, 4, 'expected TEC 2 + 8.65 segment Contact 2, with no additional 8.24 charge');
   assert.equal(context.events.some(entry => entry.type === 'movement.break-contact'), false);
+  const segmentEvent = context.events.find(entry => entry.type === 'movement.break-off');
+  assert.equal(segmentEvent?.ruleId, 'cna.8.65');
+  assert.equal(segmentEvent?.data?.cp, 2);
 });
 
 test('8.24 with 10.26: a friendly combat unit in the source hex negates the ZOC, so no break-off charge', () => {
