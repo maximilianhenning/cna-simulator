@@ -40,6 +40,10 @@ import {
 import type { CNAState, CNAUnitState } from './state.js';
 import { applyOperationStageEntryRollover, expendCpForRowEach } from './cp-economy.js';
 import {
+  isEligibleForContinualMovement,
+  movementCombatCycleIndex,
+} from './continual-movement.js';
+import {
   CNA_SETUP_BLOCKERS,
   deriveGraphContext,
   effectiveHexId,
@@ -186,11 +190,16 @@ export class CnaModule implements RulesModule<CNAState> {
     const phase = currentPhaseId(cursor, graphContext);
     const activePlayer = currentActivePlayer(cursor, graphContext);
     let positioned: CNAState = { ...working, cursor, phase, activePlayer };
-    // 8.14/10.23: ZOC halts last only until the next Movement Segment.
-    if (phase === 'movement' && state.phase !== 'movement') {
+    // 8.14/10.23 ZOC halts and 8.23 movement flags last only within one
+    // Movement Segment; clear them when the segment ends (the phase leaves
+    // 'movement'). Segment-ENTRY clearing is unreachable through implemented
+    // actions (no implemented action completes the node preceding the Movement
+    // Segment), so clearing happens at segment exit — equivalent semantics,
+    // since no movement actions exist between segments.
+    if (state.phase === 'movement' && phase !== 'movement') {
       const cleared: Record<string, CNAUnitState> = {};
       for (const [unitId, unit] of Object.entries(positioned.units)) {
-        cleared[unitId] = { ...unit, haltedByZocThisSegment: false };
+        cleared[unitId] = { ...unit, haltedByZocThisSegment: false, hasMovedThisSegment: false };
       }
       positioned = { ...positioned, units: cleared };
     }
@@ -325,13 +334,16 @@ export class CnaModule implements RulesModule<CNAState> {
    * S1 8.11/8.13/8.14/8.17/8.31 movement-segment actions: single-hex moves
    * with TEC cost payment, enemy-occupancy and ZOC restrictions, the 8.17
    * voluntary cap, and destination stacking checks (9.14/9.31), plus a pass
-   * action (flow convention) ending the segment. Unit-class terrain
-   * prohibitions (8.32/8.44/8.45) and ZOC thresholds (10.15) fail loudly when
-   * their counter-characteristics data is missing. Deferred (documented in
-   * docs/mechanics-progress.md): 8.2/8.23 continual-movement cycle rules,
-   * 8.5 reaction, 8.6 breaking-off costs, 8.7 rail, 8.9 trucks, 9.33 road
-   * space, 9.12 HQ stacking values, 10.21c, 10.3 holding off, 8.19 Marble
-   * Arch, weather effects.
+   * action (flow convention) ending the segment. 8.2/8.21/8.23
+   * continual-movement eligibility filters which units may move at all:
+   * unrestricted in the phasing player's first segment of the Movement and
+   * Combat Phase, two-hex-filtered in later segments (continual-movement.ts).
+   * Unit-class terrain prohibitions (8.32/8.44/8.45) and ZOC thresholds
+   * (10.15) fail loudly when their counter-characteristics data is missing.
+   * Deferred (documented in docs/mechanics-progress.md): 8.5 reaction, 8.6
+   * breaking-off costs, 8.7 rail, 8.9 trucks, 9.33 road space, 9.12 HQ
+   * stacking values, 10.21c, 10.3 holding off, 8.19 Marble Arch, weather
+   * effects, the 8.23 Reserve Status exception (18.0).
    */
   private movementSeeds(state: Readonly<CNAState>, actionable: ActionableNode): readonly ActionSeed[] {
     const actor = actionable.actor;
@@ -339,6 +351,7 @@ export class CnaModule implements RulesModule<CNAState> {
       throw new StateInvariantError('movement segment requires a player actor');
     }
     const map = requireMap(state, CNA_MODULE_RULE_IDS.moveUnit);
+    const cycleIndex = movementCombatCycleIndex(state.cursor);
     const seeds: ActionSeed[] = [];
     for (const unit of Object.values(state.units)) {
       if (unit.side !== actor || unit.status !== 'active') {
@@ -348,6 +361,9 @@ export class CnaModule implements RulesModule<CNAState> {
         continue;
       }
       if (unit.capability.cohesionLevel <= DISABLED_COHESION_LEVEL) {
+        continue;
+      }
+      if (!isEligibleForContinualMovement(state, map, unit, cycleIndex)) {
         continue;
       }
       const fromHexId = effectiveHexId(state, unit.id);
@@ -477,6 +493,7 @@ export class CnaModule implements RulesModule<CNAState> {
         capability: expenditure.state,
         hexId: toHexId,
         haltedByZocThisSegment: halted,
+        hasMovedThisSegment: true,
       },
     };
     context.emit(CNA_MODULE_RULE_IDS.movementCost, 'movement.moved', {
