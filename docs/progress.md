@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-27 (base commit `46b5ca2`). This file is the resume point for any
+Last updated: 2026-12-27 (base commit `45fad3c`). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 `docs/map-coordinate-system.md`, and `docs/map-completion-plan.md`. Update it at every commit.
 
@@ -21,7 +21,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Current state
 
-- Tests: 289 Node tests plus 33 script tests passing; typecheck and build clean on
+- Tests: 301 Node tests plus 33 script tests passing; typecheck and build clean on
   2026-12-27. Full `verify:sources` was not run; the pinned S6.10 PDF was hash-verified and targeted map page renders/grids were restored.
 - Canonical data modules: `map-grid.ts` (hex IDs, section registry, numbering
   semantics), `locations.ts` (31-row Summary of Important Locations), `terrain-key.ts`
@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,796 hexes total: **319 visually verified** + **2,477 classifier-auto-accept**
+2,799 hexes total: **330 visually verified** + **2,469 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -54,10 +54,10 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,103 | 255 | 848 | 836 | 1 |
+| C | 1,939 | 1,106 | 266 | 840 | 833 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,796** | **319** | **2,477** | **5,025** | **12** |
+| **Total** | **7,821** | **2,799** | **330** | **2,469** | **5,022** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -105,7 +105,31 @@ regenerate the classifier output and inspect the next 20 remaining candidates in
 columns 06–15. The provisional queue from this batch's output is `C1211`, `C0934`,
 `C1232`, `C1326`, `C0711`, `C0932`, `C1310`, `C0631`, `C0731`, `C0831`, `C0608`,
 `C0928`, `C0609`, `C0732`, `C1407`, `C1417`, `C1409`, `C0730`, `C0832`, `C1313`;
-issue #8 must reselect from the regenerated post-merge output.
+issue #8 regenerated the post-merge output and reselected as recorded below.
+
+### Rough/salt-marsh candidate batch 2 (11 reads, 2026-12-27)
+
+Issue #8 regenerated `C-classified.json` from merged commit `45fad3c` before
+selection. The new output contained 36 rough/salt-marsh predictions in columns
+06–15: 24 were already visually verified, `C0808` was excluded for its documented
+earlier read, and 11 remained eligible. All 11 were selected under the at-most-20
+cap; the batch did not expand into other classes or columns.
+
+- Salt-marsh → Clear (2): `C0932`, `C0631`.
+- Rough → Clear (7): `C0934`, `C1326`, `C0831`, `C0928`, `C0732`, `C1423`, `C1019`.
+- Rough → Desert (1): `C1321`.
+- Salt-marsh → Salt Marsh (1): `C1313`.
+
+Reads used S6.10 PDF 3 contextual crops at ±160 px and 3× upscale, with the
+printed TERRAIN KEY on S6.10 PDF 1. `C1313`, `C1321`, `C1019`, and `C0631`
+received second, wider reads. Eight classifier-auto-accept Clear records were
+upgraded in place and three previously unrecorded hexes were added; no new
+auto-accept records or threshold changes were made.
+
+A post-batch rerank from the edited reference set leaves one new eligible
+candidate, `C1314` (Salt Marsh prediction, ratio 1.095, previously unrecorded).
+The next bounded batch must re-evaluate `C1314` from the post-merge output rather
+than expanding issue #8.
 
 ### Historical visual-count notes (superseded by the manifest above)
 
@@ -281,11 +305,11 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
 3. **Transcribe Map C hexsides and adjacency** as canonical undirected edges
    with explicit directed-side state. Do not infer runtime directions until the
    geometry and reciprocal checks pass.
-4. **Audit the 2,477 classifier-auto-accept records** by map, class, ratio band,
+4. **Audit the 2,469 classifier-auto-accept records** by map, class, ratio band,
    and region using contextual crops. Demote unreliable bands to candidates;
-   do not add more bulk Clear predictions before this audit. Issue #8 is the next
-   bounded Map C columns 06–15 batch after issue #7 merges; use the provisional
-   queue recorded above only after regenerating the post-merge classifier output.
+   do not add more bulk Clear predictions before this audit. The next bounded
+   Map C columns 06–15 follow-up is `C1314`; regenerate the post-merge classifier
+   output before assigning or reading it.
 5. **Finish remaining Map C base terrain**, prioritizing rare classes and
    special/holding-box hexes. Regenerate `npm run map:manifest` after each batch.
 6. **Resolve runtime adaptation explicitly:** runtime `CNAHexState` currently

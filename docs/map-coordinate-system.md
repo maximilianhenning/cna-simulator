@@ -80,7 +80,7 @@ Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
   table as complete map content.
 - Full per-hex transcription of all five maps remains outstanding (Phase 1
   bulk work). As of 2026-12-27 the deterministic working manifest contains 7,821
-  provisional hex IDs and 2,796 base-terrain records (319 visual, 2,477 classifier
+  provisional hex IDs and 2,799 base-terrain records (330 visual, 2,469 classifier
   candidates), plus a second-pass layered Map C feature pilot. Current coverage, open
   evidence issues, and completion gates are in [map-completion-plan.md](map-completion-plan.md).
 
@@ -312,3 +312,25 @@ hexes were added with the same verification method and source. This is a bounded
 candidate audit, not complete-map coverage or independent review. The exact
 provisional next queue and post-merge regeneration requirement are recorded in
 [progress.md](progress.md).
+
+## Contextual candidate audit — Map C columns 06–15, batch 2 (2026-12-27)
+
+Issue #8 regenerated the classifier from merged commit `45fad3c` before selecting
+candidates. Of 36 rough/salt-marsh predictions in the band, 24 were already
+visually verified and `C0808` had a documented earlier read, leaving 11 eligible
+hexes. All 11 were read; the at-most-20 batch was not expanded.
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Salt Marsh | Clear | `C0932`, `C0631` |
+| Rough | Clear | `C0934`, `C1326`, `C0831`, `C0928`, `C0732`, `C1423`, `C1019` |
+| Rough | Desert | `C1321` |
+| Salt Marsh | Salt Marsh | `C1313` |
+
+Source reads used S6.10 PDF 3 crops at ±160 px with 3× upscale and the printed
+TERRAIN KEY on S6.10 PDF 1. `C1313`, `C1321`, `C1019`, and `C0631` were confirmed
+with second, wider contextual reads. Eight classifier-auto-accept Clear records
+were upgraded to `visual-tile`; three previously unrecorded hexes were added.
+A post-batch rerank leaves `C1314` as the next bounded follow-up; regenerate the
+post-merge output before reading it. This remains a bounded audit, not complete-
+map coverage or independent review.
