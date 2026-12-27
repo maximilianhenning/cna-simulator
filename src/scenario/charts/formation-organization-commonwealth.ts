@@ -26,6 +26,7 @@ export interface FormationInlineSymbol {
   printedQuantity: string;
   glyph: FormationGlyph;
   suffix: string | null;
+  observation?: string;
 }
 
 export interface FormationLegendEntry {
@@ -105,6 +106,24 @@ export const FORMATION_LEGEND_ENTRIES: readonly FormationLegendEntry[] = [
     suffix: null,
     printedText: '= Infantry brigade (effectively a battle group): the 18th Australian, 1st Free French, and Polish brigades.',
     inlineSymbols: [],
+    source: chartSource,
+  },
+  {
+    semanticId: 'indian-motor-brigade-group',
+    columnPosition: 7,
+    printedQuantity: '(2)',
+    glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'X' },
+    suffix: null,
+    printedText: '= Infantry brigade (also (2 [inline-1]the 3rd Indian Motor Brigade Group or 161st Indian Motor Brigade Group).',
+    inlineSymbols: [
+      {
+        order: 1,
+        printedQuantity: '(2',
+        glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'X' },
+        suffix: null,
+        observation: 'Printed as "(2" immediately before the inline glyph with no closing parenthesis between the quantity and the glyph; the inline glyph is printed adjacent to the following word "the" with no intervening space. The parenthesis opened by "(also" is closed only once, at "Group)."; preserved as printed.',
+      },
+    ],
     source: chartSource,
   },
 ];

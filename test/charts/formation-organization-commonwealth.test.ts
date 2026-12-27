@@ -63,6 +63,23 @@ const expectedEntries = [
     printedText: '= Infantry brigade (effectively a battle group): the 18th Australian, 1st Free French, and Polish brigades.',
     inlineSymbols: [],
   },
+  {
+    semanticId: 'indian-motor-brigade-group',
+    columnPosition: 7,
+    printedQuantity: '(2)',
+    glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'X' },
+    suffix: null,
+    printedText: '= Infantry brigade (also (2 [inline-1]the 3rd Indian Motor Brigade Group or 161st Indian Motor Brigade Group).',
+    inlineSymbols: [
+      {
+        order: 1,
+        printedQuantity: '(2',
+        glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'X' },
+        suffix: null,
+        observation: 'Printed as "(2" immediately before the inline glyph with no closing parenthesis between the quantity and the glyph; the inline glyph is printed adjacent to the following word "the" with no intervening space. The parenthesis opened by "(also" is closed only once, at "Group)."; preserved as printed.',
+      },
+    ],
+  },
 ] as const;
 
 test('chart 19.31 sources and rule context are exact', () => {
@@ -106,6 +123,22 @@ test('chart 19.31 source notes are source-linked', () => {
   assert.ok(FORMATION_LEGEND_SOURCE_NOTES.length > 0);
   for (const note of FORMATION_LEGEND_SOURCE_NOTES) {
     assert.equal(note.source, FORMATION_ORGANIZATION_COMMONWEALTH_SOURCES.chart);
+  }
+});
+
+test('chart 19.31 inline-symbol ordering matches the printed text tokens (boundary)', () => {
+  for (const entry of FORMATION_LEGEND_ENTRIES) {
+    assert.deepEqual(
+      entry.inlineSymbols.map(symbol => symbol.order),
+      entry.inlineSymbols.map((_, index) => index + 1),
+    );
+    let searchFrom = 0;
+    for (const symbol of entry.inlineSymbols) {
+      const token = `[inline-${symbol.order}]`;
+      const at = entry.printedText.indexOf(token, searchFrom);
+      assert.ok(at >= searchFrom, `${entry.semanticId} prints ${token} in order`);
+      searchFrom = at + token.length;
+    }
   }
 });
 
