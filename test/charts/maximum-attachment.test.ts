@@ -12,8 +12,8 @@ import {
 } from '../../src/scenario/charts/maximum-attachment.js';
 
 const expectedRows = [
-  { side: 'allied', unitType: 'Armor Division (GT 1-67)', printedMaximum: '2 units. 1 Infantry; no Tank.' },
-  { side: 'allied', unitType: 'Armor Division (GT 68+)', printedMaximum: '3 units. 1 Infantry and/or 1 Tank.' },
+  { side: 'allied', unitType: 'Armor Division (GT-1-67)', printedMaximum: '2 units. 1 Infantry; no Tank.' },
+  { side: 'allied', unitType: 'Armor Division (GT 68+ )', printedMaximum: '3 units. 1 Infantry and/or 1 Tank.' },
   { side: 'allied', unitType: 'Infantry Division', printedMaximum: '2 units. 1 Infantry; no Tank.' },
   { side: 'allied', unitType: 'Tank Brigade (GT 1-67)', printedMaximum: '2 units. 1 Infantry; no Tank.' },
   { side: 'allied', unitType: 'Tank Brigade (GT 68+)', printedMaximum: '1 unit. No Tank.' },
@@ -47,7 +47,7 @@ const expectedModifications = [
 const expectedSourceNotes = [
   'All rows, definitions, and the modification note transcribed from S6.4 PDF page 6 (printed page 6), chart [19.5] Maximum Attachment Chart, left column; rule context S1 PDF 30 and S6.1 PDF 30, case 19.5. Chart [39.5] (right column) and [29.61] (bottom) on the same page are out of scope.',
   'The Infantry definition is printed with the spelling \'Machinegune\'; preserved as printed.',
-  'The row label \'Selby Force (GT 13 +)\' is printed with a space before \'+\'; preserved as printed.',
+  'The row labels \'Armor Division (GT-1-67)\', \'Armor Division (GT 68+ )\', and \'Selby Force (GT 13 +)\' preserve the printed GT punctuation and spacing.',
   'The Matruh Garrison and Selby Force maximum cells print no terminal period after the unit count (\'6 units\', \'5 units\'); preserved as printed.',
   'Line-break hyphenations in the definitions and modification note (\'Company-Equivalent\', \'com-ply\') joined per whitespace normalization; all other values verified against the page image.',
 ] as const;
