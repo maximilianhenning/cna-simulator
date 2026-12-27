@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 2800);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 2804);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   const pageBySection: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5 };
   for (const record of MAP_TERRAIN_VERIFIED) {
@@ -31,10 +31,10 @@ test('map terrain: base terrain counts match pilot + classifier-auto-accept sets
   for (const record of MAP_TERRAIN_VERIFIED) {
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
-  assert.equal(byBase.get('desert'), 445);
-  assert.equal(byBase.get('clear'), 1803);
+  assert.equal(byBase.get('desert'), 446);
+  assert.equal(byBase.get('clear'), 1805);
   assert.equal(byBase.get('salt-marsh'), 33);
-  assert.equal(byBase.get('rough'), 30);
+  assert.equal(byBase.get('rough'), 31);
   assert.equal(byBase.get('coast'), 19);
   assert.equal(byBase.get('sea'), 470);
 });
@@ -45,8 +45,8 @@ test('map terrain: verification method breakdown', () => {
     byMethod.set(record.verification, (byMethod.get(record.verification) ?? 0) + 1);
   }
   const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
-  assert.equal(visual, 331);
-  assert.equal(byMethod.get('classifier-auto-accept'), 2469);
+  assert.equal(visual, 343);
+  assert.equal(byMethod.get('classifier-auto-accept'), 2461);
 });
 
 test('map terrain: columns 06–15 rough/salt-marsh candidate batch 1 matches contextual reads', () => {
@@ -114,6 +114,33 @@ test('map terrain: C1314 matches contextual reads', () => {
   assert.equal(record?.source.sourceId, 'S6.10');
   assert.equal(record?.source.pdfPage, 3);
   assert.match(record?.notes ?? '', /neighboring C1313/);
+});
+
+test('map terrain: columns 16–25 rough/salt-marsh candidate batch 1 matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    C2216: 'clear',
+    C1623: 'clear',
+    C2510: 'clear',
+    C1904: 'clear',
+    C2420: 'clear',
+    C2522: 'clear',
+    C2329: 'clear',
+    C1818: 'clear',
+    C2211: 'clear',
+    C1622: 'desert',
+    C2213: 'rough',
+    C2015: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-27', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 3, hexId);
+  }
+  assert.match(findHexTerrain('C2213')?.notes ?? '', /neighboring C2314/);
+  assert.match(findHexTerrain('C2015')?.notes ?? '', /neighboring C2014/);
 });
 
 test('map terrain: column 04 transect is complete', () => {
