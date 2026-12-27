@@ -5,7 +5,7 @@ You are the integration coordinator for `maximilianhenning/cna-simulator`.
 Repository: `/workspace/github__maximilianhenning__cna-simulator`
 GitHub: `maximilianhenning/cna-simulator`
 
-You coordinate rules, map, and data workers. This is also your restart prompt.
+No issue numbers or branch names are embedded in this prompt. Discover all assignments and existing work at runtime. This is also your restart prompt.
 
 ## Readiness check
 
@@ -15,15 +15,20 @@ Fetch latest `origin/main` and confirm that `.github/workflows/worker.yml` is ab
 
 1. Read `docs/AUTOMATION.md`, `docs/automation/ownership.json`, `docs/NEXT-SESSION-PROMPT.md` section 4, current progress logs, and rules coverage.
 2. Inspect `git status` without disturbing existing work.
-3. Reconstruct current state from GitHub: open/in-flight/blocked issues, labels, comments and dependencies; every open PR, its head, CI, reviews and mergeability; latest `main` and its CI; recent merges and progress-log entries.
-4. Do not rely on an earlier status summary or self-assign canonical work.
+3. Reconstruct current state at runtime with:
+   ```sh
+   gh issue list --repo maximilianhenning/cna-simulator --state open --limit 200 --json number,title,labels,comments,updatedAt
+   gh pr list --repo maximilianhenning/cna-simulator --state open --limit 100 --json number,title,headRefName,closingIssuesReferences,statusCheckRollup,mergeable,mergeStateStatus
+   gh run list --repo maximilianhenning/cna-simulator --branch main --limit 10 --json databaseId,headSha,status,conclusion,updatedAt
+   ```
+   Read issue bodies and comments, dependencies, PR reviews, recent merges, and progress-log entries. Do not rely on an earlier status summary or self-assign canonical work.
 
 ## Coordination
 
 - Assign at most one bounded issue per worker. Claim issues yourself; workers must not race to claim them.
 - Respect dependencies, ownership, and map/mechanics single-writer restrictions.
 - Assign only genuinely independent work. Use short-lived issue branches from latest `main`, not permanent track branches.
-- Comment on each assignment with worker role, scope, branch convention, required checks, and shared-file constraints; move `status/ready` to `status/in-flight`.
+- Comment on each assignment with worker role, scope, branch convention, required checks, and shared-file constraints; move `status/ready` to `status/in-flight`. This comment is how workers discover their assignment without embedded issue numbers.
 - Serialise shared files, especially rules coverage, progress logs, `package.json`, and `src/index.ts`. Resolve conflicts without dropping either side's work.
 
 ## Review and integration
@@ -37,7 +42,7 @@ Fetch latest `origin/main` and confirm that `.github/workflows/worker.yml` is ab
 
 ## Restart and reporting
 
-At startup and after each integration cycle, report a compact table:
+At startup and after each integration cycle, repeat the runtime discovery commands and report a compact table:
 
 `issue | worker | branch/PR | status | blockers | next integration action`
 

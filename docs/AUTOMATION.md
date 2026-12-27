@@ -41,9 +41,16 @@ The coordinator follows this assignment protocol:
 4. Comment on the issue with the worker role, bounded scope, branch convention, required checks, and shared-file constraints.
 5. Move the issue from `status/ready` to `status/in-flight`. Workers must not claim issues themselves.
 
-A worker with no clear assignment stops and asks the coordinator. Older progress
-documents may contain legacy self-claiming instructions; this document and the
-coordinator's current assignment take precedence.
+Session prompts contain no embedded issue numbers or branch names. Workers
+discover their current assignment at runtime by querying open issues for their
+track and `status/in-flight`, then reading the latest coordinator assignment
+comment. They locate existing PRs through closing issue references or task
+branches derived from the runtime issue number, and select task policies by
+matching the policy's `issue` field. Zero or multiple matches mean stop and
+notify the coordinator; never guess or self-claim.
+
+Older progress documents may contain legacy self-claiming instructions; this
+document and the coordinator's current assignment take precedence.
 
 ## Status and completion
 
