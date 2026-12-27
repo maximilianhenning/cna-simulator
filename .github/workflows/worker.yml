@@ -1,13 +1,20 @@
 name: worker
 
 on:
+  schedule:
+    - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
       issue_number:
-        description: Issue with a docs/automation/tasks/<number>.json policy
-        required: true
-        default: "3"
+        description: Issue with a docs/automation/tasks/<number>.json policy; leave empty to select the next eligible task
+        required: false
+        default: ""
         type: string
+      dry_run:
+        description: Select and report an eligible task without running the worker
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -15,15 +22,40 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: cna-worker-${{ inputs.issue_number }}
+  group: cna-worker-global
   cancel-in-progress: false
 
 jobs:
+  select:
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.issue_number == '') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      issue: ${{ steps.select.outputs.issue }}
+      summary: ${{ steps.select.outputs.summary }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Select the next eligible task
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/select-next-task.mjs --repo "$GITHUB_REPOSITORY" --policy-dir docs/automation/tasks --ownership docs/automation/ownership.json --output "$GITHUB_OUTPUT"
+
   run:
+    needs: select
+    if: ${{ !inputs.dry_run && ((github.event_name == 'workflow_dispatch' && inputs.issue_number != '') || needs.select.outputs.issue != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      ISSUE_NUMBER: ${{ inputs.issue_number }}
+      ISSUE_NUMBER: ${{ inputs.issue_number || needs.select.outputs.issue }}
       POLICY_DIR: /tmp/cna-worker
     steps:
       - uses: actions/checkout@v4

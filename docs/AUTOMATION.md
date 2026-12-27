@@ -23,12 +23,26 @@ dependents. A PR that fails CI, touches files outside its track, or carries
 
 ## Actions worker pilot
 
-Dispatch `.github/workflows/worker.yml` with an issue number. Each enabled issue
-needs a bounded policy at `docs/automation/tasks/<issue-number>.json` naming its
-mode, branch, allowed, required, and readable paths, source page, commit message,
-and required source markers. Structured-data policies also define the JSON schema,
-expected row counts, output paths, and coverage row. Issue #3 is the initial
-pilot; other issues are not enabled until they receive their own reviewed policy.
+`.github/workflows/worker.yml` runs every 15 minutes and can also be dispatched
+manually. Automatic selection considers only open issues labeled `status/ready`
+with exactly one `track/*` label, no `status/in-flight`, `status/blocked`, or
+`needs-human` label, and a valid reviewed policy at
+`docs/automation/tasks/<issue-number>.json`. The policy issue and track must
+match the GitHub issue, and every `depends/<n>` label and `depends-on: #n` body
+dependency must be closed. Eligible tasks are ordered by high, normal, then low
+priority, with ascending issue number breaking ties. One global concurrency
+group allows only one selector/worker run at a time. If nothing is eligible, the
+selector succeeds and the worker skips; this is a safe no-op, not a failure.
+
+Manual dispatch accepts an optional explicit issue number for compatibility with
+the pilot. Leaving it empty selects the next eligible task, and `dry_run` reports
+the selection without starting the worker. Each enabled issue needs a bounded
+policy naming its mode, branch, allowed, required, and readable paths, source
+page, commit message, and required source markers. Structured-data policies also
+define the JSON schema, expected row counts, output paths, and coverage row.
+Issue #3 is the initial pilot; other issues are not enabled until they receive
+their own reviewed policy. Adding the remaining issues to the board does not
+enable them for automatic selection.
 
 The workflow copies the policy, validator, and generator to runner-local storage
 before the agent starts. It pins `mistral-vibe==3.2.9`, uses headless `ask`
