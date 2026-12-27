@@ -1,0 +1,439 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import type { CNAHexState, CNAState, CNAUnitState, CNAMapState, HexDirection } from '../../src/index.js';
+import { CnaModule } from '../../src/engine/cna/module.js';
+import type { PhaseCursor } from '../../src/engine/cna/phase-graph.js';
+import { MissingCanonicalDataError } from '../../src/engine/cna/state.js';
+import {
+  BREAKING_OFF_RULE_IDS,
+  clearEngagedMarkersAtOperationStageEnd,
+  ensureSegmentBreakingOffState,
+  placeEngagedMarker,
+  segmentBreakOffCharge,
+  truckAttachmentBreakOffCp,
+  truckDetachmentBreakOff,
+} from '../../src/engine/cna/breaking-off.js';
+import { resolveCpCost } from '../../src/engine/cna/cp-economy.js';
+import { getCpCostRow } from '../../src/scenario/cp-costs.js';
+import {
+  cursorAt,
+  makeCnaState,
+  ScriptedRulesContext,
+  toAction,
+} from '../cna-fixtures.js';
+
+/**
+ * Synthetic fixtures for S1 8.6 and 15.81. Maps, units, cursors, and marker
+ * placements are synthetic; the mechanics and CP values are canonical.
+ * S1 PDF 14-15/24/96 and S6.1 PDF 14-15 were visually checked. No official
+ * rules example attaches to these cases, so no golden example is applicable.
+ */
+
+const module_ = new CnaModule();
+
+function syntheticUnit(overrides: Partial<CNAUnitState> = {}): CNAUnitState {
+  return {
+    id: 'synthetic-unit',
+    side: 'axis',
+    label: 'Synthetic Unit (synthetic fixture)',
+    hexId: 'C0101',
+    assignedToUnitId: null,
+    attachedToUnitId: null,
+    capability: { cpa: 8, expendedCp: 0, cohesionLevel: 0 },
+    stackingPoints: 1,
+    motorized: false,
+    engineer: false,
+    conductingTraining: false,
+    rawDefensiveCaPoints: 12,
+    combatUnit: true,
+    haltedByZocThisSegment: false,
+    status: 'active',
+    ...overrides,
+  };
+}
+
+function hex(hexId: string, overrides: Partial<CNAHexState> = {}): CNAHexState {
+  return {
+    hexId,
+    baseTerrain: 'clear',
+    surface: null,
+    hexsides: {},
+    neighbors: {},
+    minefield: null,
+    fortificationLevel: null,
+    ...overrides,
+  };
+}
+
+function makeMap(
+  specs: Record<string, Partial<CNAHexState>>,
+  links: readonly (readonly [string, HexDirection, string, HexDirection])[],
+): CNAMapState {
+  const hexes: Record<string, CNAHexState> = {};
+  for (const [hexId, spec] of Object.entries(specs)) {
+    hexes[hexId] = hex(hexId, spec);
+  }
+  for (const [a, dirA, b, dirB] of links) {
+    const hexA = hexes[a];
+    const hexB = hexes[b];
+    assert.ok(hexA && hexB, `link endpoint missing: ${a} ${b}`);
+    hexA.neighbors = { ...hexA.neighbors, [dirA]: b };
+    hexB.neighbors = { ...hexB.neighbors, [dirB]: a };
+  }
+  return { hexes };
+}
+
+const LINE = makeMap(
+  { C0101: {}, C0201: {}, C0301: {} },
+  [
+    ['C0101', 'N', 'C0201', 'S'],
+    ['C0201', 'N', 'C0301', 'S'],
+  ],
+);
+
+const LINE_FOUR = makeMap(
+  { C0101: {}, C0201: {}, C0301: {}, C0401: {} },
+  [
+    ['C0101', 'N', 'C0201', 'S'],
+    ['C0201', 'N', 'C0301', 'S'],
+    ['C0301', 'N', 'C0401', 'S'],
+  ],
+);
+
+const CROSS = makeMap(
+  { C0101: {}, C0201: {}, C0301: {}, C0401: {} },
+  [
+    ['C0201', 'N', 'C0101', 'S'],
+    ['C0201', 'S', 'C0301', 'N'],
+    ['C0201', 'SE', 'C0401', 'NW'],
+  ],
+);
+
+function cursorAtCycle(cycleIndex: number, swapIndex = 0, childIndex = 0): PhaseCursor {
+  return {
+    stageInstanceId: 'first-operations-stage',
+    path: [
+      { nodeId: 'first-operations-stage', childIndex: 7, swapIndex: 0, cycleIndex: 0, completedChildren: [] },
+      { nodeId: 'movement-combat', childIndex, swapIndex, cycleIndex, completedChildren: [] },
+    ],
+  };
+}
+
+function stateAtMovement(
+  units: CNAUnitState[],
+  map: CNAMapState,
+  cursor: PhaseCursor = cursorAt('first-operations-stage', 7),
+): CNAState {
+  const record: Record<string, CNAUnitState> = {};
+  for (const unit of units) {
+    record[unit.id] = unit;
+  }
+  return makeCnaState(module_, {
+    cursor,
+    initiative: {
+      context: {
+        rommelOnGameMaps: false,
+        germanLandCombatUnitsOnGameMaps: false,
+        rommelInGermanyThisTurn: false,
+        sources: [{ sourceId: 'S1', pdfPage: 78, reference: '60.31 (synthetic fixture)' }],
+      },
+      determination: { turn: 1, winner: 'axis', ratings: { axis: 1, commonwealth: 3 }, rounds: [], predetermined: true },
+    },
+    operationStageOrder: { playerA: 'axis', playerB: 'commonwealth' },
+    units: record,
+    map,
+  });
+}
+
+function moveSeeds(state: CNAState) {
+  return module_.listLegalActions(state).filter(seed => seed.ruleId === 'cna.8.11');
+}
+
+function enemyAt(hexId: string, overrides: Partial<CNAUnitState> = {}): CNAUnitState {
+  return syntheticUnit({
+    id: `enemy-${hexId}`,
+    side: 'commonwealth',
+    hexId,
+    stackingPoints: 2,
+    ...overrides,
+  });
+}
+
+test('8.62/8.65/8.67: segment Contact costs 2 CP once and clears after the last friendly breaks off', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const enemy = enemyAt('C0301');
+  const initial = stateAtMovement([mover, enemy], LINE, cursorAtCycle(1));
+  const ensured = ensureSegmentBreakingOffState(initial, 'axis');
+  assert.equal(ensured.units.mover?.breakOffMarkers?.[0]?.status, 'contact');
+  const seed = moveSeeds(ensured).find(candidate => candidate.payload.unitId === 'mover' && candidate.payload.toHexId === 'C0101');
+  assert.ok(seed);
+  const context = new ScriptedRulesContext([]);
+  const next = module_.applyAction(ensured, toAction(seed), context);
+  assert.equal(next.units.mover?.capability.expendedCp, 4);
+  const charge = context.events.find(entry => entry.type === 'movement.break-off');
+  assert.equal(charge?.ruleId, BREAKING_OFF_RULE_IDS.contact);
+  assert.equal(charge?.data?.cp, 2);
+  const cleared = context.events.filter(entry => entry.type === 'movement.break-off-cleared');
+  assert.equal(cleared.length, 1);
+  assert.equal(cleared[0]?.ruleId, BREAKING_OFF_RULE_IDS.cleared);
+  assert.equal(cleared[0]?.data?.enemyUnitId, enemy.id);
+  assert.deepEqual(next.units.mover?.breakOffMarkers ?? [], []);
+  assert.doesNotThrow(() => module_.validateState(next));
+});
+
+test('8.62/8.68 negative: no segment-start Contact away from enemy ZOC and no new marker after moving', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0101' });
+  const state = stateAtMovement([mover, enemyAt('C0301')], LINE, cursorAtCycle(1));
+  const seed = moveSeeds(state).find(candidate => candidate.payload.unitId === 'mover' && candidate.payload.toHexId === 'C0201');
+  assert.ok(seed);
+  const context = new ScriptedRulesContext([]);
+  const next = module_.applyAction(state, toAction(seed), context);
+  assert.equal(next.units.mover?.capability.expendedCp, 2);
+  assert.equal(context.events.some(entry => entry.type === 'movement.break-off'), false);
+  assert.deepEqual(next.units.mover?.breakOffMarkers ?? [], []);
+});
+
+test('8.68: non-combat units are not marked and missing classification fails loudly', () => {
+  const nonCombat = syntheticUnit({ id: 'noncombat', hexId: 'C0201', combatUnit: false });
+  const nonCombatState = stateAtMovement([nonCombat, enemyAt('C0301')], LINE, cursorAtCycle(1));
+  const ensured = ensureSegmentBreakingOffState(nonCombatState, 'axis');
+  assert.deepEqual(ensured.units.noncombat?.breakOffMarkers ?? [], []);
+  const seed = moveSeeds(ensured).find(candidate => candidate.payload.unitId === 'noncombat' && candidate.payload.toHexId === 'C0101');
+  assert.ok(seed);
+  const next = module_.applyAction(ensured, toAction(seed), new ScriptedRulesContext([]));
+  assert.equal(next.units.noncombat?.capability.expendedCp, 2);
+
+  const unknown = syntheticUnit({ id: 'unknown', hexId: 'C0201', combatUnit: null });
+  const unknownState = stateAtMovement([unknown, enemyAt('C0301')], LINE, cursorAtCycle(1));
+  assert.throws(
+    () => ensureSegmentBreakingOffState(unknownState, 'axis'),
+    (error: unknown) => error instanceof MissingCanonicalDataError && error.dataId === 'counter-characteristics',
+  );
+});
+
+test('8.63/8.66: Engaged costs 4 CP even without enemy ZOC', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const enemy = enemyAt('C0401');
+  const initial = stateAtMovement([mover, enemy], LINE_FOUR, cursorAtCycle(1));
+  const placed = placeEngagedMarker(initial, 'C0201', 'axis', enemy.id);
+  assert.equal(placed.units.mover?.breakOffMarkers?.[0]?.status, 'engaged');
+  const seed = moveSeeds(placed).find(candidate => candidate.payload.unitId === 'mover' && candidate.payload.toHexId === 'C0101');
+  assert.ok(seed);
+  const context = new ScriptedRulesContext([]);
+  const next = module_.applyAction(placed, toAction(seed), context);
+  assert.equal(next.units.mover?.capability.expendedCp, 6);
+  const charge = context.events.find(entry => entry.type === 'movement.break-off');
+  assert.equal(charge?.ruleId, BREAKING_OFF_RULE_IDS.engaged);
+  assert.equal(charge?.data?.cp, 4);
+  assert.equal(context.events.some(entry => entry.type === 'movement.break-off-cleared'), true);
+});
+
+test('8.68: units entering a hex later do not inherit its Engaged marker', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const friend = syntheticUnit({ id: 'friend', hexId: 'C0101' });
+  const enemy = enemyAt('C0401');
+  const initial = stateAtMovement([mover, friend, enemy], LINE_FOUR, cursorAtCycle(0));
+  const placed = placeEngagedMarker(initial, 'C0201', 'axis', enemy.id);
+  assert.deepEqual(placed.units.friend?.breakOffMarkers ?? [], []);
+  const friendSeed = moveSeeds(placed).find(candidate => candidate.payload.unitId === 'friend' && candidate.payload.toHexId === 'C0201');
+  assert.ok(friendSeed);
+  const friendContext = new ScriptedRulesContext([]);
+  const afterFriend = module_.applyAction(placed, toAction(friendSeed), friendContext);
+  assert.equal(afterFriend.units.friend?.capability.expendedCp, 2);
+  assert.equal(friendContext.events.some(entry => entry.type === 'movement.break-off'), false);
+  assert.deepEqual(afterFriend.units.friend?.breakOffMarkers ?? [], []);
+
+  const moverSeed = moveSeeds(afterFriend).find(candidate => candidate.payload.unitId === 'mover' && candidate.payload.toHexId === 'C0101');
+  assert.ok(moverSeed);
+  const moverContext = new ScriptedRulesContext([]);
+  const afterMover = module_.applyAction(afterFriend, toAction(moverSeed), moverContext);
+  assert.equal(afterMover.units.mover?.capability.expendedCp, 6);
+  assert.equal(moverContext.events.find(entry => entry.type === 'movement.break-off')?.ruleId, BREAKING_OFF_RULE_IDS.engaged);
+});
+
+test('8.67: a shared Engaged relationship clears only after every affected friendly unit pays', () => {
+  const first = syntheticUnit({ id: 'first', hexId: 'C0201' });
+  const second = syntheticUnit({ id: 'second', hexId: 'C0201' });
+  const enemy = enemyAt('C0401');
+  const initial = stateAtMovement([first, second, enemy], LINE_FOUR, cursorAtCycle(1));
+  const placed = placeEngagedMarker(initial, 'C0201', 'axis', enemy.id);
+  assert.equal(placed.units.first?.breakOffMarkers?.[0]?.id, placed.units.second?.breakOffMarkers?.[0]?.id);
+
+  const firstSeed = moveSeeds(placed).find(candidate => candidate.payload.unitId === 'first' && candidate.payload.toHexId === 'C0101');
+  assert.ok(firstSeed);
+  const firstContext = new ScriptedRulesContext([]);
+  const afterFirst = module_.applyAction(placed, toAction(firstSeed), firstContext);
+  assert.equal(afterFirst.units.first?.capability.expendedCp, 6);
+  assert.equal(afterFirst.units.second?.breakOffMarkers?.[0]?.paid, false);
+  assert.equal(firstContext.events.some(entry => entry.type === 'movement.break-off-cleared'), false);
+
+  const secondSeed = moveSeeds(afterFirst).find(candidate => candidate.payload.unitId === 'second' && candidate.payload.toHexId === 'C0301');
+  assert.ok(secondSeed);
+  const secondContext = new ScriptedRulesContext([]);
+  const afterSecond = module_.applyAction(afterFirst, toAction(secondSeed), secondContext);
+  assert.equal(afterSecond.units.second?.capability.expendedCp, 6);
+  assert.equal(secondContext.events.filter(entry => entry.type === 'movement.break-off-cleared').length, 1);
+  assert.deepEqual(afterSecond.units.first?.breakOffMarkers ?? [], []);
+  assert.deepEqual(afterSecond.units.second?.breakOffMarkers ?? [], []);
+});
+
+test('8.65: multiple enemy Contacts require one 2 CP payment, not one payment per enemy', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const state = stateAtMovement([mover, enemyAt('C0101'), enemyAt('C0301')], CROSS, cursorAtCycle(1));
+  const ensured = ensureSegmentBreakingOffState(state, 'axis');
+  assert.equal(ensured.units.mover?.breakOffMarkers?.length, 2);
+  const seed = moveSeeds(ensured).find(candidate => candidate.payload.unitId === 'mover' && candidate.payload.toHexId === 'C0401');
+  assert.ok(seed);
+  const context = new ScriptedRulesContext([]);
+  const next = module_.applyAction(ensured, toAction(seed), context);
+  assert.equal(next.units.mover?.capability.expendedCp, 4);
+  assert.equal(context.events.filter(entry => entry.type === 'movement.break-off').length, 1);
+  assert.equal(context.events.filter(entry => entry.type === 'movement.break-off-cleared').length, 2);
+});
+
+test('8.15/8.17: segment break-off counts toward the voluntary cap boundary', () => {
+  const exact = syntheticUnit({
+    id: 'exact',
+    hexId: 'C0201',
+    capability: { cpa: 8, expendedCp: 8, cohesionLevel: -1 },
+  });
+  const exactState = stateAtMovement([exact, enemyAt('C0301')], LINE, cursorAtCycle(1));
+  assert.ok(moveSeeds(exactState).some(candidate => candidate.payload.unitId === 'exact' && candidate.payload.toHexId === 'C0101'));
+
+  const over = syntheticUnit({
+    id: 'over',
+    hexId: 'C0201',
+    capability: { cpa: 8, expendedCp: 8.5, cohesionLevel: -1 },
+  });
+  const overState = stateAtMovement([over, enemyAt('C0301')], LINE, cursorAtCycle(1));
+  assert.equal(moveSeeds(overState).some(candidate => candidate.payload.unitId === 'over'), false);
+});
+
+test('15.81: Engaged markers clear at Operations Stage end while old Contact awaits segment replacement', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const enemy = enemyAt('C0301');
+  const initial = stateAtMovement([mover, enemy], LINE, cursorAtCycle(1));
+  const contact = ensureSegmentBreakingOffState(initial, 'axis');
+  const engaged = placeEngagedMarker(contact, 'C0201', 'axis', enemy.id);
+  const transition = clearEngagedMarkersAtOperationStageEnd(engaged);
+  assert.equal(transition.cleared.length, 1);
+  assert.equal(transition.cleared[0]?.enemyUnitId, enemy.id);
+  assert.equal(transition.state.breakingOff?.segmentKey, null);
+  assert.equal(transition.state.breakingOff?.operationStageKey, null);
+  assert.deepEqual(transition.state.units.mover?.breakOffMarkers?.map(marker => marker.status), ['contact']);
+  assert.doesNotThrow(() => module_.validateState(transition.state));
+});
+
+test('8.64 invariant: an unpaid marker cannot be carried to a different hex', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const enemy = enemyAt('C0401');
+  const initial = stateAtMovement([mover, enemy], LINE_FOUR, cursorAtCycle(1));
+  const placed = placeEngagedMarker(initial, 'C0201', 'axis', enemy.id);
+  const invalid = {
+    ...placed,
+    units: { ...placed.units, mover: { ...placed.units.mover as CNAUnitState, hexId: 'C0101' } },
+  };
+  assert.throws(
+    () => segmentBreakOffCharge(invalid, invalid.units.mover as CNAUnitState, 'C0101'),
+    /moved with unpaid break-off marker/,
+  );
+});
+
+test('6.3/8.65/8.66: chart rows retain canonical costs and case sources', () => {
+  const contact = getCpCostRow('break-contact');
+  const engaged = getCpCostRow('disengage');
+  assert.equal(resolveCpCost(contact.cost, { cpa: 8 }), 2);
+  assert.equal(resolveCpCost(engaged.cost, { cpa: 8 }), 4);
+  assert.ok(contact.additionalSources.some(source => source.reference === '8.65'));
+  assert.ok(engaged.additionalSources.some(source => source.reference === '8.66'));
+  assert.ok(contact.additionalSources.some(source => source.reference === '8.15'));
+  assert.ok(engaged.additionalSources.some(source => source.reference === '8.15'));
+});
+
+test('8.64: First Line truck detachment pays normal detach CP plus Contact break-off and does not pay again on movement', () => {
+  const parent = syntheticUnit({ id: 'parent', hexId: 'C0201', stackingPoints: 2 });
+  const truck = syntheticUnit({
+    id: 'truck',
+    hexId: null,
+    assignedToUnitId: 'parent',
+    attachedToUnitId: 'parent',
+    truckLine: 'first',
+    combatUnit: false,
+    stackingPoints: 0,
+  });
+  const initial = stateAtMovement([parent, truck, enemyAt('C0301')], LINE, cursorAtCycle(1));
+  const ensured = ensureSegmentBreakingOffState(initial, 'axis');
+  const detach = module_.listLegalActions(ensured).find(seed =>
+    seed.ruleId === 'cna.6.3.detach-unit' && seed.payload.unitId === 'truck');
+  assert.ok(detach, 'expected the First Line truck detachment action under 8.64');
+  const detachContext = new ScriptedRulesContext([]);
+  const detached = module_.applyAction(ensured, toAction(detach), detachContext);
+  assert.equal(detached.units.truck?.attachedToUnitId, null);
+  assert.equal(detached.units.truck?.hexId, 'C0201');
+  assert.equal(detached.units.truck?.capability.expendedCp, 3, 'expected detach 1 + Contact 2');
+  assert.equal(detached.units.parent?.capability.expendedCp, 1);
+  assert.equal(detachContext.events.find(entry => entry.type === 'organization.detached')?.data?.breakOffCp, 2);
+  assert.equal(detachContext.events.find(entry => entry.type === 'movement.break-off')?.ruleId, BREAKING_OFF_RULE_IDS.contact);
+  assert.equal(detached.units.truck?.breakOffMarkers?.[0]?.paid, true);
+  assert.equal(detached.units.parent?.breakOffMarkers?.[0]?.paid, false);
+
+  const move = moveSeeds(detached).find(candidate => candidate.payload.unitId === 'truck' && candidate.payload.toHexId === 'C0101');
+  assert.ok(move);
+  const moveContext = new ScriptedRulesContext([]);
+  const moved = module_.applyAction(detached, toAction(move), moveContext);
+  assert.equal(moved.units.truck?.capability.expendedCp, 5, 'expected only TEC 2 after the paid detachment');
+  assert.equal(moveContext.events.some(entry => entry.type === 'movement.break-off'), false);
+});
+
+test('8.64: missing truck-line classification fails loudly for a Contacted parent', () => {
+  const parent = syntheticUnit({ id: 'parent', hexId: 'C0201', stackingPoints: 2 });
+  const truck = syntheticUnit({
+    id: 'truck',
+    hexId: null,
+    attachedToUnitId: 'parent',
+    combatUnit: false,
+    stackingPoints: 0,
+  });
+  const initial = stateAtMovement([parent, truck, enemyAt('C0301')], LINE, cursorAtCycle(1));
+  const ensured = ensureSegmentBreakingOffState(initial, 'axis');
+  assert.throws(
+    () => module_.listLegalActions(ensured),
+    (error: unknown) => error instanceof MissingCanonicalDataError && error.dataId === 'truck-line-classification',
+  );
+});
+
+test('8.64: Second/Third Line attachment adds no CP and Engaged First Line detachment costs 4 CP', () => {
+  const parent = syntheticUnit({ id: 'parent', hexId: 'C0201', stackingPoints: 2 });
+  const secondLine = syntheticUnit({
+    id: 'second-line',
+    hexId: 'C0201',
+    assignedToUnitId: 'parent',
+    truckLine: 'second',
+    combatUnit: false,
+    stackingPoints: 0,
+  });
+  const firstLine = syntheticUnit({
+    id: 'first-line',
+    hexId: null,
+    attachedToUnitId: 'parent',
+    truckLine: 'first',
+    combatUnit: false,
+    stackingPoints: 0,
+  });
+  const enemy = enemyAt('C0401');
+  const initial = stateAtMovement([parent, secondLine, firstLine, enemy], LINE_FOUR, cursorAtCycle(1));
+  const placed = placeEngagedMarker(initial, 'C0201', 'axis', enemy.id);
+  const placedParent = placed.units.parent as CNAUnitState;
+  const placedFirstLine = placed.units['first-line'] as CNAUnitState;
+  assert.equal(truckAttachmentBreakOffCp(placed, secondLine, placedParent), 0);
+  assert.equal(truckDetachmentBreakOff(placed, placedFirstLine, placedParent).cp, 4);
+
+  const unknown = { ...secondLine, id: 'unknown' };
+  delete unknown.truckLine;
+  const withUnknown = { ...placed, units: { ...placed.units, unknown } };
+  assert.throws(
+    () => truckAttachmentBreakOffCp(withUnknown, unknown, placedParent),
+    (error: unknown) => error instanceof MissingCanonicalDataError && error.dataId === 'truck-line-classification',
+  );
+});
