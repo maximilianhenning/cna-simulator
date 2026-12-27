@@ -10,22 +10,34 @@
     ".github/workflows/ci.yml",
     ".github/PULL_REQUEST_TEMPLATE.md"
   ],
-  "map": [
+  "map-shared": [
     "src/scenario/map-terrain.ts",
     "src/scenario/map-terrain/types.ts",
+    "src/scenario/map-features.ts",
     "src/scenario/map-grid.ts",
     "src/scenario/terrain-key.ts",
     "src/scenario/locations.ts",
+    "src/scenario/map-manifest.ts",
     "test/map-terrain.test.ts",
+    "test/map-features.test.ts",
     "test/map-grid.test.ts",
     "test/terrain-key.test.ts",
     "test/locations.test.ts",
+    "test/map-manifest.test.ts",
     "docs/map-coordinate-system.md",
     "docs/progress.md",
     "scripts/hash-hex-tiles.py",
     "scripts/make-hex-contact-sheet.py",
     "scripts/sample-hex-colors.py",
-    "scripts/extract-map-grid.mjs"
+    "scripts/extract-map-grid.mjs",
+    "scripts/build-map-manifest.mjs"
+  ],
+  "map": [
+    "src/scenario/map-terrain/section-a.ts",
+    "src/scenario/map-terrain/section-b.ts",
+    "src/scenario/map-terrain/section-c.ts",
+    "src/scenario/map-terrain/section-d.ts",
+    "src/scenario/map-terrain/section-e.ts"
   ],
   "map-section-a": [
     "src/scenario/map-terrain/section-a.ts"
