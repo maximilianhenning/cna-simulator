@@ -152,6 +152,24 @@ test('chart 19.31 left-column entries match the bounded transcription', () => {
   }
 });
 
+test('chart 19.31 bounded scope is complete: nine left-column entries plus the schema', () => {
+  assert.equal(FORMATION_LEGEND_ENTRIES.length, 9);
+  assert.deepEqual(
+    FORMATION_LEGEND_ENTRIES.map(entry => entry.semanticId),
+    [
+      'armored-division',
+      'armored-brigade',
+      'tank-battalion',
+      'infantry-division',
+      'support-group',
+      'infantry-brigade-battle-group',
+      'indian-motor-brigade-group',
+      'allied-infantry-brigade',
+      'infantry-battalion',
+    ],
+  );
+});
+
 test('chart 19.31 column positions are contiguous from 1 (boundary)', () => {
   assert.deepEqual(
     FORMATION_LEGEND_ENTRIES.map(entry => entry.columnPosition),
