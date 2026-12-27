@@ -87,6 +87,16 @@ export const FORMATION_LEGEND_ENTRIES: readonly FormationLegendEntry[] = [
     inlineSymbols: [],
     source: chartSource,
   },
+  {
+    semanticId: 'support-group',
+    columnPosition: 5,
+    printedQuantity: '(2)',
+    glyph: { frame: 'rectangle', inner: 'crossed-box-with-two-midline-dots', echelonMark: 'X' },
+    suffix: null,
+    printedText: '= Support Group, Organization Type I, II, or III depending upon the time period. Technically, the formation’s name was changed to Motor Brigade Group after Game-Turn 70. However, the counter symbol has been retained so as to avoid confusion with the “other” Commonwealth Motor Brigade Group, which was simply a motorized infantry brigade.',
+    inlineSymbols: [],
+    source: chartSource,
+  },
 ];
 
 export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[] = [
@@ -104,6 +114,10 @@ export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[]
   },
   {
     text: 'The printed left-04 (Infantry division) glyph appears identical to left-01 (Armored division) in this printing at every zoom level checked: quantity "(5)", "XX" echelon mark, rectangular frame, hollow-capsule inner symbol. The main table on the same page instead distinguishes armored-division rows (capsule inner symbol) from the infantry-division row (crossed-box inner symbol). Both legend entries are transcribed with distinct semantic IDs and the identical recorded glyph shape; the discrepancy is escalated to the coordinator in the PR body and issue comment rather than silently resolved, and a duplicate-printing cross-check against S1 (cnab5) is recorded as a handoff.',
+    source: chartSource,
+  },
+  {
+    text: 'Left-05 (Support Group) prints a rectangular frame with a corner-to-corner diagonal cross plus two small ring/dot marks on the horizontal midline (recorded as crossed-box-with-two-midline-dots), distinct from the plain crossed-box glyphs of left-06 through left-09. Its text prints a curly apostrophe in "formation’s", curly double quotes around "other", and the hyphenated form "Game-Turn 70"; all preserved as printed.',
     source: chartSource,
   },
 ];

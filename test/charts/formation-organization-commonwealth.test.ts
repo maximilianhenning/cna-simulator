@@ -45,6 +45,15 @@ const expectedEntries = [
     printedText: '= Infantry division.',
     inlineSymbols: [],
   },
+  {
+    semanticId: 'support-group',
+    columnPosition: 5,
+    printedQuantity: '(2)',
+    glyph: { frame: 'rectangle', inner: 'crossed-box-with-two-midline-dots', echelonMark: 'X' },
+    suffix: null,
+    printedText: '= Support Group, Organization Type I, II, or III depending upon the time period. Technically, the formation’s name was changed to Motor Brigade Group after Game-Turn 70. However, the counter symbol has been retained so as to avoid confusion with the “other” Commonwealth Motor Brigade Group, which was simply a motorized infantry brigade.',
+    inlineSymbols: [],
+  },
 ] as const;
 
 test('chart 19.31 sources and rule context are exact', () => {
