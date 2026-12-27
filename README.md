@@ -26,6 +26,7 @@ npm run build
 - [Engine architecture and current boundaries](docs/architecture.md)
 - [Autonomous batch metrics and limitations](docs/balance-reporting.md)
 - [Map coordinate system and transcription conventions](docs/map-coordinate-system.md)
+- [Map completion plan and current manifest](docs/map-completion-plan.md)
 - [Progress and resume state](docs/progress.md)
 - [Self-contained continuation prompt for new sessions](docs/NEXT-SESSION-PROMPT.md)
 
