@@ -9,6 +9,7 @@ import {
   BREAKING_OFF_RULE_IDS,
   clearEngagedMarkersAtOperationStageEnd,
   ensureSegmentBreakingOffState,
+  evaluateBreakOffForMove,
   markTruckDetachmentPaid,
   placeEngagedMarker,
   segmentBreakOffCharge,
@@ -291,6 +292,33 @@ test('8.65: multiple enemy Contacts require one 2 CP payment, not one payment pe
   assert.equal(next.units.mover?.capability.expendedCp, 4);
   assert.equal(context.events.filter(entry => entry.type === 'movement.break-off').length, 1);
   assert.equal(context.events.filter(entry => entry.type === 'movement.break-off-cleared').length, 2);
+});
+
+test('8.15/8.24/8.64-8.66 boundary: cycle-0 phase Contact and segment Engaged use max, not sum', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const contactEnemy = enemyAt('C0301', { id: 'contact-enemy' });
+  const engagedEnemy = enemyAt('C0401', { id: 'engaged-enemy' });
+  const initial = stateAtMovement([mover, contactEnemy, engagedEnemy], LINE_FOUR, cursorAtCycle(0));
+  const placed = placeEngagedMarker(initial, 'C0201', 'axis', engagedEnemy.id);
+  const evaluation = evaluateBreakOffForMove(placed, placed.units.mover as CNAUnitState, 'C0201', 0);
+  assert.equal(evaluation.phaseStartCp, 2);
+  assert.equal(evaluation.segmentCp, 4);
+  assert.equal(evaluation.cp, 4, 'expected one Engaged break-off payment, not 2 + 4 CP');
+
+  const seed = moveSeeds(placed).find(candidate => candidate.payload.unitId === 'mover' && candidate.payload.toHexId === 'C0101');
+  assert.ok(seed);
+  const context = new ScriptedRulesContext([]);
+  const next = module_.applyAction(placed, toAction(seed), context);
+  assert.equal(next.units.mover?.capability.expendedCp, 6, 'expected TEC 2 + break-off 4; additive break-off would total 8');
+  const moved = context.events.find(entry => entry.type === 'movement.moved');
+  assert.equal(moved?.data?.phaseStartCp, 2);
+  assert.equal(moved?.data?.segmentCp, 4);
+  assert.equal(moved?.data?.breakOffCp, 4);
+  const charge = context.events.find(entry => entry.type === 'movement.break-off');
+  assert.equal(charge?.ruleId, BREAKING_OFF_RULE_IDS.engaged);
+  assert.equal(charge?.data?.cp, 4);
+  assert.ok(next.movementCycle?.phaseStartContact?.paidUnitIds.includes('mover'));
+  assert.deepEqual(next.units.mover?.breakOffMarkers ?? [], []);
 });
 
 test('8.15/8.17: segment break-off counts toward the voluntary cap boundary', () => {

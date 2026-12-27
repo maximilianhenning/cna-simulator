@@ -10,6 +10,7 @@ After issue #29 (8.2/8.21/8.23 continual movement): 272/272 tests, typecheck cle
 After issue #30 (8.22/8.24/8.25 movement-cycle decisions): 280/280 tests, typecheck clean.
 After issue #30 review resolution: 299/299 Node tests + 33/33 script tests, typecheck clean.
 After issue #31 checkpoint: 317/317 Node tests + 33/33 script tests, typecheck clean; PR #84 CI passed.
+After issue #31 review checkpoint: 319/319 Node tests + 33/33 script tests, typecheck and build clean; final policy validation remains blocked only by the unapproved test path.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -245,18 +246,25 @@ What is now engine-integrated (code + tests + coverage entries):
     break-off CP. Optional `truckLine` state is validated; undefined
     classification fails loudly with
     `MissingCanonicalDataError('truck-line-classification')` when 8.64 applies.
-  - Fifteen new synthetic tests cover positive, negative, boundary, group
-    clearing, placement, truck, and invariant behavior; the approved #30
-    cycleIndex-1 test now expects TEC 2 + segment Contact 2 and no second 8.24
-    charge. S1 PDF 14/15/16/24/96 and S6.1 PDF 14–15 were visually checked;
-    PDF 16 supplies 8.97 timing context and has no 8.6 continuation. No official
-    example attaches, so no golden example is applicable. Current total: 317
-    Node + 33 script tests, typecheck clean, PR #84 CI green.
-  - Delivery blocker: the approved update to
-    `test/mechanics/movement-cycle.test.ts` is not yet in policy #31's
-    `allowedPaths` on `main`, so final worker validation awaits the coordinator's
-    policy-file synchronization. Reaction (#32), Retreat Before Assault, and
-    Assault CRT integration were not expanded.
+  - Sixteen new synthetic tests cover positive, negative, boundary, group
+    clearing, placement, truck, and invariant behavior. The cycle-0 boundary
+    combines preserved phase-start Contact (2 CP) with segment Engaged (4 CP)
+    and pins the current max interpretation at one 4 CP break-off payment,
+    not an additive 6 CP. The approved #30 cycleIndex-1 test now expects TEC
+    2 + segment Contact 2 and no second 8.24 charge. S1 PDF 14/15/16/24/96
+    and S6.1 PDF 14–15 were visually checked; PDF 16 supplies 8.97 timing
+    context and has no 8.6 continuation. No official example attaches, so no
+    golden example is applicable. Current local total: 319 Node + 33 script
+    tests, typecheck and build clean; fresh PR CI is pending for this checkpoint.
+  - Delivery blockers: (1) the coordinator must confirm whether the directly
+    referenced 15.81 expiry remains in #31 or moves to a follow-up; (2) the
+    max-versus-sum composition is a documented project interpretation, not an
+    explicit printed formula, and needs confirmation/formal SI; (3) policy #31
+    on `main` still lacks the conversationally approved
+    `test/mechanics/movement-cycle.test.ts` path and the PDF 24/96 source
+    entries needed by the current implementation. Final validation therefore
+    remains blocked. Reaction (#32), Retreat Before Assault, and Assault CRT
+    integration were not expanded.
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 
@@ -387,12 +395,18 @@ What is now engine-integrated (code + tests + coverage entries):
     Contact, 8.22 decision plumbing, and 8.25 sequence encoding remain in #30/
     PR #69. Blocked combat-dependent work was split to #72/#73/#74 and the
     closing keyword was removed; no blocked segment is bypassed.
-21. **Phase-start and segment break-off are one obligation, not additive**
-    (2026-12-27, issue #31): when 8.24 and 8.15/8.65 apply to the same move,
-    `evaluateBreakOffForMove` uses the maximum applicable CP charge and marks
-    both records paid. This preserves the #30 phase-start regression while
-    adding later-segment Contact/Engaged behavior without charging 4 CP for a
-    single 2 CP Contact obligation.
+21. **Phase-start and segment break-off composition needs confirmation**
+    (2026-12-27, issue #31 review): S1 8.15 prints 2 CP for Contact **or** 4 CP
+    for Engaged; 8.24 uses the same break-Contact/Engaged payment wording;
+    8.64 says a unit may not move until it has paid the cost to break off;
+    8.65/8.66 state the respective costs; and 8.67 describes the status ending
+    when all affected friendly units break off. None explicitly prints a
+    `Math.max` formula or says two simultaneous references are additive. The
+    current project interpretation therefore treats them as one break-off at
+    the higher applicable status, marks both records paid, and has a cycle-0
+    Contact-plus-Engaged regression proving 4 CP rather than 2 + 4 CP. This is
+    not presented as an explicit canonical formula; coordinator confirmation
+    and a formal SI entry remain required before completion.
 22. **Marker state is placement-scoped (2026-12-27, issue #31):** shared marker
     IDs link units affected by one placement, while paid flags remain per unit.
     Contact markers are replaced on each new segment; Engaged markers persist
@@ -406,11 +420,19 @@ What is now engine-integrated (code + tests + coverage entries):
     Second/Third Line attachment adds no break-off CP. The 8.18/8.97 timing
     rules are preserved, so no independent movement detachment is generated.
     No truck class is inferred from labels, motorization, or attachment alone.
-24. **Policy amendment checkpoint (2026-12-27, issue #31):** the coordinator
-    approved updating the obsolete #30 cycleIndex-1 test in conversation, but
-    `docs/automation/tasks/31.json` on `main` did not yet contain that path at
-    the checkpoint. PR #84 therefore remains without a closing keyword until
-    the policy file and final validator are synchronized.
+24. **Scope evidence and policy amendment checkpoint (2026-12-27, issue #31
+    review):** the user selected **Allow test update** in conversation for the
+    obsolete #30 cycleIndex-1 expectation; no public GitHub approval URL was
+    created, so the coordinator must serialize that approval in policy #31.
+    S1 PDF 15 places First/Second/Third Line truck attach/detach CP behavior
+    explicitly inside 8.64, under the 8.6 Breaking Off heading. S1 PDF 15
+    8.61 also says “see also Case 15.81,” and PDF 24 places Engaged-marker
+    removal at Operations Stage end, but issue #31 says “case 8.6 only” and
+    lists only PDF 14–16 plus chart 6.3. The 15.81 expiry is therefore
+    retained provisionally while the coordinator confirms inclusion or splits
+    it. Policy #31 on `main` still needs the approved test path and, for the
+    current scope, PDF 24 and chart 6.3/PDF 96 source entries. PR #84 remains
+    without a closing keyword.
 
 ## Blocked on missing canonical data (exact names)
 
@@ -440,12 +462,15 @@ by walking the full canonical path.
 ## Next actions
 
 1. **M3 remainder via the issue board (docs/AUTOMATION.md):** issues #29 and
-   #30 are merged. **#31/PR #84** contains the 8.6 implementation and 14 new
-   synthetic tests; its exact delivery blocker is the approved
-   `test/mechanics/movement-cycle.test.ts` path missing from policy #31 on
-   `main`. The coordinator’s next action is to synchronize that policy file,
-   then review PR #84 and resolve #31 so **#32 (8.5 reaction movement)** can
-   unblock, followed by **#33 (8.7 rail)**, **#34 (8.9 trucks and 8.18/8.97 timing)**, **#35 (9.33
+   #30 are merged. **#31/PR #84** contains the 8.6 implementation and 16 new
+   synthetic tests, merged through `main` at `da7545a` with all shared log
+   entries preserved. The coordinator’s next actions are to (1) confirm or
+   split the 15.81 expiry scope, (2) confirm and formally record the max-versus-
+   sum composition interpretation, and (3) serialize the approved #30 test path
+   plus the confirmed PDF 24/96 sources in policy #31. The worker will then rerun
+   final validation and fresh CI before review; #31 remains blocked and #32 is
+   unassigned. After #31 resolves, the recorded queue is **#32 (8.5 reaction)**,
+   **#33 (8.7 rail)**, **#34 (8.9 trucks and 8.18/8.97 timing)**, **#35 (9.33
    road space)**, **#36 (8.19 Marble Arch)**, and **#37 (weather effects)**.
    Follow-ups #72/#73/#74 remain blocked as recorded. For #32, preserve
    pending-reaction state + non-phasing actor actions, waive break-off CP under
