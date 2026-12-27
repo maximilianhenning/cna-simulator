@@ -255,7 +255,7 @@ What is now engine-integrated (code + tests + coverage entries):
     and S6.1 PDF 14–15 were visually checked; PDF 16 supplies 8.97 timing
     context and has no 8.6 continuation. No official example attaches, so no
     golden example is applicable. Current local total: 319 Node + 33 script
-    tests, typecheck and build clean; fresh PR CI is pending for this checkpoint.
+    tests, typecheck and build clean; PR CI run 52129381449 passed on 6ff5657.
   - Delivery blockers: (1) the coordinator must confirm whether the directly
     referenced 15.81 expiry remains in #31 or moves to a follow-up; (2) the
     max-versus-sum composition is a documented project interpretation, not an
