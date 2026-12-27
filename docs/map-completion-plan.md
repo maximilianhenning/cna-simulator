@@ -1,6 +1,6 @@
 # Map completion plan and current manifest
 
-Last updated: 2026-12-27 (issue #8 candidate batch 2).
+Last updated: 2026-12-27 (issue #82, C1314 single-hex verification).
 
 ## Status semantics
 
@@ -26,10 +26,10 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,106 | 266 | 840 | 833 | 1 |
+| C | 1,939 | 1,107 | 267 | 840 | 832 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,799** | **330** | **2,469** | **5,022** | **12** |
+| **Total** | **7,821** | **2,800** | **331** | **2,469** | **5,021** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
