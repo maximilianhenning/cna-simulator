@@ -194,7 +194,8 @@ function completeFrame(
     }
     if (decision?.cycleContinue !== false) {
       throw new StateInvariantError(
-        `segment-cycle node '${node.id}' requires an explicit cycleContinue decision`,
+        `segment-cycle node '${node.id}' requires an explicit cycleContinue decision ` +
+        `(S1 8.22, rule ID cna.8.22: the Phasing Player decides whether the Movement/Combat cycle repeats)`,
       );
     }
   }
