@@ -33,6 +33,7 @@ export interface CNAState extends EngineState {
   operationStageOrder: OperationStageOrder | null;
   weather: CNAWeatherState;
   flags: CNAOperationStageFlags;
+  movementCycle?: CNAMovementCycleState;
   units: Readonly<Record<string, CNAUnitState>>;
   formations: Readonly<Record<string, CNAFormationState>>;
   /** Serializable map datum; null = canonical map data missing (M3 mechanics fail loudly). */
@@ -66,6 +67,16 @@ export function currentWeather(state: Readonly<CNAState>): WeatherDetermination 
 export interface CNAOperationStageFlags {
   landSupportMissionsAssigned: boolean;
   combatOccurredThisOperationStage: boolean;
+}
+
+export interface CNAPhaseStartContactSnapshot {
+  phaseKey: string;
+  contactByUnitId: Readonly<Record<string, boolean>>;
+  paidUnitIds: readonly string[];
+}
+
+export interface CNAMovementCycleState {
+  phaseStartContact: CNAPhaseStartContactSnapshot | null;
 }
 
 /**
@@ -281,6 +292,7 @@ export function validateCNAState(state: Readonly<CNAState>): void {
   validateOperationStagePosition(state);
   validateInitiativeState(state);
   validateWeatherState(state);
+  validateMovementCycleState(state);
   validateUnits(state);
   validateAttachmentCycles(state);
   validateFormations(state);
@@ -399,6 +411,37 @@ function validateWeatherState(state: Readonly<CNAState>): void {
     seen.add(key);
   }
   currentWeather(state);
+}
+
+function validateMovementCycleState(state: Readonly<CNAState>): void {
+  if (state.movementCycle === undefined) {
+    return;
+  }
+  const snapshot = state.movementCycle.phaseStartContact;
+  if (snapshot === null) {
+    return;
+  }
+  if (snapshot.phaseKey.length === 0) {
+    throw new StateInvariantError('phase-start Contact snapshot requires a non-empty phase key');
+  }
+  for (const [unitId, contact] of Object.entries(snapshot.contactByUnitId)) {
+    if (!state.units[unitId]) {
+      throw new StateInvariantError(`phase-start Contact snapshot references unknown unit ${unitId}`);
+    }
+    if (typeof contact !== 'boolean') {
+      throw new StateInvariantError(`phase-start Contact for unit ${unitId} must be boolean`);
+    }
+  }
+  const paid = new Set<string>();
+  for (const unitId of snapshot.paidUnitIds) {
+    if (paid.has(unitId)) {
+      throw new StateInvariantError(`duplicate phase-start Contact payment for unit ${unitId}`);
+    }
+    paid.add(unitId);
+    if (snapshot.contactByUnitId[unitId] !== true) {
+      throw new StateInvariantError(`phase-start Contact payment for unit ${unitId} has no recorded Contact`);
+    }
+  }
 }
 
 function validateUnits(state: Readonly<CNAState>): void {
