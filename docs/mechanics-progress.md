@@ -11,6 +11,7 @@ After issue #30 (8.22/8.24/8.25 movement-cycle decisions): 280/280 tests, typech
 After issue #30 review resolution: 299/299 Node tests + 33/33 script tests, typecheck clean.
 After issue #31 checkpoint: 317/317 Node tests + 33/33 script tests, typecheck clean; PR #84 CI passed.
 After issue #31 review checkpoint: 319/319 Node tests + 33/33 script tests, typecheck and build clean; final policy validation remains blocked only by the unapproved test path.
+After issue #31 SI-016/scope cleanup: 318/318 Node tests + 33/33 script tests, typecheck and build clean; final worker validator passed all 9 changed paths; fresh CI is tracked in PR #84.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -227,17 +228,20 @@ What is now engine-integrated (code + tests + coverage entries):
   Contact is placed at segment start from current enemy ZOC and 10.26 negation;
   only combat units present at placement are affected, and later arrivals do
   not inherit markers (8.62/8.68). `evaluateBreakOffForMove` is shared by legal
-  generation and payment and takes the maximum of the 8.24 phase-start and 8.6
-  segment obligations, preventing double-charging while preserving the 8.17 cap.
+  generation and payment and applies the SI-016 higher-cost-only project ruling
+  to the 8.24 phase-start and 8.6 segment obligations, preventing additive
+  double-charging while preserving the 8.17 cap.
   Contact pays the chart's 2 CP row; explicit Engaged markers pay 4 CP even
   without ZOC (8.65/8.66). Payment marks every pending relationship for the
   mover, and 8.67 clears an enemy relationship only after all affected friendly
   units have paid. Unpaid movement with a marker at a different hex fails loudly.
   - Engaged markers are explicit state, not invented combat results: Assault CRT
     creation remains with #66 and 8.24-specific provenance with #73. They persist
-    across segments in the same Operations Stage and are removed at its end under
-    15.81; the pure expiry transition is tested, while an implemented end-to-end
-    stage crossing remains unavailable.
+    across segments in the same Operations Stage. Operations Stage expiry is
+    outside #31 and deferred to [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89);
+    no expiry transition or stage-boundary event wiring is included. Existing
+    key invariants fail loudly on stale cross-stage markers rather than silently
+    applying them.
   - First Line truck detachment pays the normal detach row plus Contact/Engaged
     break-off only through an already-legal action and records paid marker IDs
     so a subsequent move is not charged again. No independent movement
@@ -246,25 +250,21 @@ What is now engine-integrated (code + tests + coverage entries):
     break-off CP. Optional `truckLine` state is validated; undefined
     classification fails loudly with
     `MissingCanonicalDataError('truck-line-classification')` when 8.64 applies.
-  - Sixteen new synthetic tests cover positive, negative, boundary, group
-    clearing, placement, truck, and invariant behavior. The cycle-0 boundary
-    combines preserved phase-start Contact (2 CP) with segment Engaged (4 CP)
-    and pins the current max interpretation at one 4 CP break-off payment,
-    not an additive 6 CP. The approved #30 cycleIndex-1 test now expects TEC
-    2 + segment Contact 2 and no second 8.24 charge. S1 PDF 14/15/16/24/96
-    and S6.1 PDF 14–15 were visually checked; PDF 16 supplies 8.97 timing
-    context and has no 8.6 continuation. No official example attaches, so no
-    golden example is applicable. Current local total: 319 Node + 33 script
-    tests, typecheck and build clean; PR CI run 52129381449 passed on 6ff5657.
-  - Delivery blockers: (1) the coordinator must confirm whether the directly
-    referenced 15.81 expiry remains in #31 or moves to a follow-up; (2) the
-    max-versus-sum composition is a documented project interpretation, not an
-    explicit printed formula, and needs confirmation/formal SI; (3) policy #31
-    on `main` still lacks the conversationally approved
-    `test/mechanics/movement-cycle.test.ts` path and the PDF 24/96 source
-    entries needed by the current implementation. Final validation therefore
-    remains blocked. Reaction (#32), Retreat Before Assault, and Assault CRT
-    integration were not expanded.
+  - Fifteen new synthetic tests cover positive, negative, boundary, group
+    clearing, placement, truck, and invariant behavior. The SI-016 cycle-0
+    boundary combines preserved phase-start Contact (2 CP) with segment Engaged
+    (4 CP) and pins the user-directed higher-cost-only ruling at one 4 CP
+    break-off payment, not an additive 6 CP. The approved #30 cycleIndex-1 test
+    now expects TEC 2 + segment Contact 2 and no second 8.24 charge. S1 PDF
+    14/15/16/96 and S6.1 PDF 14–15 were visually checked; PDF 16 supplies 8.97
+    timing context and has no 8.6 continuation. No official example attaches,
+    so no golden example is applicable.
+  - Scope/ruling status: SI-016 and the amended policy merged on `main` at
+    `974c048`. The Operations Stage expiry implementation, test, and implemented
+    coverage were removed and deferred to [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89).
+    Final worker validation passed all 9 changed paths; fresh CI is tracked in
+    PR #84. Reaction (#32), Retreat Before Assault, and Assault CRT integration
+    were not expanded.
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 
@@ -395,24 +395,22 @@ What is now engine-integrated (code + tests + coverage entries):
     Contact, 8.22 decision plumbing, and 8.25 sequence encoding remain in #30/
     PR #69. Blocked combat-dependent work was split to #72/#73/#74 and the
     closing keyword was removed; no blocked segment is bypassed.
-21. **Phase-start and segment break-off composition needs confirmation**
-    (2026-12-27, issue #31 review): S1 8.15 prints 2 CP for Contact **or** 4 CP
-    for Engaged; 8.24 uses the same break-Contact/Engaged payment wording;
-    8.64 says a unit may not move until it has paid the cost to break off;
-    8.65/8.66 state the respective costs; and 8.67 describes the status ending
-    when all affected friendly units break off. None explicitly prints a
-    `Math.max` formula or says two simultaneous references are additive. The
-    current project interpretation therefore treats them as one break-off at
-    the higher applicable status, marks both records paid, and has a cycle-0
-    Contact-plus-Engaged regression proving 4 CP rather than 2 + 4 CP. This is
-    not presented as an explicit canonical formula; coordinator confirmation
-    and a formal SI entry remain required before completion.
+21. **Phase-start and segment break-off use SI-016 higher cost only**
+    (2026-12-27, issue #31): after duplicate-printing and community research
+    found no explicit formula or consensus, the user selected **Higher cost
+    only**. SI-016 records one break-off obligation at the higher applicable
+    cost: `max(2, 4) = 4 CP`, not `2 + 4 = 6 CP`; Contact/Contact remains 2 CP
+    and Engaged/Engaged remains 4 CP. `evaluateBreakOffForMove` implements that
+    ruling and marks both records paid, while the cycle-0 Contact-plus-Engaged
+    regression pins 4 CP rather than 6 CP. This is an explicit project
+    interpretation, not official errata; the printed CP values are unchanged.
 22. **Marker state is placement-scoped (2026-12-27, issue #31):** shared marker
     IDs link units affected by one placement, while paid flags remain per unit.
     Contact markers are replaced on each new segment; Engaged markers persist
-    within their Operations Stage and are removed at its end (15.81). Later
-    arrivals receive no existing marker (8.68), and an unpaid marker carried to
-    another hex is an invariant failure rather than a silently waived charge.
+    within their Operations Stage, with expiry deferred to issue #89. Later
+    arrivals receive no existing marker (8.68), an unpaid marker carried to
+    another hex is an invariant failure, and stale cross-stage markers fail
+    loudly rather than being silently applied.
 23. **Truck classification is explicit (2026-12-27, issue #31):** `truckLine:
     null` means confirmed non-truck; undefined means classification is missing
     and fails loudly when 8.64 applies. The 6.3 detach row and the applicable
@@ -420,19 +418,15 @@ What is now engine-integrated (code + tests + coverage entries):
     Second/Third Line attachment adds no break-off CP. The 8.18/8.97 timing
     rules are preserved, so no independent movement detachment is generated.
     No truck class is inferred from labels, motorization, or attachment alone.
-24. **Scope evidence and policy amendment checkpoint (2026-12-27, issue #31
-    review):** the user selected **Allow test update** in conversation for the
-    obsolete #30 cycleIndex-1 expectation; no public GitHub approval URL was
-    created, so the coordinator must serialize that approval in policy #31.
-    S1 PDF 15 places First/Second/Third Line truck attach/detach CP behavior
-    explicitly inside 8.64, under the 8.6 Breaking Off heading. S1 PDF 15
-    8.61 also says “see also Case 15.81,” and PDF 24 places Engaged-marker
-    removal at Operations Stage end, but issue #31 says “case 8.6 only” and
-    lists only PDF 14–16 plus chart 6.3. The 15.81 expiry is therefore
-    retained provisionally while the coordinator confirms inclusion or splits
-    it. Policy #31 on `main` still needs the approved test path and, for the
-    current scope, PDF 24 and chart 6.3/PDF 96 source entries. PR #84 remains
-    without a closing keyword.
+24. **Scope and policy resolved (2026-12-27, issue #31):** the coordinator
+    confirmed that 8.64 truck behavior remains under #31 and split Operations
+    Stage Engaged-marker expiry into [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89).
+    The expiry code, test, and implemented documentation were removed from
+    PR #84. The user’s **Higher cost only** ruling is recorded as SI-016.
+    Policy #31 at `974c048` now allows the approved
+    `test/mechanics/movement-cycle.test.ts` update and adds chart 6.3/PDF 96;
+    PDF 24 is deliberately excluded. PR #84 links issue #89 and remains a draft;
+    final worker validation passed and fresh CI is tracked there.
 
 ## Blocked on missing canonical data (exact names)
 
@@ -462,20 +456,20 @@ by walking the full canonical path.
 ## Next actions
 
 1. **M3 remainder via the issue board (docs/AUTOMATION.md):** issues #29 and
-   #30 are merged. **#31/PR #84** contains the 8.6 implementation and 16 new
-   synthetic tests, merged through `main` at `da7545a` with all shared log
-   entries preserved. The coordinator’s next actions are to (1) confirm or
-   split the 15.81 expiry scope, (2) confirm and formally record the max-versus-
-   sum composition interpretation, and (3) serialize the approved #30 test path
-   plus the confirmed PDF 24/96 sources in policy #31. The worker will then rerun
-   final validation and fresh CI before review; #31 remains blocked and #32 is
+   #30 are merged. **#31/PR #84** contains the bounded 8.6 implementation and
+   15 new synthetic tests, merged through `main` at `974c048` with all shared
+   log entries preserved. SI-016 resolves simultaneous CP composition, and
+   [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89)
+   owns Operations Stage Engaged-marker expiry. Final worker validation passed;
+   fresh CI is tracked in PR #84 before the worker requests coordinator review.
+   #31 remains in-flight/blocked until that checkpoint and #32 remains
    unassigned. After #31 resolves, the recorded queue is **#32 (8.5 reaction)**,
    **#33 (8.7 rail)**, **#34 (8.9 trucks and 8.18/8.97 timing)**, **#35 (9.33
-   road space)**, **#36 (8.19 Marble Arch)**, and **#37 (weather effects)**.
-   Follow-ups #72/#73/#74 remain blocked as recorded. For #32, preserve
-   pending-reaction state + non-phasing actor actions, waive break-off CP under
-   8.52, and enforce the 8.53d prohibition for units in combat or Engaged;
-   8.53b/8.54 still need classification data.
+   road space)**, **#36 (8.19 Marble Arch)**, and **#37 (weather effects)**. Issue #89 remains
+   blocked by #31; follow-ups #72/#73/#74 remain blocked as recorded. For #32,
+   preserve pending-reaction state + non-phasing actor actions, waive break-off
+   CP under 8.52, and enforce the 8.53d prohibition for units in combat or
+   Engaged; 8.53b/8.54 still need classification data.
 2. **Counter characteristics transcription** (unit-class data) to convert
    the loud 'counter-characteristics' failures (8.32/8.44/8.45 prohibitions,
    10.15 ZOC threshold, 10.26 negation) into evaluable checks, and the

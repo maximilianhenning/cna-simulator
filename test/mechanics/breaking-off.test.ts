@@ -7,7 +7,6 @@ import type { PhaseCursor } from '../../src/engine/cna/phase-graph.js';
 import { MissingCanonicalDataError } from '../../src/engine/cna/state.js';
 import {
   BREAKING_OFF_RULE_IDS,
-  clearEngagedMarkersAtOperationStageEnd,
   ensureSegmentBreakingOffState,
   evaluateBreakOffForMove,
   markTruckDetachmentPaid,
@@ -26,10 +25,11 @@ import {
 } from '../cna-fixtures.js';
 
 /**
- * Synthetic fixtures for S1 8.6 and 15.81. Maps, units, cursors, and marker
- * placements are synthetic; the mechanics and CP values are canonical.
- * S1 PDF 14-15/24/96 and S6.1 PDF 14-15 were visually checked. No official
- * rules example attaches to these cases, so no golden example is applicable.
+ * Synthetic fixtures for S1 8.6. Maps, units, cursors, and marker placements
+ * are synthetic; printed mechanics and CP values are canonical, while
+ * simultaneous-obligation composition follows the SI-016 project ruling.
+ * S1 PDF 14-15/96 and S6.1 PDF 14-15 were visually checked. No official rules
+ * example attaches to these cases, so no golden example is applicable.
  */
 
 const module_ = new CnaModule();
@@ -294,7 +294,7 @@ test('8.65: multiple enemy Contacts require one 2 CP payment, not one payment pe
   assert.equal(context.events.filter(entry => entry.type === 'movement.break-off-cleared').length, 2);
 });
 
-test('8.15/8.24/8.64-8.66 boundary: cycle-0 phase Contact and segment Engaged use max, not sum', () => {
+test('SI-016/8.15/8.24/8.64-8.66 boundary: cycle-0 phase Contact and segment Engaged use higher cost only', () => {
   const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
   const contactEnemy = enemyAt('C0301', { id: 'contact-enemy' });
   const engagedEnemy = enemyAt('C0401', { id: 'engaged-enemy' });
@@ -337,21 +337,6 @@ test('8.15/8.17: segment break-off counts toward the voluntary cap boundary', ()
   });
   const overState = stateAtMovement([over, enemyAt('C0301')], LINE, cursorAtCycle(1));
   assert.equal(moveSeeds(overState).some(candidate => candidate.payload.unitId === 'over'), false);
-});
-
-test('15.81: Engaged markers clear at Operations Stage end while old Contact awaits segment replacement', () => {
-  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
-  const enemy = enemyAt('C0301');
-  const initial = stateAtMovement([mover, enemy], LINE, cursorAtCycle(1));
-  const contact = ensureSegmentBreakingOffState(initial, 'axis');
-  const engaged = placeEngagedMarker(contact, 'C0201', 'axis', enemy.id);
-  const transition = clearEngagedMarkersAtOperationStageEnd(engaged);
-  assert.equal(transition.cleared.length, 1);
-  assert.equal(transition.cleared[0]?.enemyUnitId, enemy.id);
-  assert.equal(transition.state.breakingOff?.segmentKey, null);
-  assert.equal(transition.state.breakingOff?.operationStageKey, null);
-  assert.deepEqual(transition.state.units.mover?.breakOffMarkers?.map(marker => marker.status), ['contact']);
-  assert.doesNotThrow(() => module_.validateState(transition.state));
 });
 
 test('8.64 invariant: an unpaid marker cannot be carried to a different hex', () => {

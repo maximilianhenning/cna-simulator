@@ -20,13 +20,11 @@ export const BREAKING_OFF_RULE_IDS = {
   engaged: 'cna.8.66',
   cleared: 'cna.8.67',
   markerPlacement: 'cna.8.68',
-  operationStageEnd: 'cna.15.81',
 } as const;
 
 export const BREAKING_OFF_SOURCES = [
   { sourceId: 'S1', pdfPage: 14, reference: '8.15 segment-start Contact and Engaged break-off costs' },
   { sourceId: 'S1', pdfPage: 15, reference: '8.61-8.68 Breaking Off and marker state' },
-  { sourceId: 'S1', pdfPage: 24, reference: '15.81 Engaged markers removed at Operations Stage end' },
   { sourceId: 'S1', pdfPage: 96, reference: '6.3 Break Contact 2 CP and Disengage 4 CP' },
   { sourceId: 'S6.1', pdfPage: 14, reference: '8.15 duplicate printing' },
   { sourceId: 'S6.1', pdfPage: 15, reference: '8.61-8.68 duplicate printing' },
@@ -367,34 +365,6 @@ export function markSegmentBreakOffPaid(
   const updated = setUnitMarkers(state, unitId, (unit.breakOffMarkers ?? []).map(marker =>
     paidIds.has(marker.id) ? { ...marker, paid: true } : marker));
   return clearBrokenOffGroups(updated);
-}
-
-export function clearEngagedMarkersAtOperationStageEnd(state: Readonly<CNAState>): BreakOffTransition {
-  const units: Record<string, CNAUnitState> = {};
-  const cleared = new Map<string, BreakOffClearance>();
-  for (const [unitId, unit] of Object.entries(state.units)) {
-    const retained = (unit.breakOffMarkers ?? []).filter(marker => {
-      if (marker.status !== 'engaged') {
-        return true;
-      }
-      cleared.set(groupKey(unit.side, marker.enemyUnitId), { side: unit.side, enemyUnitId: marker.enemyUnitId });
-      return false;
-    });
-    units[unitId] = { ...unit, breakOffMarkers: retained };
-  }
-  return {
-    state: {
-      ...state,
-      units,
-      breakingOff: {
-        ...currentBreakingOff(state),
-        segmentKey: null,
-        operationStageKey: null,
-      },
-    },
-    cleared: [...cleared.values()].sort((left, right) =>
-      `${left.side}:${left.enemyUnitId}`.localeCompare(`${right.side}:${right.enemyUnitId}`)),
-  };
 }
 
 function pendingParentMarkers(

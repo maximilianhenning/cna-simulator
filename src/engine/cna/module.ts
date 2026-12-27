@@ -50,7 +50,6 @@ import {
 } from './movement-cycle.js';
 import {
   BREAKING_OFF_RULE_IDS,
-  clearEngagedMarkersAtOperationStageEnd,
   ensureSegmentBreakingOffState,
   evaluateBreakOffForMove,
   markSegmentBreakOffPaid,
@@ -895,18 +894,9 @@ export class CnaModule implements RulesModule<CNAState> {
           flags: { landSupportMissionsAssigned: false, combatOccurredThisOperationStage: false },
         }
       : { ...state, operationStage };
-    const engagedTransition = OPERATIONS_STAGE_IDS.has(state.cursor.stageInstanceId)
-      ? clearEngagedMarkersAtOperationStageEnd(boundaryState)
-      : { state: boundaryState, cleared: [] };
-    for (const clearance of engagedTransition.cleared) {
-      context.emit(BREAKING_OFF_RULE_IDS.operationStageEnd, 'movement.engaged-cleared', {
-        exitingStageId: state.cursor.stageInstanceId,
-        ...clearance,
-      });
-    }
     // S1 6.16 + 6.24.1: idle reorganization is evaluated and expended CP
     // resets on entry to each Operations Stage (no-op for other stages).
-    const rollover = applyOperationStageEntryRollover(engagedTransition.state, nextStageId);
+    const rollover = applyOperationStageEntryRollover(boundaryState, nextStageId);
     for (const entry of rollover.rollovers) {
       context.emit('cna.6.16', 'capability.operation-stage-rollover', {
         enteringStageId: nextStageId,
