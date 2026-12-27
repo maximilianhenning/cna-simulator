@@ -126,6 +126,16 @@ export const FORMATION_LEGEND_ENTRIES: readonly FormationLegendEntry[] = [
     ],
     source: chartSource,
   },
+  {
+    semanticId: 'allied-infantry-brigade',
+    columnPosition: 8,
+    printedQuantity: '(2)',
+    glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'X' },
+    suffix: 'A',
+    printedText: '= Allied infantry brigade: 2nd Free French or 1st Greek brigades.',
+    inlineSymbols: [],
+    source: chartSource,
+  },
 ];
 
 export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[] = [
@@ -147,6 +157,10 @@ export const FORMATION_LEGEND_SOURCE_NOTES: readonly FormationLegendSourceNote[]
   },
   {
     text: 'Left-05 (Support Group) prints a rectangular frame with a corner-to-corner diagonal cross plus two small ring/dot marks on the horizontal midline (recorded as crossed-box-with-two-midline-dots), distinct from the plain crossed-box glyphs of left-06 through left-09. Its text prints a curly apostrophe in "formation’s", curly double quotes around "other", and the hyphenated form "Game-Turn 70"; all preserved as printed.',
+    source: chartSource,
+  },
+  {
+    text: 'Left-08 (Allied infantry brigade) is the only left-column entry printed with a suffix: a large capital "A" immediately to the right of the glyph frame, before the "=" sign; recorded in suffix and preserved as printed.',
     source: chartSource,
   },
 ];

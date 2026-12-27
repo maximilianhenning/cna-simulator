@@ -80,6 +80,15 @@ const expectedEntries = [
       },
     ],
   },
+  {
+    semanticId: 'allied-infantry-brigade',
+    columnPosition: 8,
+    printedQuantity: '(2)',
+    glyph: { frame: 'rectangle', inner: 'crossed-box', echelonMark: 'X' },
+    suffix: 'A',
+    printedText: '= Allied infantry brigade: 2nd Free French or 1st Greek brigades.',
+    inlineSymbols: [],
+  },
 ] as const;
 
 test('chart 19.31 sources and rule context are exact', () => {
