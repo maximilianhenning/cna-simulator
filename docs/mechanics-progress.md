@@ -7,6 +7,7 @@ continual-movement eligibility committed). Baseline at session start:
 After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251.
 After M3 movement core: 264/264 tests, typecheck clean.
 After issue #29 (8.2/8.21/8.23 continual movement): 272/272 tests, typecheck clean.
+After issue #30 (8.22/8.24/8.25 movement-cycle decisions): 280/280 tests, typecheck clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -18,7 +19,7 @@ comment) before editing, work on the policy branch, open a draft PR with
 URL. Direct pushes to `main` are superseded by this board process; dependency
 chains (`depends/<n>` labels) gate which issues are claimable.
 
-## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (issue #29) engine-integrated
+## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (#29) + movement-cycle decisions (#30) engine-integrated
 
 The simulator is still INCOMPLETE and the official campaign is not playable.
 What is now engine-integrated (code + tests + coverage entries):
@@ -185,6 +186,20 @@ What is now engine-integrated (code + tests + coverage entries):
   exception (18.0) until section 18 exists; the sentence-1/sentence-2
   "enemy unit"/"enemy combat unit" tension needs a formal SI entry
   (decision 15).
+- **M3 increment — movement-cycle decisions and limits, issue #30**
+  (`src/engine/cna/movement-cycle.ts`, `test/mechanics/movement-cycle.test.ts`,
+  2026-12-27): 8.24 Contact variant engine-integrated — a unit beginning the
+  Movement and Combat Phase (cycleIndex 0) in an enemy-controlled hex pays
+  2 CP break-off on its move out, added to the TEC cost and counted toward
+  the 8.17 cap; paid in `mechanicMoveUnit` with a rule-attributed
+  `movement.break-contact` event (cna.8.24). 8.22 delivered as
+  rule-attributed decision plumbing: the segment-cycle cycleContinue
+  requirement in phase-graph completeFrame now cites cna.8.22/S1 8.22, with
+  graph tests for continue/exit; the supplying mechanic remains blocked
+  (decision 18). 8.25 recorded as sequence-encoded (combat segment follows
+  movement; segment-cycle repeat) with ammunition/CP checks blocked on M4.
+  Source verified visually on S1 PDF 14 col 1 + S6.1 cross-check (identical);
+  8 synthetic-fixture tests, no official example attaches.
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 
@@ -280,6 +295,28 @@ What is now engine-integrated (code + tests + coverage entries):
     'movement', reachable via the pass action) for both
     `haltedByZocThisSegment` and the new `hasMovedThisSegment` — equivalent
     semantics because no movement actions exist between segments.
+17. **8.24 scoped to phase start (2026-12-27, issue #30):** 8.24 charges
+    2 CP when a unit *begins the Movement/Combat Phase* in an enemy ZOC;
+    implemented as cycleIndex === 0 only. The segment-beginning break-off
+    (8.15/8.65, same 2 CP Contact / 4 CP Engaged amounts) applies at
+    cycleIndex > 0 and is issue #31 scope — deliberately not charged here to
+    avoid doing #31's work twice. The charge counts toward the 8.17
+    voluntary cap (it is part of the voluntary move) and can occur at most
+    once per unit per segment by geometry (ZOC entry halts; 10.24 forbids
+    ZOC-to-ZOC moves). The Engaged 4 CP variant is deferred: no Assault CRT
+    results exist in state (M4), and 8.24 notes that for Engaged results
+    the presence of an enemy ZOC does not matter.
+18. **8.22 delivered as rule-attributed plumbing (2026-12-27, issue #30):**
+    the canonical cycle-decision point (movement-combat frame completion,
+    after the Reserve Release Segment) is unreachable through implemented
+    actions — breakdown-determination, combat, and reserve-release are all
+    blocked — so no mechanic can supply cycleContinue yet. Delivered
+    instead: the completeFrame decision requirement now cites cna.8.22 /
+    S1 8.22 (loud, rule-attributed failure), graph tests pin
+    continue/exit/swap behavior, and `MOVEMENT_CYCLE_IMPLEMENTATION_STATUS`
+    names the exact blocker. Remaining work for full 8.22: the mechanic
+    completing the Reserve Release Segment must return
+    `decision: { cycleContinue }` (player's choice per 8.22).
 
 ## Blocked on missing canonical data (exact names)
 
@@ -304,21 +341,22 @@ by walking the full canonical path.
 
 ## Next actions
 
-1. **M3 remainder via the issue board (docs/AUTOMATION.md):** issue #29
-   (8.2/8.21/8.23 continual movement) is implemented and in a draft PR.
-   Next claimable in the dependency chain: **#30 (8.22/8.24/8.25
-   movement-cycle decisions — cycleContinue wiring)**, then **#31 (8.6
-   breaking off and contact state)**, **#32 (8.5 reaction movement)**,
-   **#33 (8.7 rail)**, **#34 (8.9 trucks)**, **#35 (9.33 road space)**,
-   **#36 (8.19 Marble Arch)**, **#37 (weather movement effects)**. Each has
-   a reviewed policy in `docs/automation/tasks/<n>.json`; claim with
-   `status/in-flight` before editing. Section 8/9/10 source text (S1 PDF
-   14-18) is already read; encode case-by-case with tests. Design notes for
-   #31 (breaking off): contact = in enemy ZOC at segment start (8.62), 2 CP
-   break-off added to the first move (8.15/8.24/8.65); engaged (8.63/8.66,
-   4 CP) stays deferred until combat results exist. For #32 (reaction):
-   needs pending-reaction state + non-phasing actor actions; 8.53b/8.54
-   need classification data (defer/document).
+1. **M3 remainder via the issue board (docs/AUTOMATION.md):** issues #29
+   (8.2/8.21/8.23 continual movement) and #30 (8.22/8.24/8.25 movement-cycle
+   decisions) are implemented and merged/in PR. Next claimable in the
+   dependency chain: **#31 (8.6 breaking off and contact state)**, then
+   **#32 (8.5 reaction movement)**, **#33 (8.7 rail)**, **#34 (8.9 trucks)**,
+   **#35 (9.33 road space)**, **#36 (8.19 Marble Arch)**, **#37 (weather
+   movement effects)**. Each has a reviewed policy in
+   `docs/automation/tasks/<n>.json`; claim with `status/in-flight` before
+   editing. Section 8/9/10 source text (S1 PDF 14-18) is already read;
+   encode case-by-case with tests. Design notes for #31 (breaking off):
+   contact = in enemy ZOC at segment start (8.62), 2 CP break-off added to
+   the first move at cycleIndex > 0 (8.15/8.24/8.65) — extends the #30
+   phase-start charge to every segment; engaged (8.63/8.66, 4 CP) stays
+   deferred until combat results exist. For #32 (reaction): needs
+   pending-reaction state + non-phasing actor actions; 8.53b/8.54 need
+   classification data (defer/document).
 2. **Counter characteristics transcription** (unit-class data) to convert
    the loud 'counter-characteristics' failures (8.32/8.44/8.45 prohibitions,
    10.15 ZOC threshold, 10.26 negation) into evaluable checks, and the

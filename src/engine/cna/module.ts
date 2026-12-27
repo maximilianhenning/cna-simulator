@@ -44,6 +44,11 @@ import {
   movementCombatCycleIndex,
 } from './continual-movement.js';
 import {
+  MOVEMENT_CYCLE_RULE_IDS,
+  breakOffCpForMove,
+  phaseBeginningBreakOffCp,
+} from './movement-cycle.js';
+import {
   CNA_SETUP_BLOCKERS,
   deriveGraphContext,
   effectiveHexId,
@@ -338,6 +343,9 @@ export class CnaModule implements RulesModule<CNAState> {
    * continual-movement eligibility filters which units may move at all:
    * unrestricted in the phasing player's first segment of the Movement and
    * Combat Phase, two-hex-filtered in later segments (continual-movement.ts).
+   * 8.24 adds a 2 CP Contact break-off charge to moves out of an enemy ZOC
+   * at phase start (cycleIndex 0), counted toward the 8.17 cap
+   * (movement-cycle.ts).
    * Unit-class terrain prohibitions (8.32/8.44/8.45) and ZOC thresholds
    * (10.15) fail loudly when their counter-characteristics data is missing.
    * Deferred (documented in docs/mechanics-progress.md): 8.5 reaction, 8.6
@@ -376,7 +384,7 @@ export class CnaModule implements RulesModule<CNAState> {
         if (toHexId === undefined) {
           continue;
         }
-        const seed = this.tryMoveSeed(state, map, unit, fromHexId, toHexId, direction, actor);
+        const seed = this.tryMoveSeed(state, map, unit, fromHexId, toHexId, direction, actor, cycleIndex);
         if (seed !== null) {
           seeds.push(seed);
         }
@@ -394,6 +402,7 @@ export class CnaModule implements RulesModule<CNAState> {
     toHexId: string,
     direction: HexDirection,
     actor: Actor,
+    cycleIndex: number,
   ): ActionSeed | null {
     const toHex = getHex(map, toHexId);
     for (const other of Object.values(state.units)) {
@@ -420,12 +429,15 @@ export class CnaModule implements RulesModule<CNAState> {
       }
       throw error;
     }
-    if (unit.capability.cpa <= 10 && unit.capability.expendedCp + cost > unit.capability.cpa * 1.5) {
-      return null;
-    }
     const enemySide = otherSide(unit.side);
     const fromControlled = isHexControlledBy(state, fromHexId, enemySide) &&
       !friendlyCombatUnitPresent(state, fromHexId, unit.side, unit.id);
+    // S1 8.24: breaking Contact when beginning the Movement/Combat Phase in
+    // an enemy ZOC adds 2 CP to the move and counts toward the 8.17 cap.
+    const breakOffCp = breakOffCpForMove(fromControlled, cycleIndex);
+    if (unit.capability.cpa <= 10 && unit.capability.expendedCp + cost + breakOffCp > unit.capability.cpa * 1.5) {
+      return null;
+    }
     const toControlledRaw = isHexControlledBy(state, toHexId, enemySide);
     const toControlled = toControlledRaw && !friendlyCombatUnitPresent(state, toHexId, unit.side);
     if (fromControlled && toControlled) {
@@ -482,7 +494,9 @@ export class CnaModule implements RulesModule<CNAState> {
       throw new StateInvariantError(`move-unit ${fromHexId} -> ${toHexId} is not adjacent`);
     }
     const cost = evaluateHexEntryCp(map, fromHexId, direction, unit, unit.capability.cpa);
-    const expenditure = expendCapabilityPoints(unit.capability, cost);
+    const cycleIndex = movementCombatCycleIndex(state.cursor);
+    const breakOffCp = phaseBeginningBreakOffCp(state, unit, fromHexId, cycleIndex);
+    const expenditure = expendCapabilityPoints(unit.capability, cost + breakOffCp);
     const enemySide = otherSide(unit.side);
     const halted = isHexControlledBy(state, toHexId, enemySide) &&
       !friendlyCombatUnitPresent(state, toHexId, unit.side);
@@ -501,9 +515,17 @@ export class CnaModule implements RulesModule<CNAState> {
       fromHexId,
       toHexId,
       cp: cost,
+      breakOffCp,
       disorganizationPointsEarned: expenditure.disorganizationPointsEarned,
       haltedByZoc: halted,
     });
+    if (breakOffCp > 0) {
+      context.emit(MOVEMENT_CYCLE_RULE_IDS.breakContactAtPhaseStart, 'movement.break-contact', {
+        unitId,
+        fromHexId,
+        cp: breakOffCp,
+      });
+    }
     return { updates: { units }, completeNode: false };
   }
 
