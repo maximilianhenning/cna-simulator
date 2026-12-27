@@ -80,6 +80,8 @@ jobs:
           branch=$(jq -r '.branch' "$POLICY_DIR/task.json")
           git rev-parse HEAD > "$POLICY_DIR/base-commit.txt"
           git checkout -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           gh issue edit "$ISSUE_NUMBER" --remove-label status/ready --add-label status/in-flight
 
       - name: Install deterministic dependencies
