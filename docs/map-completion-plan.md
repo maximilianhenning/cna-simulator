@@ -1,6 +1,6 @@
 # Map completion plan and current manifest
 
-Last updated: 2026-12-27 (issue #82, C1314 single-hex verification).
+Last updated: 2026-12-27 (issue #9, Map C columns 16–25 candidate batch 1; PR #85).
 
 ## Status semantics
 
@@ -26,10 +26,10 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,107 | 267 | 840 | 832 | 1 |
+| C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,800** | **331** | **2,469** | **5,021** | **12** |
+| **Total** | **7,821** | **2,804** | **343** | **2,461** | **5,017** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -100,7 +100,7 @@ Therefore **rotation 90 is the working S1 Map C orientation**, consistent with S
 5. **Independent review:** `C4507` and all second-pass confirmations still require independent review before being treated as final.
 6. **Multiple surfaces:** `C4218` retains railroad and track records. Runtime `CNAHexState` currently permits only one `surface`; an adapter must not silently discard one.
 7. **Sea/coast encoding:** `MAP_TERRAIN_VERIFIED` contains map-key Sea/Coast classes, while runtime `CNAHexState.baseTerrain` currently accepts TEC rows only. No underlying land terrain may be invented for these hexes.
-8. **Classifier audit:** the 2,469 classifier-auto-accept records still need stratified independent review by map, class, ratio band, and region before canonical completion.
+8. **Classifier audit:** the 2,461 classifier-auto-accept records still need stratified independent review by map, class, ratio band, and region before canonical completion.
 9. **Inventory boundaries:** the 12 outside-range references prove that OCR rectangles are incomplete. Boundary and holding-box review must precede any final hex total.
 
 ## Next actions
