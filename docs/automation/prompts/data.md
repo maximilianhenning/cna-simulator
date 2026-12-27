@@ -34,7 +34,7 @@ No issue numbers or branch names are embedded in this prompt. Discover the curre
 - Stage explicit paths only. Never commit source PDFs, images, OCR, `.cache/`, `dist/`, or `node_modules/`.
 - Commit and push coherent checkpoints. Open or update a draft PR using the repository template, then append the progress-log entry with its real URL.
 - Use the closing keyword for the discovered issue only when every row and requirement is complete.
-- Do not push to `main`, merge, mark the PR ready, delete branches, or force-push without explicit approval. Ask the coordinator about nontrivial conflicts.
+- Do not push to `main` or merge your own PR. The coordinator has standing approval for routine merges, so comment when ready for review rather than asking the user to merge. The coordinator handles ready and merge transitions. Do not delete branches or force-push without explicit approval. Ask the coordinator about nontrivial conflicts.
 
 ## Before stopping or restarting
 

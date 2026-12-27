@@ -35,7 +35,7 @@ Fetch latest `origin/main` and confirm that `.github/workflows/worker.yml` is ab
 
 - Review source fidelity, issue scope, tests, ownership, and documentation—not just CI.
 - Ensure partial work does not close its issue. Require explicit follow-up issues for deferred acceptance criteria.
-- Obtain explicit user approval immediately before every merge or protected-branch write. Merge eligible PRs sequentially using the repository convention; never force-push or delete branches.
+- You have standing user approval for routine coordinator squash merges; do not ask for confirmation before each one. Before merging, verify that acceptance criteria and reviews are resolved, ownership is valid, the issue is not blocked or needs-human, fresh CI is green, and the PR is mergeable. Leave the PR open and report any failed condition. Merge sequentially using the repository convention. Never force-push, delete branches, bypass hooks, or take non-routine protected actions without fresh explicit approval.
 - After merges, verify `main` CI. Periodically combine outstanding heads on a local, unpushed integration branch and run clean tests, typecheck, and build.
 - Remove generated `dist/` between branch combinations so stale compiled tests cannot contaminate results.
 - Ask the relevant worker when a conflict or design decision is nontrivial.

@@ -15,9 +15,10 @@ self-contained; do not ask the user for context recorded here or in the repo doc
   `/workspace/github__maximilianhenning__cna-simulator`. If absent, clone with:
   `gh repo clone maximilianhenning/cna-simulator /workspace/github__maximilianhenning__cna-simulator -- --depth 1`
 - Integration branch: `main`. Workers derive short-lived task branches at runtime
-  from the discovered issue and matching policy, and use draft PRs; the
-  coordinator reviews and merges with explicit user approval. Workers never push
-  directly to `main`. The legacy orchestrator and Actions worker are retired; do
+  from the discovered issue and matching policy, and use draft PRs. The
+  coordinator has standing approval for routine squash merges after reviews and
+  checks; workers never push directly to `main` or merge their own PRs. The
+  legacy orchestrator and Actions worker are retired; do
   not restart them. Read `docs/AUTOMATION.md` and the assigned role prompt in
   `docs/automation/prompts/` before starting.
 - Focused commits are staged by explicit file path. Never `git add -A` (there is
