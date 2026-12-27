@@ -49,6 +49,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/select-next-task.mjs --repo "$GITHUB_REPOSITORY" --policy-dir docs/automation/tasks --ownership docs/automation/ownership.json --output "$GITHUB_OUTPUT"
 
+      - name: Report the selection
+        if: always()
+        run: echo "${{ steps.select.outputs.summary }}" >> "$GITHUB_STEP_SUMMARY"
+
   run:
     needs: select
     if: ${{ !inputs.dry_run && ((github.event_name == 'workflow_dispatch' && inputs.issue_number != '') || needs.select.outputs.issue != '') }}
