@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 2799);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 2800);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   const pageBySection: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5 };
   for (const record of MAP_TERRAIN_VERIFIED) {
@@ -32,7 +32,7 @@ test('map terrain: base terrain counts match pilot + classifier-auto-accept sets
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
   assert.equal(byBase.get('desert'), 445);
-  assert.equal(byBase.get('clear'), 1802);
+  assert.equal(byBase.get('clear'), 1803);
   assert.equal(byBase.get('salt-marsh'), 33);
   assert.equal(byBase.get('rough'), 30);
   assert.equal(byBase.get('coast'), 19);
@@ -45,7 +45,7 @@ test('map terrain: verification method breakdown', () => {
     byMethod.set(record.verification, (byMethod.get(record.verification) ?? 0) + 1);
   }
   const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
-  assert.equal(visual, 330);
+  assert.equal(visual, 331);
   assert.equal(byMethod.get('classifier-auto-accept'), 2469);
 });
 
@@ -104,6 +104,16 @@ test('map terrain: columns 06–15 rough/salt-marsh candidate batch 2 matches co
     assert.equal(record?.source.sourceId, 'S6.10', hexId);
     assert.equal(record?.source.pdfPage, 3, hexId);
   }
+});
+
+test('map terrain: C1314 matches contextual reads', () => {
+  const record = findHexTerrain('C1314');
+  assert.equal(record?.base, 'clear');
+  assert.equal(record?.verification, 'visual-tile');
+  assert.equal(record?.verifiedAt, '2026-12-27');
+  assert.equal(record?.source.sourceId, 'S6.10');
+  assert.equal(record?.source.pdfPage, 3);
+  assert.match(record?.notes ?? '', /neighboring C1313/);
 });
 
 test('map terrain: column 04 transect is complete', () => {
