@@ -1,104 +1,146 @@
-# Automation: task board, ownership, and worker rules
+# Manual coordination: task board, ownership, and worker rules
 
-This repository is worked on by human sessions, the legacy `cna-orchestrator`
-(Mistral Workflows + sandboxed Agents SDK workers, repo
-`maximilianhenning/cna-simulator-orchestrator`), and the GitHub Actions worker
-pilot in `.github/workflows/worker.yml`. This document is the contract between
-them. Workers read it as their ownership appendix; its machine-readable twin is
-`docs/automation/ownership.json`.
+The project uses one coordinator Vibe session and three worker roles: rules,
+map, and data. GitHub issues are the task board and source of truth. The legacy
+`cna-orchestrator` and GitHub Actions worker are retired; do not restart or
+dispatch them. Task policies, ownership validation, and selection scripts remain
+available for manual use.
 
-## Task board
+This document is the coordination contract. Its machine-readable ownership
+counterpart is `docs/automation/ownership.json`. Restartable prompts for every
+role are in `docs/automation/prompts/`.
 
-Tasks are GitHub issues in this repository. The orchestrator claims issues
-labeled `status/ready` plus exactly one `track/*` label, excluding
-`status/in-flight`, `status/blocked`, and `needs-human`. Dependencies are
-`depends/<issue-number>` labels or `depends-on: #n` in the body; a task is
-claimable only when every dependency issue is closed. Claimed issues receive
-`status/in-flight` and a comment. Priorities: `priority/high`, `priority/normal`,
-`priority/low`.
+## Roles and authority
 
-Worker PRs contain `Closes #<issue>` so merging resolves the task and unblocks
-dependents. A PR that fails CI, touches files outside its track, or carries
-`needs-human` is left unmerged with the reason in the run output.
+| Role | Responsibility | Limits |
+| --- | --- | --- |
+| Coordinator | Assigns and claims issues, sequences independent work, reviews PRs, resolves integration conflicts, and verifies `main` | Merges or writes protected branches only with explicit user approval; does not self-assign canonical work |
+| Rules worker | Implements assigned mechanics issues and tests | One issue at a time; sole writer to `src/engine/`; no map/data edits |
+| Map worker | Completes assigned map transcription and verification batches | One issue at a time; no concurrent map writer until files are sharded; no mechanics/data edits |
+| Data worker | Transcribes assigned charts, counters, OA, and setup data | One issue at a time; no mechanics/map edits |
 
-## Actions worker pilot
+Workers open and update draft PRs. They do not push directly to `main`, merge
+their own PRs, delete branches, or force-push without explicit approval.
 
-`.github/workflows/worker.yml` runs every 15 minutes and can also be dispatched
-manually. Automatic selection considers only open issues labeled `status/ready`
-with exactly one `track/*` label, no `status/in-flight`, `status/blocked`, or
-`needs-human` label, and a valid reviewed policy at
-`docs/automation/tasks/<issue-number>.json`. The policy issue and track must
-match the GitHub issue, and every `depends/<n>` label and `depends-on: #n` body
-dependency must be closed. Eligible tasks are ordered by high, normal, then low
-priority, with ascending issue number breaking ties. One global concurrency
-group allows only one selector/worker run at a time. If nothing is eligible, the
-selector succeeds and the worker skips; this is a safe no-op, not a failure.
+## Task board and assignments
 
-Manual dispatch accepts an optional explicit issue number for compatibility with
-the pilot. Leaving it empty selects the next eligible task, and `dry_run` reports
-the selection without starting the worker. Each enabled issue needs a bounded
-policy naming its mode, branch, allowed, required, and readable paths, primary
-source page, up to eight additional source pages, commit message, and required
-source markers. Structured-data policies also define the JSON schema, expected
-row counts, output paths, and coverage row. Issue #3 is the initial structured
-pilot. Reviewed coding policies now cover mechanics issues #29–#37, #50–#53,
-#56, and #61–#66; their dependency chains remain enforced, so preparing the
-batch does not make every issue immediately eligible. Data and map issues stay
-unactivated until their workers support bounded policies for their distinct data
-and image-tooling requirements. Adding an issue to the board does not enable it.
+Tasks are GitHub issues in this repository. Labels have these meanings:
 
-The workflow copies the policy, validator, and generator to runner-local storage
-before the agent starts. It pins `mistral-vibe==3.2.9`, uses headless `ask`
-approval, and denies access outside the checkout. Structured-data agents receive
-only `read_file` and return JSON; a deterministic generator validates the schema
-and counts before writing the module, golden tests, and one additive coverage
-row. Coding agents receive only `read_file`, `write_file`, and `edit`, with reads
-and writes limited to the policy's exact paths. Shell, network, MCP, connectors,
-plugins, skills, and subagents are not enabled. The GitHub token is absent during
-the agent run. The Mistral key is supplied only to the CLI process; no shell or
-other tool is enabled to read its environment or credential files.
+- `track/map`, `track/data`, or `track/mechanics`: exactly one owning track.
+- `status/ready`: eligible for coordinator assignment.
+- `status/in-flight`: assigned or awaiting integration; not eligible for another assignment.
+- `status/blocked` or `needs-human`: cannot proceed without the stated resolution.
+- `priority/high`, `priority/normal`, `priority/low`: coordinator ordering only.
+- `depends/<issue-number>` or `depends-on: #n` in the body: every dependency must be closed before assignment.
 
-Deterministic workflow steps restore only the named source pages, validate task
-paths and track ownership, reject raw artifacts and likely secrets, run all
-checks including nested test suites, stage explicit paths, and push the task
-branch. Mechanics policies require a focused module and test plus integration
-through `src/engine/cna/module.ts`; predecessor outputs are readable handoffs,
-not write permissions. A draft PR is opened only after those checks pass. The
-workflow then appends the progress log with the real PR URL, repeats validation
-and checks, and pushes that docs commit. It never auto-merges. An unresolved
-source ambiguity fails the run instead of producing a partial PR.
+The coordinator follows this assignment protocol:
 
-## File ownership
+1. Reconstruct open issues, dependencies, in-flight work, open PRs, and latest `main` CI from GitHub.
+2. Select only ready issues whose dependencies are closed and whose files do not conflict with other assignments.
+3. Assign at most one issue per worker. Do not manufacture parallelism when dependency chains leave too little independent work.
+4. Comment on the issue with the worker role, bounded scope, branch convention, required checks, and shared-file constraints.
+5. Move the issue from `status/ready` to `status/in-flight`. Workers must not claim issues themselves.
 
-The authoritative map is `docs/automation/ownership.json`: per-track path
-prefixes plus a `shared` list owned by every track. Workers must stay inside
-their track plus shared files. Shared files (coverage matrix, source issues,
-this directory, CI) are edited by many tracks: keep edits small and additive,
-rebase before pushing, and never revert another track's entries.
+A worker with no clear assignment stops and asks the coordinator. Older progress
+documents may contain legacy self-claiming instructions; this document and the
+coordinator's current assignment take precedence.
 
-Needed changes outside your track: record them in your PR body as a note for
-the owning track instead of editing the files.
+## Status and completion
 
-## Progress log
+- An issue remains `status/in-flight` while work and review are underway.
+- A draft PR means work is in progress. When finished, the worker comments that it is ready for review; the coordinator handles ready-for-review and merge transitions.
+- A blocked worker adds `status/blocked` or `needs-human` with a concrete reason and the exact decision or input required.
+- The coordinator returns an issue to `status/ready` only when it is genuinely unassigned and eligible again.
+- Merge closes an issue only when every acceptance criterion is complete. Partial work must not use `Closes #<issue>`; create explicit follow-up issues for deferred scope.
+- Merging an issue's PR is what unblocks its dependents. CI green alone is not completion.
 
-Append one entry per session to `docs/automation/progress-log.md` (date, task
-issue, track, summary, PR). Map-terrain sessions additionally update
-`docs/progress.md` per the existing map workflow; mechanics sessions keep
-`docs/mechanics-progress.md`.
+## Branches and pull requests
 
-## Parallelism requirement: map sharding
+- Use a short-lived `cna/<issue-number>-<short-slug>` branch from the latest `origin/main` for each assigned issue.
+- Do not create permanent rules, map, or data branches.
+- If a task branch or PR already exists, update that exact branch and PR. Never open a replacement for the same assignment.
+- Fetch latest `main` before pushing. Resolve conflicts without dropping either side's work; ask the coordinator about nontrivial conflicts.
+- Fill in `.github/PULL_REQUEST_TEMPLATE.md`. Include source verification, ownership handoffs, checks, and restart state.
+- Stage files by explicit path only. Never use `git add -A` or `git add .`.
+- Never commit `.cache/`, `dist/`, `node_modules/`, coverage output, source PDFs, page images, or OCR artifacts.
 
-All map-terrain work currently writes `src/scenario/map-terrain.ts`. Before
-running more than one map task concurrently, split it into per-section modules
-(`map-terrain-c.ts`, `map-terrain-e.ts`, ...) with a registry, and update
-`ownership.json` accordingly. Until then, map tasks run with `max_workers: 1`.
+## File ownership and parallelism
 
-## Binding rules for every worker
+`docs/automation/ownership.json` is authoritative. Workers stay inside their
+track plus permitted shared files. Shared files—including rules coverage,
+source issues, this directory, `README.md`, `package.json`, `tsconfig.json`, and
+CI—require small additive edits and coordinator-serialised integration. Never
+revert another session's entries.
 
-The standing rules in `docs/NEXT-SESSION-PROMPT.md` section 4 apply unchanged:
-no invented rules or data, source case/chart + PDF page for every transcription,
-OCR untrusted until visually verified, SI-001 through SI-014 binding, new
-ambiguities escalated as `needs-human` issues, no reduced scenarios or
-placeholder mechanics, tests must pass (`npm test`, `npm run typecheck`,
-`npm run build`), files staged by explicit path, and no synthetic or partial run
-presented as a valid campaign.
+Needed changes outside a worker's track are recorded as handoffs in the PR body,
+not made silently. Map work remains single-writer until per-section file
+sharding is implemented. Mechanics remains single-writer for `src/engine/`.
+The coordinator may combine outstanding heads on a local, unpushed integration
+branch to detect cross-track regressions.
+
+## Verification and task policies
+
+When `docs/automation/tasks/<issue-number>.json` exists, its scope, paths, source
+requirements, and validation rules are binding. If no policy exists, the issue
+and ownership map govern; the coordinator may prepare a policy before assignment.
+
+Run the applicable checks before requesting review:
+
+```sh
+npm ci
+npm test
+npm run typecheck
+npm run build
+```
+
+Remove generated `dist/` before testing after a branch switch so stale compiled
+tests cannot contaminate the run. Also run relevant source, manifest, script, or
+structured-transcription checks. A task policy with a validator uses final mode:
+
+```sh
+base=$(git merge-base origin/main HEAD)
+node scripts/validate-worker-change.mjs --repo . --base "$base" --final \
+  --task docs/automation/tasks/<issue-number>.json \
+  --ownership docs/automation/ownership.json
+```
+
+The coordinator requires fresh PR CI and post-merge `main` CI. Local synthetic
+tests do not demonstrate full-campaign correctness.
+
+## Checkpoints and restart
+
+Workers commit and push coherent increments rather than leaving the only copy of
+work in an interrupted sandbox. Open a draft PR at the first coherent checkpoint
+so later checkpoints and progress-log entries can link to it.
+
+Before stopping, comment on the assigned issue with:
+
+- what changed;
+- checks run and their results;
+- current blockers or ambiguities;
+- the exact next action;
+- branch and PR links.
+
+Append one entry per session to `docs/automation/progress-log.md` with the date,
+issue, track, summary, and real PR URL. Append rather than rewriting earlier
+entries; the coordinator resolves append conflicts. Map and mechanics workers
+also update their designated progress documents.
+
+On restart, read the issue, all comments, the existing PR and reviews, and the
+latest progress documents. Inspect `git status` and fetch `main`; preserve
+uncommitted work. Check out the existing task branch, inspect its diff, and run
+the relevant tests before making new edits. Reconstruct state from GitHub and
+the repository, never from an earlier conversation summary alone.
+
+The coordinator reconstructs the board, PRs, reviews, and CI in the same way and
+reports a compact table: issue, worker, branch/PR, status, blockers, and next
+integration action.
+
+## Binding engineering rules
+
+`docs/NEXT-SESSION-PROMPT.md` section 4 remains binding: no invented rules or
+data; source case/chart and PDF page for every transcription; OCR untrusted
+until visually checked; every recorded SI decision remains binding; new
+ambiguities escalate through `needs-human` or the SI process; no reduced
+scenarios or placeholder mechanics; and no synthetic or partial run presented
+as a valid campaign or balance result.
