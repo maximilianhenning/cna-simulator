@@ -102,13 +102,38 @@ test('map features: reviewed Map C pilot records are sourced, linked, and valid'
 
 test('map features: surface presence and connectivity are independent', () => {
   assert.equal(new Set(MAP_SURFACES_VERIFIED.map(record => record.hexId)).size, 6);
-  assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.connectedHexIds !== null).length, 1);
-  assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.connectedHexIds === null).length, 6);
+  assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.connectedHexIds !== null).length, 6);
+  assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.connectedHexIds === null).length, 1);
   assert.deepEqual(
     MAP_SURFACES_VERIFIED.find(record => record.hexId === 'C4218' && record.surface === 'railroad')?.connectedHexIds,
-    ['C4217', 'C4219'],
+    ['C4119', 'C4217'],
   );
   assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.hexId === 'C4218').length, 2);
+  assert.deepEqual(
+    MAP_SURFACES_VERIFIED.find(record => record.hexId === 'C4218' && record.surface === 'track')?.connectedHexIds,
+    ['C4118', 'C4219', 'C4319'],
+  );
+  assert.deepEqual(
+    MAP_SURFACES_VERIFIED.find(record => record.hexId === 'C0127' && record.surface === 'track')?.connectedHexIds,
+    ['C0226', 'C0227'],
+  );
+  assert.deepEqual(
+    MAP_SURFACES_VERIFIED.find(record => record.hexId === 'C1715' && record.surface === 'track')?.connectedHexIds,
+    ['C1615', 'C1815'],
+  );
+  assert.deepEqual(
+    MAP_SURFACES_VERIFIED.find(record => record.hexId === 'C1014' && record.surface === 'track')?.connectedHexIds,
+    ['C1013', 'C1015', 'C1115'],
+  );
+  assert.deepEqual(
+    MAP_SURFACES_VERIFIED.find(record => record.hexId === 'C4108' && record.surface === 'track')?.connectedHexIds,
+    ['C4107', 'C4109'],
+  );
+  // C3019 stays null pending the needs-human railroad-vs-track decision (issue #97).
+  assert.equal(
+    MAP_SURFACES_VERIFIED.find(record => record.hexId === 'C3019')?.connectedHexIds,
+    null,
+  );
   assert.equal(MAP_SURFACES_VERIFIED.filter(record => record.hexId === 'C4108').length, 1);
   assert.equal(MAP_SURFACES_VERIFIED.some(record => record.hexId === 'C3419'), false);
   assert.equal(MAP_SURFACES_VERIFIED.some(record => record.hexId === 'C4108' && record.surface === 'unfinished-road'), false);
