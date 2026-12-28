@@ -1,66 +1,70 @@
-# Map completion plan — base terrain verification by section
+# Map completion plan (base terrain)
 
-Last updated: 2026-12-27 (after issue #94, Map A batch 1, columns 01–10).
-This plan tracks the remaining base-terrain gap per map section and the batch
-order for visually verifying it. Counts come from `npm run map:manifest`
-(working inventory: 7,821 hex IDs = 7,809 provisional OCR-lattice cells + 12
-outside-range references; not a final printed-map total) plus
-`MAP_TERRAIN_VERIFIED` in `src/scenario/map-terrain/`.
+Status: 2026-12-28, after issue #94 (Map A columns 01–10 visual batch 1).
+Working inventory **7,821 hex IDs** (7,809 provisional OCR-lattice cells + 12
+referenced outside-range hexes) — provisional denominators, not final printed-map
+totals. Base-terrain coverage: **2,824 recorded** (363 visual + 2,461
+classifier-auto-accept), **4,997 missing**.
 
-## Current state (post issue #94)
+| Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 1,520 | 432 | 20 | 412 | 1,088 | 1 |
+| B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
+| C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
+| D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
+| E | 1,428 | 500 | 24 | 476 | 928 | 0 |
+| **Total** | **7,821** | **2,824** | **363** | **2,461** | **4,997** | **12** |
 
-| Section | Manifest | Base recorded | Visual | Classifier-auto-accept | Missing | Source page |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| A | 1,520 | 417 | 20 | 397 | 1,103 | S6.10 PDF 1 |
-| B | 1,608 | 537 | 20 | 517 | 1,071 | S6.10 PDF 2 |
-| C | 1,939 | 1,111 | 279 | 832 | 828 | S6.10 PDF 3 |
-| D | 1,326 | 244 | 20 | 224 | 1,082 | S6.10 PDF 4 |
-| E | 1,428 | 500 | 24 | 476 | 928 | S6.10 PDF 5 |
-| **Total** | **7,821** | **2,809** | **363** | **2,441** | **5,012** | |
+## Map A (largest gap: 1,088 missing in columns 01–56)
 
-## Validated method (issue #94, Map A columns 01–10)
+Continue visual-tile verification in batches of ≤20 hexes per issue, columns in
+ascending order:
 
-1. Hash-verify the pinned source PDF (`.cache/cna-sources/components/CNA_Maps.pdf`;
-   S6.10, Map A = PDF 1, duplicate S1 PDF 188) and render the needed page at 200 DPI
-   from the ORIGINAL image. Map A renders rotated 90° CW: image x = column, image y = row.
-2. Extract the lattice from the `-contrast-stretch 2%x2%` enhanced render only
-   (Map A: x = 107.9634·col + 159.3123; y = 125.7774·row + 21.0111 even col /
-   −41.4342 odd col). Never classify from the contrast-enhanced image.
-3. For each batch of ≤20 hexes, crop ±160 px around the cell center from the original
-   render, upscale 3x, and read visually against the TERRAIN KEY printed on the same page.
-   Exclude neighboring-hex patterns at crop edges and holding-box inset areas
-   (cream labels mimic Coast).
-4. Record each hex in that section's file (`src/scenario/map-terrain/section-*.ts`) as
-   `verified({ hexId, base, verification: 'visual-tile', verifiedAt, source, notes })`
-   with source `S6.10` and the section's pdfPage; replace any existing
-   `classifierAccepted` record for the same hex in place (no duplicates).
-5. Cross-check every hex against the classifier candidates
-   (`.cache/cna-sources/grid/<X>-classified.json`) and document agreements and
-   disagreements in `docs/progress.md`. Visual read is authoritative; classifier
-   disagreements do not change a record by themselves.
-6. Flag genuine ambiguities (e.g. a single speck that could be rock/gravel) as
-   needs-human in the notes and progress log; do not decide them in the worker.
+1. **Done — batch 1 (issue #94, 2026-12-28):** columns 01–10, 20 reads
+   (2 classifier agreements, 18 disagreements; visual reads take precedence).
+2. **Next — batch 2:** columns 11–20, targeting classifier rough/salt-marsh
+   candidates plus a spread of desert/clear candidates (the classifier
+   over-predicts salt-marsh on Map A, so salt-marsh predictions should be
+   read first, then a sample of the dominant classes).
+3. Subsequent batches: columns 21–30, 31–40, 41–50, 51–56, each ≤20 reads.
 
-## Batch plan
+Per-batch procedure (proven in issue #94):
 
-- **Map A** (1,103 missing; largest gap): batches of ≤20 hexes in column order.
-  Batch 1 = columns 01–10, done in issue #94 (20 hexes: 12 clear, 6 desert,
-  2 salt-marsh; classifier agreed on 4/20). Next: columns 11–20, then 21–30, …
-  Watch holding-box insets at x≈5600–7063 (eastern columns) — exclude cream label areas.
-- **Map B** (1,071 missing): next section after Map A batches; 10 outside-lattice
-  references need boundary review first.
-- **Map D** (1,082 missing) and **Map E** (928 missing): follow.
-- **Map C** (828 missing): most visual coverage already (279); prioritize rare
-  classes and special hexes per the open-issues list in `docs/progress.md`.
+- Source: S6.10 PDF 1 (Map A; duplicate S1 PDF 188), read visually against the
+  printed TERRAIN KEY on the same page.
+- Render the page once at ≤150 DPI (`pdftoppm`); Map A was rendered rotated 90° CW.
+- Grid extraction uses `-contrast-stretch 2%x2%` (Map A lattice x≈108, y≈126);
+  **classification/visual reads always use the ORIGINAL image** — contrast
+  enhancement shifts color distributions.
+- Crops: high-zoom contextual tiles, ±160 px around the hex center, 3× upscale,
+  downscaled to ≤600 px max side for reading.
+- Exclude holding-box insets: cream label areas mimic Coast patterns.
+- Classify against the key: Clear = plain cream; Salt Marsh = cream + yellow
+  branching channels; Desert = solid golden yellow; Rock/Gravel (base id
+  `gravel`) = cream + yellow/orange pebble stipple; Rough = brown/olive + cream
+  patches; Mountain = brown/olive + gray-tan silhouette. Green wavy band = Wadi
+  (overlay, not base terrain); dashed black = Track; blue dot = city/village.
+- Cross-check every read against `.cache/cna-sources/grid/A-classified.json`
+  (regenerate if stale) and record agreement/disagreement in the entry notes.
+- Record in `src/scenario/map-terrain/section-a.ts` with
+  `verification: 'visual-tile'`, `verifiedAt`, and source `S6.10` PDF page 1;
+  update `test/map-terrain.test.ts` counts and add a batch test; update
+  `docs/progress.md` tables + dated subsection.
 
-## Open handoffs / flags
+## Other sections
 
-- `test/map-terrain.test.ts` count literals are map-track-owned and currently
-  assert the pre-#94 totals (2,804 / 343 / 2,461 / 446 / 1,805 / 33). After
-  issue #94 the data is 2,809 / 363 / 2,441 / 447 / 1,807 / 35 — the map track
-  must update those literals; section workers must not edit that test.
-- A0617 (Map A): one tiny orange dot upper-left of the label — possible rock/gravel
-  speck; recorded clear, flagged needs-human (issue #94 notes).
-- Classifier audit: 2,441 `classifier-auto-accept` records still need stratified
-  independent review before canonical completion; issue #94 found the classifier
-  over-predicts desert/salt-marsh in Map A columns 01–10 (16/20 disagreements).
+- Map B (1,071 missing), Map D (1,082), Map E (928), Map C (828) follow the
+  same batch pattern after Map A, prioritized by missing count. Map C already
+  has a working classifier pipeline (`C-classified.json`) and 279 visual reads;
+  reuse its batch procedure (see the 2026-12-27 subsections in
+  `docs/progress.md`).
+- Sections B–E need their `grid/<section>.json` lattices extracted before
+  `npm run map:manifest` can print their per-section lines (currently only
+  `A.json` exists; the script stops at section B).
+
+## Standing rules
+
+- No invented terrain: every record carries source + PDF page; OCR output is
+  untrusted until visually checked; new ambiguities go to `needs-human`.
+- Classifier-auto-accept rows remain marked as not visually verified.
+- Never present provisional lattice denominators as final printed-map totals.
