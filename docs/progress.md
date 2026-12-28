@@ -467,8 +467,8 @@ Current reviewed-feature counts:
 | Location symbols | 32 records on 31 distinct hexes (issue #96, 2026-12-28; S6.10 PDF 3 vs key S6.10 PDF 1, duplicate S1 PDF 190): 11 registry-linked records on 10 hexes (C0127, C3019, C1014, C1715, C3419, C3618, C4021, C4131, C4807, and C4321 twice for Bardia major-city + port), 19 unregistered village-bir dots plus 2 port anchors on sea hexes (C4907, C4022) with `locationId: null`; disputed `C3618` and `C4218` resolved as interior |
 | Facility symbols | 0 verified records; 53 registry-referenced hexes remain to be checked |
 | Surfaces | 7 records on 6 hexes; 6 connection sets verified, 1 pending (`C3019`, needs-human); 1 multi-surface hex (issue #97, 2026-12-28; S6.10 PDF 3 vs key S6.10 PDF 1, duplicate S1 PDF 190) |
-| Hexsides | 0 verified records; required edge total unknown |
-| Adjacency | 0 verified records; required edge total unknown |
+| Hexsides | 5 verified records, each a canonical undirected edge with explicit directed-side state (issue #98, 2026-12-28; S6.10 PDF 3, duplicate S1 PDF 190, read against the TERRAIN KEY S6.10 PDF 1 / S1 PDF 188 and S1 8.35 = S1 PDF 14): 1 two-sided ridge (C3821–C3922, Halfaya Pass) + 4 up/down-escarpment edges (C3921–C4021, C3921–C3922, C3921–C4020, C3723–C3823) |
+| Adjacency | 5,635 verified records = 5,633 lattice-geometry edges (columns 2–58 × rows 1–34 per docs/map-coordinate-system.md; parity-rule neighbors, closed-form 57×33 + 56×67, anchor-checked) + 2 visual-tile col-1 edges of C0127 (C0127–C0226, C0127–C0227); each record is the canonical undirected edge A--B (A < B), so reciprocity is structural (issue #98, 2026-12-28; S6.10 PDF 3, duplicate S1 PDF 190) |
 
 The location registry currently references 36 unique hexes. Facility registry references cover 53 unique hexes. These counts measure registry coverage only; they do not assert that every referenced symbol has been found on the map.
 
@@ -571,6 +571,67 @@ different feature; ownership remains a needs-human open item). Tests in
 assertions for `C0127`/`C1715`/`C1014`/`C4108`/`C4218`-track and the `C3019`
 null.
 
+### Issue #98 Map C hexside and adjacency pass (2026-12-28)
+
+Map C hexsides and adjacency were transcribed from S6.10 PDF 3 (duplicate
+S1 PDF 190), read at 150 DPI against the TERRAIN KEY (S6.10 PDF 1; duplicate
+S1 PDF 188) and S1 8.35 (S1 PDF 14) for side orientation. The printed grid
+lattice (columns 2–58 × rows 1–34 per the `docs/map-coordinate-system.md`
+extraction table) gives the parity-rule neighbors in
+`src/scenario/map-grid.ts` (`latticeNeighborCoordinates`:
+same-column (c, r±1) always; cross-column even c → (c±1, r), (c±1, r+1),
+odd c → (c±1, r), (c±1, r−1); clamped to the bounds rectangle). This rule
+reproduces every visually verified issue-#97 track/railroad edge, which are
+recorded with the 5 verified hexside edges as the 17 anchor edges in
+`MAP_C_LATTICE_ANCHOR_EDGE_IDS`.
+
+- **Hexsides** (`MAP_HEXSIDES_VERIFIED`, 5 records, `verification:
+  'visual-tile'`): each record is the canonical undirected edge with the
+  explicit directed-side state on both endpoints. The gold/brown band on
+  C3821|C3922 is a two-sided **ridge** (Halfaya Pass; S1 8.35, S1 PDF 14). The
+  dark stippled bands on C3921|C4021, C3921|C3922, C3921|C4020, and
+  C3723|C3823 are **escarpments** whose white splash contours sit on the DOWN
+  side (S1 8.35, S1 PDF 14); in all four the lexicographically smaller hex is
+  the UP side, so `fromSide = up-escarpment` / `toSide = down-escarpment`.
+  `findMapHexsideDataIssues` now enforces the required opposite-side pairing
+  (`HEXSIDE_SIDE_PARTNER`: ridge↔ridge, up/down-slope, up/down-escarpment,
+  wadi↔wadi, major/minor-river↔same).
+- **Adjacency** (`MAP_ADJACENCY_VERIFIED`, 5,635 records): 5,633
+  `lattice-geometry` records from `enumerateLatticeAdjacencyEdgeIds`
+  (closed-form 57×33 same-column + 56×67 cross-column = 5,633, sorted unique
+  canonical `A--B` ids, 1,938 lattice hexes) plus 2 `visual-tile` records for
+  the col-1 Siwa hex C0127, which lies outside the extracted lattice:
+  C0127–C0226 and C0127–C0227 (the parity-rule neighbors of column 1,
+  visually confirmed by the issue-#97 track record). Each record is one
+  canonical undirected edge (A < B), so the reciprocal direction B–A is the
+  same record; reversed duplicates are rejected by
+  `findMapAdjacencyDataIssues`, and `findMapFeatureDataIssues` cross-checks
+  that every hexside edge also exists as an adjacency record.
+- **Geometry validation before runtime directions** (acceptance criterion):
+  `findMapLatticeDataIssues` checks bounds sanity, per-hex reciprocity, the
+  closed-form edge count, and anchor presence; it is wired into
+  `findMapGridDataIssues` and into `findMapFeatureDataIssues`. Runtime
+  N/NE/SE/S/SW/NW directions are deliberately **not** derived in this pass.
+
+Needs-human items found while reading (not self-decided):
+
+- `C3927–C4026`: no clear band on the shared edge; hexside state unknown.
+- `C3722–C3822`: speckle side unclear; up/down orientation unknown.
+- The blue wavy line near Siwa sits on edge **C0126–C0226** (map x≈242–250,
+  y≈2430–2487), not C0226–C0227; minor-vs-major river classification open.
+- Column-1 extent beyond C0127 (e.g. further col-1 hexes/edges) is unknown;
+  the extracted lattice covers columns 2–58 only.
+
+Tests: `test/map-grid.test.ts` (bounds, parity rule and clamping, C0127
+neighbors `['C0226','C0227']`, 1,938 hexes, 5,633 edges, reciprocity of every
+edge, anchor presence, `findMapLatticeDataIssues` pass + negative cases)
+and `test/map-features.test.ts` (5 hexside records with exact edges/sides,
+5,635 adjacency records with unique canonical ids and no `direction` field,
+manifest symmetrization into reciprocal `adjacentHexIds`/`hexsideEdgeIds`,
+lattice-geometry label acceptance, orphan-hexside and side-pairing mismatch
+detection). `npm test`, `npm run typecheck`, `npm run build` all pass
+(2026-12-28).
+
 ## Facility-rule evidence
 
 S1 PDF 53–54 was restored and read visually, with OCR cross-checking:
@@ -606,7 +667,7 @@ Therefore **rotation 90 is the working S1 Map C orientation**, consistent with S
 1. Use clean S1 rotation-90 duplicate crops for coastal `C4807`/`C4321`/`C4021`, then resolve `C3618`, `C3419`, `C4108`, `C3019`, and `C1014` with direct key comparisons. **Issue #96 (2026-12-28) completed the coastal-city and `C3618` parts; `C3419`, `C4108`, `C3019`, and `C1014` remain.**
 2. Record the counter-versus-printed-symbol facility convention explicitly; do not populate facility overlays from registry membership alone.
 3. Complete Map C registry-linked location checks and surface connectivity as canonical neighbor lists.
-4. Transcribe Map C hexsides and adjacency as canonical undirected edges with explicit directed-side state; derive runtime directions only after geometry validation.
+4. **Issue #98 (2026-12-28) completed the Map C hexside + adjacency transcription:** 5 verified hexsides (directed-side state) and 5,635 canonical adjacency edges (5,633 lattice-geometry + 2 visual C0127), geometry validated by `findMapLatticeDataIssues`; remaining work is deriving runtime N/NE/SE/S/SW/NW directions from the validated geometry, plus the needs-human items listed in the issue-#98 subsection.
 5. Audit existing classifier records in stratified samples and demote unreliable bands to candidates.
 6. Complete remaining Map C base terrain, prioritizing rare classes and special hexes over additional bulk Clear auto-acceptance.
 7. Scale the validated workflow to other sections only after Map C is feature-complete and independently checked.
