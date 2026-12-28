@@ -1,14 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import type { CNAHexState, CNAState, CNAUnitState, CNAMapState, HexDirection } from '../../src/index.js';
+import type {
+  CNAHexState,
+  CNAState,
+  CNAUnitState,
+  CNAMapState,
+  HexDirection,
+  OperationsStage,
+  RulesContext,
+} from '../../src/index.js';
+import { StateInvariantError } from '../../src/index.js';
 import { CnaModule } from '../../src/engine/cna/module.js';
 import type { PhaseCursor } from '../../src/engine/cna/phase-graph.js';
 import { MissingCanonicalDataError } from '../../src/engine/cna/state.js';
 import {
   BREAKING_OFF_RULE_IDS,
+  BREAKING_OFF_SOURCES,
   ensureSegmentBreakingOffState,
   evaluateBreakOffForMove,
+  expireEngagedMarkersAtOperationsStageEnd,
   markTruckDetachmentPaid,
   placeEngagedMarker,
   segmentBreakOffCharge,
@@ -19,6 +30,7 @@ import { resolveCpCost } from '../../src/engine/cna/cp-economy.js';
 import { getCpCostRow } from '../../src/scenario/cp-costs.js';
 import {
   cursorAt,
+  findSeed,
   makeCnaState,
   ScriptedRulesContext,
   toAction,
@@ -113,10 +125,14 @@ const CROSS = makeMap(
 );
 
 function cursorAtCycle(cycleIndex: number, swapIndex = 0, childIndex = 0): PhaseCursor {
+  return cursorAtStage('first-operations-stage', cycleIndex, swapIndex, childIndex);
+}
+
+function cursorAtStage(stageInstanceId: string, cycleIndex: number, swapIndex = 0, childIndex = 0): PhaseCursor {
   return {
-    stageInstanceId: 'first-operations-stage',
+    stageInstanceId,
     path: [
-      { nodeId: 'first-operations-stage', childIndex: 7, swapIndex: 0, cycleIndex: 0, completedChildren: [] },
+      { nodeId: stageInstanceId, childIndex: 7, swapIndex: 0, cycleIndex: 0, completedChildren: [] },
       { nodeId: 'movement-combat', childIndex, swapIndex, cycleIndex, completedChildren: [] },
     ],
   };
@@ -480,4 +496,236 @@ test('8.64: Second/Third Line attachment adds no CP and Engaged First Line detac
     () => truckAttachmentBreakOffCp(withUnknown, unknown, placedParent),
     (error: unknown) => error instanceof MissingCanonicalDataError && error.dataId === 'truck-line-classification',
   );
+});
+
+/**
+ * S1 15.81 (PDF 24, visually verified 2026-12-27; S6.1 PDF 24 duplicate
+ * printing identical; S1 8.61 PDF 15 cross-reference "see also Case 15.81"):
+ * Engaged markers are removed at the end of the Operations Stage. No
+ * official rules example attaches to case 15.81, so every test below is
+ * synthetic.
+ */
+
+test('15.81 positive: an Engaged marker expires at the end of its Operations Stage (synthetic)', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const enemy = enemyAt('C0401');
+  const initial = stateAtMovement([mover, enemy], LINE_FOUR, cursorAtCycle(1));
+  const placed = placeEngagedMarker(initial, 'C0201', 'axis', enemy.id);
+  const marker = placed.units.mover?.breakOffMarkers?.[0];
+  assert.equal(marker?.status, 'engaged');
+  assert.equal(marker?.operationStageKey, '1:first-operations-stage');
+
+  const transition = expireEngagedMarkersAtOperationsStageEnd(placed, 'first-operations-stage');
+  assert.deepEqual(transition.expired, [{
+    unitId: 'mover',
+    markerId: marker?.id,
+    hexId: 'C0201',
+    enemyUnitId: enemy.id,
+    operationStageKey: '1:first-operations-stage',
+  }]);
+  assert.deepEqual(transition.state.units.mover?.breakOffMarkers ?? [], []);
+  assert.doesNotThrow(() => module_.validateState(transition.state));
+});
+
+test('15.81 positive: a shared Engaged marker on stacked units expires once per unit in sorted order (synthetic)', () => {
+  const alpha = syntheticUnit({ id: 'alpha', hexId: 'C0201' });
+  const beta = syntheticUnit({ id: 'beta', hexId: 'C0201' });
+  const enemy = enemyAt('C0401');
+  const initial = stateAtMovement([alpha, beta, enemy], LINE_FOUR, cursorAtCycle(1));
+  const placed = placeEngagedMarker(initial, 'C0201', 'axis', enemy.id);
+  const markerId = placed.units.alpha?.breakOffMarkers?.[0]?.id;
+  assert.equal(placed.units.beta?.breakOffMarkers?.[0]?.id, markerId);
+
+  const transition = expireEngagedMarkersAtOperationsStageEnd(placed, 'first-operations-stage');
+  assert.deepEqual(transition.expired.map(entry => entry.unitId), ['alpha', 'beta']);
+  assert.ok(transition.expired.every(entry =>
+    entry.markerId === markerId &&
+    entry.hexId === 'C0201' &&
+    entry.enemyUnitId === enemy.id &&
+    entry.operationStageKey === '1:first-operations-stage'));
+  assert.deepEqual(transition.state.units.alpha?.breakOffMarkers ?? [], []);
+  assert.deepEqual(transition.state.units.beta?.breakOffMarkers ?? [], []);
+  assert.doesNotThrow(() => module_.validateState(transition.state));
+});
+
+test('15.81 negative: Contact markers are segment-scoped and survive the Operations Stage end (synthetic)', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const ensured = ensureSegmentBreakingOffState(
+    stateAtMovement([mover, enemyAt('C0301')], LINE, cursorAtCycle(1)),
+    'axis',
+  );
+  assert.equal(ensured.units.mover?.breakOffMarkers?.[0]?.status, 'contact');
+
+  const transition = expireEngagedMarkersAtOperationsStageEnd(ensured, 'first-operations-stage');
+  assert.deepEqual(transition.expired, []);
+  assert.equal(transition.state, ensured, 'expected the identical state reference when nothing expires');
+  assert.equal(transition.state.units.mover?.breakOffMarkers?.[0]?.status, 'contact');
+  assert.doesNotThrow(() => module_.validateState(transition.state));
+});
+
+test('15.81 negative: no expiry when the ending stage is not one of the three Operations Stages (synthetic)', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const enemy = enemyAt('C0401');
+  const placed = placeEngagedMarker(
+    stateAtMovement([mover, enemy], LINE_FOUR, cursorAtCycle(1)),
+    'C0201', 'axis', enemy.id,
+  );
+
+  for (const endingStage of ['strategic-air-recovery', 'end-of-game-turn', 'naval-convoy-stage']) {
+    const transition = expireEngagedMarkersAtOperationsStageEnd(placed, endingStage);
+    assert.deepEqual(transition.expired, []);
+    assert.equal(transition.state, placed, `expected no-op for ending stage ${endingStage}`);
+    assert.equal(transition.state.units.mover?.breakOffMarkers?.[0]?.status, 'engaged');
+  }
+});
+
+test('15.81 invariant: an Engaged marker from a different Operations Stage fails loudly at stage end (synthetic)', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const enemy = enemyAt('C0401');
+  const placed = placeEngagedMarker(
+    stateAtMovement([mover, enemy], LINE_FOUR, cursorAtCycle(1)),
+    'C0201', 'axis', enemy.id,
+  );
+
+  const otherTurn = { ...placed, turn: 2 };
+  assert.throws(
+    () => expireEngagedMarkersAtOperationsStageEnd(otherTurn, 'second-operations-stage'),
+    (error: unknown) => error instanceof StateInvariantError && /survived its Operations Stage/.test(error.message),
+  );
+
+  const otherStage = { ...placed, cursor: cursorAtStage('second-operations-stage', 1) };
+  assert.throws(
+    () => expireEngagedMarkersAtOperationsStageEnd(otherStage, 'second-operations-stage'),
+    (error: unknown) => error instanceof StateInvariantError && /survived its Operations Stage/.test(error.message),
+  );
+});
+
+test('15.81 boundary: any cycle of an Operations Stage expires at its end; later stages carry their own key (synthetic)', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const enemy = enemyAt('C0401');
+
+  // A marker placed late in the same Operations Stage still expires at that stage's end.
+  const lateCycle = placeEngagedMarker(
+    stateAtMovement([mover, enemy], LINE_FOUR, cursorAtCycle(3)),
+    'C0201', 'axis', enemy.id,
+  );
+  assert.equal(lateCycle.units.mover?.breakOffMarkers?.[0]?.operationStageKey, '1:first-operations-stage');
+  const lateTransition = expireEngagedMarkersAtOperationsStageEnd(lateCycle, 'first-operations-stage');
+  assert.equal(lateTransition.expired.length, 1);
+  assert.deepEqual(lateTransition.state.units.mover?.breakOffMarkers ?? [], []);
+
+  // The Second Operations Stage of the same turn carries its own operationStageKey.
+  const secondBase = stateAtMovement([mover, enemy], LINE_FOUR, cursorAtStage('second-operations-stage', 1));
+  const second = { ...secondBase, operationStage: 2 as OperationsStage };
+  const secondPlaced = placeEngagedMarker(second, 'C0201', 'axis', enemy.id);
+  assert.equal(secondPlaced.units.mover?.breakOffMarkers?.[0]?.operationStageKey, '1:second-operations-stage');
+  assert.doesNotThrow(() => module_.validateState(secondPlaced));
+  const secondTransition = expireEngagedMarkersAtOperationsStageEnd(secondPlaced, 'second-operations-stage');
+  assert.equal(secondTransition.expired.length, 1);
+  assert.deepEqual(secondTransition.state.units.mover?.breakOffMarkers ?? [], []);
+  assert.doesNotThrow(() => module_.validateState(secondTransition.state));
+  assert.throws(
+    () => expireEngagedMarkersAtOperationsStageEnd(secondPlaced, 'first-operations-stage'),
+    (error: unknown) => error instanceof StateInvariantError && /survived its Operations Stage/.test(error.message),
+  );
+});
+
+test('15.81 negative: a pass inside the Operations Stage does not end the stage, so Engaged markers persist (synthetic)', () => {
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const enemy = enemyAt('C0401');
+  const placed = placeEngagedMarker(
+    stateAtMovement([mover, enemy], LINE_FOUR),
+    'C0201', 'axis', enemy.id,
+  );
+  const pass = findSeed(module_.listLegalActions(placed), 'cna.8.0');
+  const context = new ScriptedRulesContext([]);
+  const next = module_.applyAction(placed, toAction(pass), context);
+  assert.equal(next.units.mover?.breakOffMarkers?.[0]?.status, 'engaged');
+  assert.equal(
+    context.events.some(entry => entry.type === 'breaking-off.engaged-marker-expired'),
+    false,
+    'expected no 15.81 expiry event without an Operations Stage boundary',
+  );
+  assert.doesNotThrow(() => module_.validateState(next));
+});
+
+test('15.81 module wiring: stage boundaries expire Engaged markers and emit cna.15.81 events (synthetic)', () => {
+  const applyStageBoundary = (module_ as unknown as {
+    applyStageBoundary(state: CNAState, nextStageId: string, context: RulesContext): CNAState;
+  }).applyStageBoundary.bind(module_);
+
+  const mover = syntheticUnit({ id: 'mover', hexId: 'C0201' });
+  const enemyClose = enemyAt('C0301');
+  const enemyFar = enemyAt('C0401');
+  const initial = stateAtMovement([mover, enemyClose, enemyFar], LINE_FOUR, cursorAtCycle(1));
+  const ensured = ensureSegmentBreakingOffState(initial, 'axis');
+  assert.equal(ensured.units.mover?.breakOffMarkers?.[0]?.status, 'contact');
+  const placed = placeEngagedMarker(ensured, 'C0201', 'axis', enemyFar.id);
+  assert.equal(placed.units.mover?.breakOffMarkers?.length, 2);
+
+  // First -> Second Operations Stage boundary expires the shared Engaged marker on both units.
+  const context = new ScriptedRulesContext([]);
+  const boundary = applyStageBoundary(placed, 'second-operations-stage', context);
+  const expiryEvents = context.events.filter(entry => entry.type === 'breaking-off.engaged-marker-expired');
+  assert.equal(expiryEvents.length, 1);
+  const expiryEvent = expiryEvents[0];
+  assert.equal(expiryEvent?.ruleId, 'cna.15.81');
+  assert.equal(expiryEvent?.data?.leavingStageId, 'first-operations-stage');
+  assert.equal(expiryEvent?.data?.turn, 1);
+  assert.equal(expiryEvent?.data?.unitId, 'mover');
+  assert.equal(expiryEvent?.data?.hexId, 'C0201');
+  assert.equal(expiryEvent?.data?.enemyUnitId, enemyFar.id);
+  assert.equal(expiryEvent?.data?.operationStageKey, '1:first-operations-stage');
+  assert.deepEqual(
+    boundary.units.mover?.breakOffMarkers?.map(marker => marker.status) ?? [],
+    ['contact'],
+    'expected only the segment-scoped Contact marker to survive the Operations Stage end',
+  );
+  // applyAction moves the cursor after the boundary and the next Movement
+  // Segment entry re-keys segment-scoped state; mirror both before validating.
+  const finalized = ensureSegmentBreakingOffState(
+    { ...boundary, cursor: cursorAtStage('second-operations-stage', 0) },
+    'axis',
+  );
+  assert.doesNotThrow(() => module_.validateState(finalized));
+
+  // Third Operations Stage -> Strategic Air Recovery boundary expires markers keyed to the third stage.
+  const friend = syntheticUnit({ id: 'friend', hexId: 'C0201' });
+  const thirdBase = stateAtMovement([mover, friend, enemyFar], LINE_FOUR, cursorAtStage('third-operations-stage', 1));
+  const third = { ...thirdBase, operationStage: 3 as OperationsStage };
+  const thirdPlaced = placeEngagedMarker(third, 'C0201', 'axis', enemyFar.id);
+  assert.equal(thirdPlaced.units.mover?.breakOffMarkers?.length, 1);
+  assert.equal(thirdPlaced.units.friend?.breakOffMarkers?.length, 1);
+  const thirdContext = new ScriptedRulesContext([]);
+  const thirdBoundary = applyStageBoundary(thirdPlaced, 'strategic-air-recovery', thirdContext);
+  const thirdEvents = thirdContext.events.filter(entry => entry.type === 'breaking-off.engaged-marker-expired');
+  assert.equal(thirdEvents.length, 2);
+  assert.ok(thirdEvents.every(entry =>
+    entry.ruleId === 'cna.15.81' &&
+    entry.data?.leavingStageId === 'third-operations-stage' &&
+    entry.data?.operationStageKey === '1:third-operations-stage'));
+  assert.deepEqual(thirdBoundary.units.mover?.breakOffMarkers ?? [], []);
+  assert.deepEqual(thirdBoundary.units.friend?.breakOffMarkers ?? [], []);
+
+  // A boundary whose outgoing stage is not an Operations Stage expires nothing.
+  const recoveryBase = stateAtMovement([mover, enemyFar], LINE_FOUR, cursorAt('strategic-air-recovery', 0));
+  const recovery = { ...recoveryBase, operationStage: 3 as OperationsStage };
+  const recoveryPlaced = placeEngagedMarker(recovery, 'C0201', 'axis', enemyFar.id);
+  const recoveryContext = new ScriptedRulesContext([]);
+  const recoveryBoundary = applyStageBoundary(recoveryPlaced, 'end-of-game-turn', recoveryContext);
+  assert.equal(
+    recoveryContext.events.some(entry => entry.type === 'breaking-off.engaged-marker-expired'),
+    false,
+  );
+  assert.equal(recoveryBoundary.units.mover?.breakOffMarkers?.[0]?.status, 'engaged');
+});
+
+test('15.81: rule ID and source attribution (S1 PDF 24 case 15.81, S1 PDF 15 case 8.61 cross-reference, S6.1 PDF 24)', () => {
+  assert.equal(BREAKING_OFF_RULE_IDS.engagedExpiry, 'cna.15.81');
+  assert.ok(BREAKING_OFF_SOURCES.some(entry =>
+    entry.sourceId === 'S1' && entry.pdfPage === 24 && entry.reference.includes('15.81')));
+  assert.ok(BREAKING_OFF_SOURCES.some(entry =>
+    entry.sourceId === 'S1' && entry.pdfPage === 15 && entry.reference.includes('see also Case 15.81')));
+  assert.ok(BREAKING_OFF_SOURCES.some(entry =>
+    entry.sourceId === 'S6.1' && entry.pdfPage === 24 && entry.reference.includes('15.81')));
 });
