@@ -20,14 +20,17 @@ export const BREAKING_OFF_RULE_IDS = {
   engaged: 'cna.8.66',
   cleared: 'cna.8.67',
   markerPlacement: 'cna.8.68',
+  engagedExpiry: 'cna.15.81',
 } as const;
 
 export const BREAKING_OFF_SOURCES = [
   { sourceId: 'S1', pdfPage: 14, reference: '8.15 segment-start Contact and Engaged break-off costs' },
-  { sourceId: 'S1', pdfPage: 15, reference: '8.61-8.68 Breaking Off and marker state' },
+  { sourceId: 'S1', pdfPage: 15, reference: '8.61-8.68 Breaking Off and marker state; 8.61 see also Case 15.81' },
+  { sourceId: 'S1', pdfPage: 24, reference: '15.81 Engaged markers are removed at the end of the Operations Stage' },
   { sourceId: 'S1', pdfPage: 96, reference: '6.3 Break Contact 2 CP and Disengage 4 CP' },
   { sourceId: 'S6.1', pdfPage: 14, reference: '8.15 duplicate printing' },
   { sourceId: 'S6.1', pdfPage: 15, reference: '8.61-8.68 duplicate printing' },
+  { sourceId: 'S6.1', pdfPage: 24, reference: '15.81 duplicate printing' },
 ] as const;
 
 export interface BreakOffCharge {
@@ -442,4 +445,79 @@ export function markTruckDetachmentPaid(
     updated = setUnitMarkers(updated, unitId, markersForUnit);
   }
   return clearBrokenOffGroups(updated);
+}
+
+/**
+ * S1 15.81 (PDF 24, visually verified 2026-12-27; S6.1 PDF 24 duplicate
+ * printing identical): Engaged markers are removed at the end of the
+ * Operations Stage. Cross-referenced by S1 8.61 (PDF 15, "see also Case
+ * 15.81"). Contact markers are segment-scoped and are deliberately untouched
+ * here. `endingStageInstanceId` is the outgoing stage instance; the expiry
+ * only applies when that stage is one of the three Operations Stages.
+ */
+export interface EngagedMarkerExpiry {
+  unitId: string;
+  markerId: string;
+  hexId: string;
+  enemyUnitId: string;
+  operationStageKey: string;
+}
+
+export interface EngagedMarkerExpiryTransition {
+  state: CNAState;
+  expired: readonly EngagedMarkerExpiry[];
+}
+
+const OPERATIONS_STAGE_END_IDS = new Set([
+  'first-operations-stage',
+  'second-operations-stage',
+  'third-operations-stage',
+]);
+
+export function expireEngagedMarkersAtOperationsStageEnd(
+  state: Readonly<CNAState>,
+  endingStageInstanceId: string,
+): EngagedMarkerExpiryTransition {
+  if (!OPERATIONS_STAGE_END_IDS.has(endingStageInstanceId)) {
+    return { state: state as CNAState, expired: [] };
+  }
+  const operationStageKey = `${state.turn}:${endingStageInstanceId}`;
+  const expired: EngagedMarkerExpiry[] = [];
+  const units: Record<string, CNAUnitState> = {};
+  for (const unitId of Object.keys(state.units).sort()) {
+    const unit = state.units[unitId] as CNAUnitState;
+    const engaged = (unit.breakOffMarkers ?? []).filter(marker => marker.status === 'engaged');
+    if (engaged.length === 0) {
+      units[unitId] = unit;
+      continue;
+    }
+    const kept = (unit.breakOffMarkers ?? []).filter(marker => {
+      if (marker.status !== 'engaged') {
+        return true;
+      }
+      if (marker.operationStageKey !== operationStageKey) {
+        throw new StateInvariantError(
+          `Engaged marker ${marker.id} on unit ${unitId} survived its Operations Stage ` +
+          `(expected ${operationStageKey}, found ${marker.operationStageKey})`,
+        );
+      }
+      expired.push({
+        unitId,
+        markerId: marker.id,
+        hexId: marker.hexId,
+        enemyUnitId: marker.enemyUnitId,
+        operationStageKey: marker.operationStageKey,
+      });
+      return false;
+    });
+    units[unitId] = kept.length === (unit.breakOffMarkers ?? []).length
+      ? unit
+      : { ...unit, breakOffMarkers: kept };
+  }
+  expired.sort((left, right) =>
+    left.unitId.localeCompare(right.unitId) || left.markerId.localeCompare(right.markerId));
+  if (expired.length === 0) {
+    return { state: state as CNAState, expired };
+  }
+  return { state: { ...state, units }, expired };
 }
