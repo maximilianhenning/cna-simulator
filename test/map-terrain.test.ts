@@ -225,6 +225,39 @@ test('map terrain: columns 26–35 rough/salt-marsh candidate batch 1 matches co
   assert.match(findHexTerrain('C3107')?.notes ?? '', /not the mountain key symbol/);
 });
 
+test('map terrain: Map B rough/salt-marsh candidate batch 1 (issue #23) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    B0333: 'desert',
+    B0632: 'desert',
+    B3404: 'clear',
+    B0916: 'clear',
+    B3528: 'clear',
+    B3019: 'clear',
+    B0831: 'desert',
+    B4105: 'clear',
+    B5919: 'desert',
+    B0923: 'desert',
+    B4602: 'rough',
+    B4108: 'clear',
+    B3515: 'clear',
+    B0734: 'desert',
+    B5427: 'clear',
+    B3433: 'clear',
+    B1304: 'clear',
+    B4402: 'rough',
+    B5101: 'rough',
+    B4104: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 2, hexId);
+  }
+});
+
 test('map terrain: column 04 transect is complete', () => {
   const expected: string[] = [
     ...Array(21).fill('desert'),
