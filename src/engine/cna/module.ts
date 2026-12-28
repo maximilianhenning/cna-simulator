@@ -52,6 +52,7 @@ import {
   BREAKING_OFF_RULE_IDS,
   ensureSegmentBreakingOffState,
   evaluateBreakOffForMove,
+  expireEngagedMarkersAtOperationsStageEnd,
   markSegmentBreakOffPaid,
   markTruckDetachmentPaid,
   truckAttachmentBreakOffCp,
@@ -894,9 +895,24 @@ export class CnaModule implements RulesModule<CNAState> {
           flags: { landSupportMissionsAssigned: false, combatOccurredThisOperationStage: false },
         }
       : { ...state, operationStage };
+    // S1 15.81 (PDF 24; 8.61 PDF 15 cross-reference): Engaged markers are
+    // removed at the end of the Operations Stage, before the next stage's
+    // entry rollover. `state.cursor.stageInstanceId` is the outgoing stage.
+    const expiry = expireEngagedMarkersAtOperationsStageEnd(boundaryState, state.cursor.stageInstanceId);
+    for (const entry of expiry.expired) {
+      context.emit(BREAKING_OFF_RULE_IDS.engagedExpiry, 'breaking-off.engaged-marker-expired', {
+        leavingStageId: state.cursor.stageInstanceId,
+        turn: state.turn,
+        unitId: entry.unitId,
+        markerId: entry.markerId,
+        hexId: entry.hexId,
+        enemyUnitId: entry.enemyUnitId,
+        operationStageKey: entry.operationStageKey,
+      });
+    }
     // S1 6.16 + 6.24.1: idle reorganization is evaluated and expended CP
     // resets on entry to each Operations Stage (no-op for other stages).
-    const rollover = applyOperationStageEntryRollover(boundaryState, nextStageId);
+    const rollover = applyOperationStageEntryRollover(expiry.state, nextStageId);
     for (const entry of rollover.rollovers) {
       context.emit('cna.6.16', 'capability.operation-stage-rollover', {
         enteringStageId: nextStageId,
