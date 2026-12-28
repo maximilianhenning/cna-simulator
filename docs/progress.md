@@ -90,6 +90,15 @@ measurement (see the issue-#96 subsection below). Coastal `C4807` Tobruk,
 with port anchors on sea hexes `C4907`/`C4022`. The 7 surface records on 6
 hexes and the 0 facility/hexside/adjacency records are unchanged.
 
+**Issue #97 update (2026-12-28):** surface connectivity on Map C was
+transcribed on S6.10 PDF 3 (read against the TERRAIN KEY on S6.10 PDF 1;
+duplicate S1 PDF 190 at rotation 90) as canonical sorted neighbor lists. Of
+the 7 surface records on 6 hexes, **6 now carry explicit `connectedHexIds`
+endpoints and 1 (`C3019`) remains `null` as a needs-human open item**; the
+multi-surface hex `C4218` (railroad + track) is preserved. The `C4218`
+railroad endpoints were corrected from `C4217`/`C4219` to `C4119`/`C4217`.
+See the issue-#97 subsection below.
+
 S1 PDF 53–54 Cases 36.11/36.2 establish that airfields and landing strips use
 **counters**; landing strips have capacity one and otherwise follow airfield
 rules. They do not specify printed-key symbol equivalence, so the facility
@@ -251,9 +260,11 @@ on contact-sheet precision are overly conservative.
   final map-boundary verification; independent review and classifier audit.
   Coastal city assignments and the `C3618`/`C4218` boundary dots were
   resolved by issue #96 (2026-12-28, S6.10 PDF 3 vs key S6.10 PDF 1, duplicate
-  S1 PDF 190); `C3419` track ownership, `C4108` base/green band, `C3019`
-  possible railroad, multi-surface runtime encoding, and Sea/Coast runtime
-  encoding remain explicit open issues.
+  S1 PDF 190); issue #97 (2026-12-28) transcribed surface connectivity for the
+  7 pilot records and resolved the `C4218` railroad endpoints and the `C1014`
+  track; `C3419` track ownership, `C4108` base/green band, `C3019`
+  possible railroad (needs-human 4-edge junction), multi-surface runtime
+  encoding, and Sea/Coast runtime encoding remain explicit open issues.
   `C4507` is recorded Clear but still needs independent review.
 
 ### Map D reference set findings (2026-12-26)
@@ -348,15 +359,18 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
    `C4321`/`C4021` reads, then resolve `C3618`, `C3419`, `C4108`, `C3019`,
    and `C1014` with direct key comparisons. Independently review all
    second-pass confirmations, including `C4507`. **Issue #96 (2026-12-28)
-   completed the coastal-city reads and the `C3618` dot resolution; `C3419`,
-   `C4108`, `C3019`, and `C1014` remain.**
+   completed the coastal-city reads and the `C3618` dot resolution; issue #97
+   (2026-12-28) resolved the `C1014` track endpoints and the `C4218` railroad
+   endpoints; `C3419` and `C3019` remain.**
 2. **Record the counter-versus-printed-symbol facility convention and complete
    Map C location checks and surface connectivity.** S1 Cases 36.11/36.2
    establish counter-based facilities; do not infer printed overlays from
    registry membership. Keep presence separate from connectivity and preserve
    multiple printed surfaces. **Issue #96 completed the Map C location-symbol
    checks (32 records on 31 hexes, all registry-referenced Map C hexes except
-   Halfaya Pass); surface connectivity remains.**
+   Halfaya Pass); **issue #97 (2026-12-28) completed the surface-connectivity
+   transcription for the 7 pilot records (6 with explicit endpoints, `C3019`
+   needs-human); hexsides and adjacency remain.**
 3. **Transcribe Map C hexsides and adjacency** as canonical undirected edges
    with explicit directed-side state. Do not infer runtime directions until the
    geometry and reciprocal checks pass.
@@ -403,7 +417,7 @@ cells + 12 referenced outside-range hexes); final printed totals remain unknown.
 ---
 
 
-Last updated: 2026-12-27 (issue #9, Map C columns 16–25 candidate batch 1; PR #85).
+Last updated: 2026-12-28 (issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85).
 
 ## Status semantics
 
@@ -452,7 +466,7 @@ Current reviewed-feature counts:
 | --- | --- |
 | Location symbols | 32 records on 31 distinct hexes (issue #96, 2026-12-28; S6.10 PDF 3 vs key S6.10 PDF 1, duplicate S1 PDF 190): 11 registry-linked records on 10 hexes (C0127, C3019, C1014, C1715, C3419, C3618, C4021, C4131, C4807, and C4321 twice for Bardia major-city + port), 19 unregistered village-bir dots plus 2 port anchors on sea hexes (C4907, C4022) with `locationId: null`; disputed `C3618` and `C4218` resolved as interior |
 | Facility symbols | 0 verified records; 53 registry-referenced hexes remain to be checked |
-| Surfaces | 7 records on 6 hexes; 1 connection set verified, 6 pending; 1 multi-surface hex |
+| Surfaces | 7 records on 6 hexes; 6 connection sets verified, 1 pending (`C3019`, needs-human); 1 multi-surface hex (issue #97, 2026-12-28; S6.10 PDF 3 vs key S6.10 PDF 1, duplicate S1 PDF 190) |
 | Hexsides | 0 verified records; required edge total unknown |
 | Adjacency | 0 verified records; required edge total unknown |
 
@@ -512,6 +526,50 @@ grew from 2 to **32 records on 31 distinct hexes** in
 Tests in `test/map-features.test.ts` updated: 32 location records, 31 distinct
 hexes, `C3618` → village-bir + `sidi-omar`, `C4218` → village-bir + `null`,
 `C4321` major-city + port, `C4807` major-city.
+
+### Issue #97 Map C surface-connectivity pass (2026-12-28)
+
+Surface connectivity on Map C was transcribed from S6.10 PDF 3 at 150 DPI,
+read against the TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 190, rotation
+90), using the corrected hexagon geometry and 10 px per-edge ink bands
+(dark/blue counts) as evidence. `MAP_SURFACES_VERIFIED` in
+`src/scenario/map-features.ts` keeps its 7 records on 6 hexes; each record now
+lists the sorted neighbor hexes whose shared hexside the printed line crosses
+(canonical undirected edges; no runtime directions inferred before geometry
+validation):
+
+- `C0127` track → `['C0226', 'C0227']` (UR edge dark=8 continuing
+  `C0226`→`C0225` dark=7; LR edge dark=20 continuing `C0227`→`C0228`→`C0229`;
+  the blue line on the `C0226|C0227` edge bypasses the Siwa oasis and is not
+  this track). Through-track `C0225`–`C0226`–`C0127`–`C0227`–`C0228`–`C0229`.
+- `C1715` track → `['C1615', 'C1815']` (LL edge dark=2 continuing
+  `C1615`→`C1515` dark=12; LR edge dark=9 continuing `C1815`→`C1916` dark=13;
+  the `C1715|C1716` blue/dark is the El Grein village dot, not a track).
+- `C1014` track → `['C1013', 'C1015', 'C1115']` (top dark=5 continuing
+  `C1013`→`C0913`; bottom dark=7 continuing `C1015`→`C1016`; LR dark=10
+  continuing `C1115`→`C1215`; all other edges dark=0; 3-way junction).
+- `C4108` track → `['C4107', 'C4109']` (vertical dark track x≈3460; top edge
+  dark=19 continuing `C4107`→`C4106`/`C4206`; bottom edge dark=7). The LL
+  edge to `C4008` (blue=56/60/51 bands) is a **separate blue railroad-type
+  line** — needs-human, not part of this track.
+- `C4218` railroad → `['C4119', 'C4217']` (blue cross-tied line crossing the
+  top edge y≈1664 to `C4217` and the UR edge to `C4119`). **Corrects** the
+  earlier `['C4217', 'C4219']`: the `C4218|C4219` blue=33 belongs to the
+  separate track line.
+- `C4218` track → `['C4118', 'C4219', 'C4319']` (dark dashes on UL, bottom,
+  LR edges; 3-way junction; multi-surface hex preserved).
+- `C3019` track → `null` (**needs-human**): a blue dashed line with dark
+  perpendicular ties (railroad-ladder per the key) crosses FOUR `C3019` edges
+  (`C3018`, `C3020` on the vertical r=30 line; `C2919`, `C3119` on the zigzag
+  `C2720`–`C2819`–`C2919`–`C3019`–`C3119`–`C3218`–`C3319`). Track vs railroad
+  and the 4-edge junction were not self-decided.
+
+`C3419` keeps **no** surface record (the blue ring around `C3418` is a
+different feature; ownership remains a needs-human open item). Tests in
+`test/map-features.test.ts` updated: 6 records with endpoints, 1 null
+(`C3019`), `C4218` railroad `['C4119', 'C4217']`, plus explicit endpoint
+assertions for `C0127`/`C1715`/`C1014`/`C4108`/`C4218`-track and the `C3019`
+null.
 
 ## Facility-rule evidence
 
