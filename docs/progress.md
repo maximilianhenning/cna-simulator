@@ -53,11 +53,11 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
+| B | 1,608 | 558 | 50 | 508 | 1,050 | 10 |
 | C | 1,939 | 1,121 | 289 | 822 | 818 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,832** | **373** | **2,449** | **4,989** | **12** |
+| **Total** | **7,821** | **2,853** | **403** | **2,440** | **4,968** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -441,7 +441,7 @@ cells + 12 referenced outside-range hexes); final printed totals remain unknown.
 ---
 
 
-Last updated: 2026-12-28 (issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1).
+Last updated: 2026-12-28 (issue #23, Map B rough/salt-marsh classifier batch 1; issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1).
 
 ## Status semantics
 
@@ -466,11 +466,11 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
+| B | 1,608 | 558 | 50 | 508 | 1,050 | 10 |
 | C | 1,939 | 1,121 | 289 | 822 | 818 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,832** | **373** | **2,449** | **4,989** | **12** |
+| **Total** | **7,821** | **2,853** | **403** | **2,440** | **4,968** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -513,6 +513,51 @@ The second pass used the full 20-read budget: eight clean pilot reviews, `C4507`
 | `C4108` | Direct key comparison supports track only; unfinished-road record removed; base fill and green-band classification remain open |
 
 No new base records were committed for coastal `C4807`, `C4321`, or `C4021`; target boundaries and symbol ownership remain insufficiently certain.
+
+### Issue #23 Map B rough/salt-marsh classifier batch 1 (2026-12-28)
+
+Twenty remaining Map B rough/salt-marsh classifier candidates (lowest |ratio|
+first, |ratio| ≤ 100, not previously verified) were resolved on the S6.10
+PDF 2 Map B render (150 DPI, 90° CW rotation; lattice
+`cell_position(col,row) = (80.883*col+141.285, 94.229*row + (-2.302 if col even else -49.611))`),
+each read against the printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 189)
+with high-zoom contextual crops (±160 px) plus exact flat-top hexagon-polygon
+masks (R = 53.922 px, scale 0.86) scored against TERRAIN KEY chromaticity
+anchors. All 20 records are committed in `src/scenario/map-terrain/section-b.ts`
+with `verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, source S6.10
+pdfPage 2. Nine replaced existing classifier-auto-accept records in place
+(same base), so the net Map B record count grows by 11 (547 → 558).
+
+Classifier prediction → visual result:
+
+| Hex | Prediction (ratio) | Visual result |
+| --- | --- | --- |
+| `B0333` | rough (−5.858) | desert (upgrade) |
+| `B0632` | salt-marsh (−4.840) | desert (upgrade) |
+| `B3404` | rough (−2.983) | clear (upgrade) |
+| `B0916` | salt-marsh (−2.722) | clear (upgrade) |
+| `B3528` | salt-marsh (−2.091) | clear |
+| `B3019` | rough (−1.558) | clear |
+| `B0831` | salt-marsh (−0.543) | desert (upgrade) |
+| `B4105` | rough (−0.494) | clear |
+| `B5919` | rough (0.161) | desert |
+| `B0923` | salt-marsh (0.345) | desert (upgrade) |
+| `B4602` | rough (0.432) | rough (confirmed; rough frac 0.69) |
+| `B4108` | rough (0.458) | clear |
+| `B3515` | rough (0.524) | clear (upgrade; clear frac 0.83) |
+| `B0734` | salt-marsh (0.539) | desert (upgrade; salt-marsh frac 0.006 rules out salt-marsh) |
+| `B5427` | rough (0.548) | clear (clear frac 0.61) |
+| `B3433` | rough (0.601) | clear (clear frac 0.80) |
+| `B1304` | rough (0.608) | clear (upgrade; clear frac 0.85) |
+| `B4402` | rough (0.618) | rough (confirmed; rough frac 0.65, rough-band neighbors) |
+| `B5101` | rough (0.634) | rough (confirmed; median chrom matches rough anchor, all on-map neighbors rough) |
+| `B4104` | rough (0.638) | clear (clear frac 0.73) |
+
+Tally: **11 clear, 6 desert, 3 rough, 0 salt-marsh** — every salt-marsh
+prediction was a false positive. No classifier thresholds were changed and no
+additional hexes were auto-accepted. Remaining Map B rough/salt-marsh
+candidates (verified:false, |ratio| ≤ 100) number 295; the next bounded batch
+of 20 starts at `B5304` rough (0.649).
 
 ### Issue #95 Map A base-terrain visual batch 2, columns 11–20 (2026-12-28)
 
