@@ -1,0 +1,63 @@
+name: board-hygiene
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"  # Every 6 hours
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check board hygiene
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          REPORT=""
+          
+          # Check 1: Issues with track/* but no status/*
+          MISSING_STATUS=$(gh issue list --state open --limit 200 --json number,labels,title \
+            --jq '.[] | select((.labels | map(.name) | any(startswith("track/"))) and ((.labels | map(.name) | any(startswith("status/"))) | not)) | "#\(.number) \(.title)"' 2>/dev/null || true)
+          
+          if [ -n "$MISSING_STATUS" ]; then
+            REPORT="${REPORT}\n\n## Missing status/* label\n\`\`\`\n${MISSING_STATUS}\n\`\`\`\nThese issues have a track/ label but no status/ label. They are NOT claimable by the orchestrator."
+          fi
+          
+          # Check 2: Body depends-on without matching label
+          BODY_ONLY_DEPS=""
+          for num in $(gh issue list --state open --limit 200 --json number --jq '.[].number'); do
+            body=$(gh issue view "$num" --json body --jq '.body' 2>/dev/null || true)
+            labels=$(gh issue view "$num" --json labels --jq '[.labels[].name] | join(",")' 2>/dev/null || true)
+            
+            # Extract body deps
+            body_deps=$(echo "$body" | grep -oP 'depends-on:\s*#\K\d+' 2>/dev/null || true)
+            [ -z "$body_deps" ] && continue
+            
+            # Check each body dep has a matching label
+            for dep in $body_deps; do
+              if ! echo "$labels" | grep -q "depends/${dep}"; then
+                title=$(gh issue view "$num" --json title --jq '.title' 2>/dev/null || true)
+                BODY_ONLY_DEPS="${BODY_ONLY_DEPS}\n- #${num} (${title}): body says depends-on: #${dep} but no depends/${dep} label"
+              fi
+            done
+          done
+          
+          if [ -n "$BODY_ONLY_DEPS" ]; then
+            REPORT="${REPORT}\n\n## Body-only dependencies (invisible on board)\n${BODY_ONLY_DEPS}\n\nThese dependencies exist in issue bodies but not as labels. They are enforced by the orchestrator but invisible on the GitHub board view."
+          fi
+          
+          # Output report
+          if [ -n "$REPORT" ]; then
+            echo "=== BOARD HYGIENE ISSUES FOUND ==="
+            echo -e "$REPORT"
+            echo "=== END REPORT ==="
+            # Post as a comment on a dedicated issue if one exists, otherwise just log
+            echo "$REPORT" > /tmp/hygiene-report.md
+          else
+            echo "Board hygiene: all clear."
+          fi
