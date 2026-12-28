@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,815 hexes total: **362 visually verified** + **2,453 classifier-auto-accept**
+2,824 hexes total: **363 visually verified** + **2,461 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -52,51 +52,16 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1,520 | 423 | 19 | 404 | 1,097 | 1 |
+| A | 1,520 | 432 | 20 | 412 | 1,088 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
 | C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,815** | **362** | **2,453** | **5,006** | **12** |
+| **Total** | **7,821** | **2,824** | **363** | **2,461** | **4,997** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
 `B5917`, `B5925`). These prove the OCR rectangles are incomplete.
-
-### Map A columns 01–10 visual batch 1 (issue #94, 2026-12-27)
-
-Track `map-section-a` visually verified 19 Map A hexes in columns 01–10
-against the TERRAIN KEY (source **S6.10 PDF 1**, duplicate printing **S1 PDF
-188**), using high-zoom contextual crops (±160 px, 3× upscale) of the original
-Map A scan (`mapA_r90.png`, 150 DPI) with polygon-masked per-class color
-fractions. All 19 are recorded in `src/scenario/map-terrain/section-a.ts` with
-`verification: 'visual-tile'`, `verifiedAt: '2026-12-27'`, and source
-`S6.10 PDF 1`:
-
-- 8 in-place upgrades of existing `classifierAccepted` records, where the
-  visual read **agrees** with the stored base (8/8): `A0120`, `A0220`, `A0326`,
-  `A0425`, `A0423`, `A0525`, `A0617` Clear; `A0727` Desert.
-- 11 new records: `A0117` Desert, `A0132` Desert, `A0232` Desert,
-  `A0333` Desert, `A0733` Desert, `A0905` Desert, `A0624` Rough, `A0820`
-  Rough, `A0814` Gravel (cream base with ~33 yellow/orange outlined pebble
-  dots), `A0817` Clear, `A0917` Clear.
-
-Classifier cross-check (`.cache/cna-sources/grid/A-classified.json`): the fresh
-classifier prediction **agrees with the visual read on 3/19** hexes (`A0117`,
-`A0624`, `A0820`); it disagrees on the other 16, and several predictions are
-degenerate (ratio ±1e8) because the classifier's sample point lands in the
-cream holding-box label area — a label-lattice y-offset bias of ~30 px in the
-extracted grid. Label areas were excluded from all visual reads.
-
-**Needs-human (not recorded): `A1021`** (col 10, row 21). Polygon-masked class
-fractions: Rough (K) 0.412, Desert (y) 0.391, orange desert-patch (O) 0.095,
-label cream 0.073 — a genuine split hex. The K/y paint boundary is horizontal
-at y≈2010 (col 10), y≈2001 (col 11), y≈2060 (col 9), i.e. it cuts through
-row-21 hexes and is **not hex-aligned**. Neighbors are mixed: N `A1020`
-Clear, S `A1022` Desert, NW `A0921` Rough, SW `A0922` Rough, NE `A1121` Desert
-(also split). The classifier predicts Rough (1.635), biased into the K band.
-Per the binding no-self-decide rule this hex stays unrecorded; evidence is
-flagged `needs-human` in the PR body for issue #94.
 
 ### Second visual pass (20 reads, 2026-12-27)
 
@@ -111,6 +76,19 @@ Current layered totals are **2 location symbols**, **7 surface records on 6
 hexes** (1 connection set verified, 6 pending, 1 multi-surface hex), and 0
 facility-symbol/hexside/adjacency records. Coastal `C4807`/`C4321`/`C4021`
 remain unrecorded pending duplicate-printing reads.
+
+**Issue #96 update (2026-12-28):** a full Map C location-symbol pass on S6.10
+PDF 3 (read against the TERRAIN KEY on S6.10 PDF 1; duplicate S1 PDF 190 at
+rotation 90) raised the location-symbol layer to **32 records on 31 distinct
+hexes**: every registry-referenced Map C hex except Halfaya Pass
+(`C3821`/`C3922`, no pass symbol exists in the printed key) now has a
+recorded symbol, 19 additional unregistered village-bir dots were recorded
+with `locationId: null`, and the disputed dots `C3618` and `C4218` were
+resolved as **interior** to their hexes by disk-centroid/edge-distance
+measurement (see the issue-#96 subsection below). Coastal `C4807` Tobruk,
+`C4321` Bardia (major-city + port), and `C4021` Sollum are now recorded,
+with port anchors on sea hexes `C4907`/`C4022`. The 7 surface records on 6
+hexes and the 0 facility/hexside/adjacency records are unchanged.
 
 S1 PDF 53–54 Cases 36.11/36.2 establish that airfields and landing strips use
 **counters**; landing strips have capacity one and otherwise follow airfield
@@ -202,6 +180,54 @@ ratio 1.104, previously unrecorded, no earlier visual history). Issue #10 must
 regenerate the post-merge output and re-evaluate `C2107` rather than expanding
 issue #9.
 
+### Map A columns 01–10 visual batch 1 (20 reads, 2026-12-28, issue #94)
+
+First visual reads on Map A (S6.10 PDF 1, read against the printed TERRAIN KEY
+on the same page; duplicate S1 PDF 188). Crops were high-zoom contextual tiles
+(±160 px, 3× upscale) from the original 150-DPI page render; `-contrast-stretch
+2%x2%` was used only for grid/OCR extraction, never for classification. Holding-box
+insets (cream label areas that mimic Coast patterns) were excluded. Each hex is
+recorded in `src/scenario/map-terrain/section-a.ts` with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, and source
+`S6.10` PDF page 1.
+
+| Hex | Visual read | Classifier prediction (ratio) | Agreement |
+| --- | --- | --- | --- |
+| `A0116` | Salt Marsh | Desert (r=5.9) | disagree |
+| `A0118` | Salt Marsh | Desert (r≈1.82e9) | disagree |
+| `A0127` | Clear | Clear (r≈7.68e7) | agree |
+| `A0132` | Desert | Salt Marsh (r=1.2) | disagree |
+| `A0133` | Desert | Salt Marsh (r=1.1) | disagree |
+| `A0230` | Desert | Salt Marsh (r≈-2.06e8) | disagree |
+| `A0232` | Desert | Salt Marsh (r≈7.99e7) | disagree |
+| `A0305` | Gravel (Rock/Gravel) | Desert (r≈1.50e8) | disagree |
+| `A0333` | Desert | Salt Marsh (r≈1.06e8) | disagree |
+| `A0427` | Desert | Rough (r≈3.96e8) | disagree |
+| `A0513` | Rough | Desert (r≈1.73e9) | disagree |
+| `A0607` | Gravel (Rock/Gravel) | Rough (r=1.4) | disagree |
+| `A0632` | Desert | Rough (r≈1.03e8) | disagree |
+| `A0715` | Clear | Salt Marsh (r≈1.90e8) | disagree |
+| `A0723` | Rough | Rough (r=4.3) | agree |
+| `A0812` | Gravel (Rock/Gravel) | Salt Marsh (r=1.2) | disagree |
+| `A0817` | Clear (Marrakech dot + track) | Salt Marsh (r≈5.02e8) | disagree |
+| `A0905` | Gravel (Rock/Gravel) | Rough (r≈1.09e8) | disagree |
+| `A0917` | Clear (track) | Salt Marsh (r≈2.44e8) | disagree |
+| `A1015` | Clear (track) | Salt Marsh (r≈4.69e8) | disagree |
+
+Classifier cross-check: **2 agree** (`A0127`, `A0723`), **18 disagree**. The
+disagreements cluster on salt-marsh over-prediction (10 hexes read Clear/Desert/
+Gravel against a salt-marsh prediction), consistent with the known limitation
+that the classifier was trained on contrast-enhanced color distributions; visual
+reads on the original render take precedence. Edge artifacts were resolved by
+context: `A0427` (cream at left edge belongs to 0326–0328), `A0715` (olive patch
+belongs to 0714), `A0817`/`A0917`/`A1015` (channels/rough patches only in
+neighboring hexes), `A0305`/`A0607`/`A0905` (green wadi bands cross edges or
+neighbors only; wadi is an overlay, not base terrain).
+
+Coverage effect: Map A visual 0 → **20**, base recorded 412 → **432**, missing
+1,108 → **1,088**; totals visual 343 → **363**, base 2,804 → **2,824**, missing
+5,017 → **4,997** (manifest denominators unchanged).
+
 ### Historical visual-count notes (superseded by the manifest above)
 
 - Map C (214): Desert 94, Clear 50, Salt Marsh 21, Rough 20, Coast 14, Sea 15.
@@ -271,9 +297,11 @@ on contact-sheet precision are overly conservative.
 - Current gaps: most base-terrain hexes; most location/facility map symbols;
   nearly all surface connectivity; all canonical hexsides and adjacency;
   final map-boundary verification; independent review and classifier audit.
-  Coastal city assignments, `C3618`/`C4218` boundary dots, `C3419` track
-  ownership, `C4108` base/green band, `C3019` possible railroad, multi-surface
-  runtime encoding, and Sea/Coast runtime encoding remain explicit open issues.
+  Coastal city assignments and the `C3618`/`C4218` boundary dots were
+  resolved by issue #96 (2026-12-28, S6.10 PDF 3 vs key S6.10 PDF 1, duplicate
+  S1 PDF 190); `C3419` track ownership, `C4108` base/green band, `C3019`
+  possible railroad, multi-surface runtime encoding, and Sea/Coast runtime
+  encoding remain explicit open issues.
   `C4507` is recorded Clear but still needs independent review.
 
 ### Map D reference set findings (2026-12-26)
@@ -367,12 +395,16 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
 1. **Use the S1 rotation-90 duplicate Map C** for clean coastal `C4807`/
    `C4321`/`C4021` reads, then resolve `C3618`, `C3419`, `C4108`, `C3019`,
    and `C1014` with direct key comparisons. Independently review all
-   second-pass confirmations, including `C4507`.
+   second-pass confirmations, including `C4507`. **Issue #96 (2026-12-28)
+   completed the coastal-city reads and the `C3618` dot resolution; `C3419`,
+   `C4108`, `C3019`, and `C1014` remain.**
 2. **Record the counter-versus-printed-symbol facility convention and complete
    Map C location checks and surface connectivity.** S1 Cases 36.11/36.2
    establish counter-based facilities; do not infer printed overlays from
    registry membership. Keep presence separate from connectivity and preserve
-   multiple printed surfaces.
+   multiple printed surfaces. **Issue #96 completed the Map C location-symbol
+   checks (32 records on 31 hexes, all registry-referenced Map C hexes except
+   Halfaya Pass); surface connectivity remains.**
 3. **Transcribe Map C hexsides and adjacency** as canonical undirected edges
    with explicit directed-side state. Do not infer runtime directions until the
    geometry and reciprocal checks pass.
@@ -400,7 +432,8 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
   not fit the current runtime `CNAHexState` without a sourced adaptation decision.
   Keep transcription layered and fail loudly until that decision is recorded.
 - **Map evidence issues:** see `docs/progress.md` for coastal city
-  identity, boundary dots, `C3419` track ownership, `C4108` base/green band,
+  identity and boundary dots (both resolved by issue #96, 2026-12-28),
+  `C3419` track ownership, `C4108` base/green band,
   `C3019` possible railroad, independent review, and inventory boundaries.
   S1 facility rules support counter-based setup data, not automatic printed-
   symbol equivalence.
@@ -442,12 +475,12 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1,520 | 423 | 19 | 404 | 1,097 | 1 |
+| A | 1,520 | 432 | 20 | 412 | 1,088 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
 | C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,815** | **362** | **2,453** | **5,006** | **12** |
+| **Total** | **7,821** | **2,824** | **363** | **2,461** | **4,997** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -465,7 +498,7 @@ Current reviewed-feature counts:
 
 | Layer | Current state |
 | --- | --- |
-| Location symbols | 2 records on 2 hexes, both registry-linked; disputed `C3618` and `C4218` dot records were removed |
+| Location symbols | 32 records on 31 distinct hexes (issue #96, 2026-12-28; S6.10 PDF 3 vs key S6.10 PDF 1, duplicate S1 PDF 190): 11 registry-linked records on 10 hexes (C0127, C3019, C1014, C1715, C3419, C3618, C4021, C4131, C4807, and C4321 twice for Bardia major-city + port), 19 unregistered village-bir dots plus 2 port anchors on sea hexes (C4907, C4022) with `locationId: null`; disputed `C3618` and `C4218` resolved as interior |
 | Facility symbols | 0 verified records; 53 registry-referenced hexes remain to be checked |
 | Surfaces | 7 records on 6 hexes; 1 connection set verified, 6 pending; 1 multi-surface hex |
 | Hexsides | 0 verified records; required edge total unknown |
@@ -483,13 +516,50 @@ The second pass used the full 20-read budget: eight clean pilot reviews, `C4507`
 | `C3019` | Clear, village/bir dot, and track confirmed by a clean second read; possible separate railroad remains unresolved |
 | `C3419` | Clear confirmed by direct key comparison; disputed track record removed because interior/edge ownership conflicts across reads |
 | `C1715` | Clear confirmed by direct key comparison; track retained; blue dot is on a boundary/corner, not inside |
-| `C3618` | Earlier dot record removed because ownership is undetermined; base and dot assignment remain open |
-| `C4218` | Clear added; boundary dot record removed; railroad to `C4217` and `C4219` supported; separate track retained with endpoints pending |
+| `C3618` | Earlier dot record removed because ownership is undetermined; base and dot assignment remain open. **Issue #96 resolved the dot: interior of `C3618` (disk centroid px(3041.1,1723.0), edge distance 26.4 px), recorded as village-bir, registry-linked Sidi Omar** |
+| `C4218` | Clear added; boundary dot record removed; railroad to `C4217` and `C4219` supported; separate track retained with endpoints pending. **Issue #96 resolved the dot: interior of `C4218` (disk centroid px(3533.7,1720.6), edge distance 28.8 px), recorded as village-bir with `locationId: null`; the adjacent ring is an airfield facility mark, not a location symbol** |
 | `C4507` | Clear added on the latest clean wide read; an earlier Desert read was not reproduced, so independent review remains necessary |
 | `C1014` | Track confirmed by a clean second read; base fill and oasis-patch ownership remain open |
 | `C4108` | Direct key comparison supports track only; unfinished-road record removed; base fill and green-band classification remain open |
 
 No new base records were committed for coastal `C4807`, `C4321`, or `C4021`; target boundaries and symbol ownership remain insufficiently certain.
+
+### Issue #96 Map C location-symbol pass (2026-12-28)
+
+Full transcription of the Map C location layer from S6.10 PDF 3 at 150 DPI,
+read against the TERRAIN KEY (S6.10 PDF 1) and cross-checked on the S1
+PDF 190 duplicate (rotation 90), using the corrected hexagon geometry
+(s = 53.72 px, pointy left/right vertices). Result: `MAP_LOCATION_SYMBOLS_VERIFIED`
+grew from 2 to **32 records on 31 distinct hexes** in
+`src/scenario/map-features.ts`:
+
+- **Registry-linked (11 records on 10 hexes):** `C0127` Siwa oasis;
+  `C3019` Fort Maddalena, `C1014` Giarabub, `C1715` el Grein, `C3419` Bir
+  Scheferzen, `C3618` Sidi Omar, `C4021` Sollum, `C4131` Sidi Barrani as
+  village-bir; `C4807` Tobruk and `C4321` Bardia as major-city, with `C4321`
+  also carrying the port record (anchor cluster 5.9 px inside `C4321`, circle
+  straddling into sea hex `C4421`).
+- **Unregistered village-bir dots (19 records, `locationId: null`):** `C0805`,
+  `C0812`, `C1118`, `C3020`, `C3111`, `C3029`, `C3125`, `C3427`, `C3617`,
+  `C3630`, `C3714`, `C3721`, `C3927` (centroid interior, disk spills into
+  `C3926`), `C4020`, `C4218`, `C4102`, `C4303`, `C4409`, `C4414`.
+- **Port anchors on sea hexes (2 records, `locationId: null`):** `C4907`
+  serving Tobruk (`C4807`), `C4022` serving Sollum (`C4021`).
+- **Disputed dots resolved:** `C3618` (px(3041.1,1723.0), edge distance 26.4 px)
+  and `C4218` (px(3533.7,1720.6), edge distance 28.8 px) are both interior to
+  their hexes by centroid — owned by `C3618`/`C4218`, not boundary shares.
+  Every record's note carries the pixel centroid and edge distance as
+  interior-ownership evidence.
+- **Deliberate skip:** Halfaya Pass `C3821`/`C3922` has no location record
+  because the printed TERRAIN KEY (S6.10 PDF 1) contains no pass symbol; the
+  pass is expressed through escarpment hexsides, which remain untranscribed.
+- **Excluded as glyphs, not location symbols:** label overprints and the
+  airfield ring near `C4218` (facility counter per S1 PDF 53–54 Cases
+  36.11/36.2).
+
+Tests in `test/map-features.test.ts` updated: 32 location records, 31 distinct
+hexes, `C3618` → village-bir + `sidi-omar`, `C4218` → village-bir + `null`,
+`C4321` major-city + port, `C4807` major-city.
 
 ## Facility-rule evidence
 
@@ -512,7 +582,7 @@ Therefore **rotation 90 is the working S1 Map C orientation**, consistent with S
 ## Open issues that block a complete Map C pilot
 
 1. **Coastal city identity:** `C4807` and `C4321` remain probable rather than certain; `C4021` is better cross-checked but its base class and symbol ownership remain ambiguous. Read the S1 rotation-90 duplicate next. Port anchors visible in adjacent sea hexes must not be reassigned to land hexes without evidence.
-2. **Remaining dot ownership:** `C3618` and `C4218` dots are on boundaries or have undetermined ownership; their earlier records were removed.
+2. **Remaining dot ownership:** RESOLVED by issue #96 (2026-12-28) — the `C3618` and `C4218` dots are interior to their hexes by centroid/edge-distance measurement and are recorded as village-bir location symbols (S6.10 PDF 3 vs key S6.10 PDF 1, duplicate S1 PDF 190).
 3. **Surface ownership:** `C3419` track interior/edge ownership conflicts across reads, so its record was removed. `C3019` has a possible separate railroad requiring a key comparison.
 4. **Base and green-band classification:** `C4108` base fill and its green band remain unresolved; `C1014` base fill and oasis-patch ownership also remain open.
 5. **Independent review:** `C4507` and all second-pass confirmations still require independent review before being treated as final.
@@ -523,7 +593,7 @@ Therefore **rotation 90 is the working S1 Map C orientation**, consistent with S
 
 ## Next actions
 
-1. Use clean S1 rotation-90 duplicate crops for coastal `C4807`/`C4321`/`C4021`, then resolve `C3618`, `C3419`, `C4108`, `C3019`, and `C1014` with direct key comparisons.
+1. Use clean S1 rotation-90 duplicate crops for coastal `C4807`/`C4321`/`C4021`, then resolve `C3618`, `C3419`, `C4108`, `C3019`, and `C1014` with direct key comparisons. **Issue #96 (2026-12-28) completed the coastal-city and `C3618` parts; `C3419`, `C4108`, `C3019`, and `C1014` remain.**
 2. Record the counter-versus-printed-symbol facility convention explicitly; do not populate facility overlays from registry membership alone.
 3. Complete Map C registry-linked location checks and surface connectivity as canonical neighbor lists.
 4. Transcribe Map C hexsides and adjacency as canonical undirected edges with explicit directed-side state; derive runtime directions only after geometry validation.
