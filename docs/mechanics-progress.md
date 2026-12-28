@@ -1,8 +1,8 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #31
-breaking-off/Contact/Engaged checkpoint in draft PR #84).
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-28 (issue #89 —
+S1 15.81 Operations Stage Engaged-marker expiry, split out of #31/PR #84).
 Baseline at session start: 174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
 After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251.
 After M3 movement core: 264/264 tests, typecheck clean.
@@ -12,6 +12,7 @@ After issue #30 review resolution: 299/299 Node tests + 33/33 script tests, type
 After issue #31 checkpoint: 317/317 Node tests + 33/33 script tests, typecheck clean; PR #84 CI passed.
 After issue #31 review checkpoint: 319/319 Node tests + 33/33 script tests, typecheck and build clean; final policy validation remains blocked only by the unapproved test path.
 After issue #31 SI-016/scope cleanup: 318/318 Node tests + 33/33 script tests, typecheck and build clean; final worker validator passed all 9 changed paths; fresh CI is tracked in PR #84.
+After issue #89 (15.81 Operations Stage Engaged-marker expiry): 377/377 Node tests + 33/33 script tests, typecheck and build clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -23,7 +24,7 @@ comment) before editing, work on the policy branch, open a draft PR with
 URL. Direct pushes to `main` are superseded by this board process; dependency
 chains (`depends/<n>` labels) gate which issues are claimable.
 
-## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (#29) + phase-start Contact (#30) + segment breaking-off/Contact/Engaged state (#31 draft PR #84) engine-integrated
+## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (#29) + phase-start Contact (#30) + segment breaking-off/Contact/Engaged state (#31) + Operations Stage Engaged-marker expiry 15.81 (#89) engine-integrated
 
 The simulator is still INCOMPLETE and the official campaign is not playable.
 What is now engine-integrated (code + tests + coverage entries):
@@ -238,10 +239,11 @@ What is now engine-integrated (code + tests + coverage entries):
   - Engaged markers are explicit state, not invented combat results: Assault CRT
     creation remains with #66 and 8.24-specific provenance with #73. They persist
     across segments in the same Operations Stage. Operations Stage expiry is
-    outside #31 and deferred to [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89);
-    no expiry transition or stage-boundary event wiring is included. Existing
-    key invariants fail loudly on stale cross-stage markers rather than silently
-    applying them.
+    outside #31 and implemented separately in
+    [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89)
+    (see the M4 increment below); #31 itself includes no expiry transition or
+    stage-boundary event wiring. Existing key invariants fail loudly on stale
+    cross-stage markers rather than silently applying them.
   - First Line truck detachment pays the normal detach row plus Contact/Engaged
     break-off only through an already-legal action and records paid marker IDs
     so a subsequent move is not charged again. No independent movement
@@ -261,10 +263,39 @@ What is now engine-integrated (code + tests + coverage entries):
     so no golden example is applicable.
   - Scope/ruling status: SI-016 and the amended policy merged on `main` at
     `974c048`. The Operations Stage expiry implementation, test, and implemented
-    coverage were removed and deferred to [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89).
+    coverage were removed and deferred to [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89),
+    which implemented them on 2026-12-28 (see the M4 increment below).
     Final worker validation passed all 9 changed paths; fresh CI is tracked in
     PR #84. Reaction (#32), Retreat Before Assault, and Assault CRT integration
     were not expanded.
+- **M4 increment — S1 15.81 Operations Stage Engaged-marker expiry, issue #89**
+  (`src/engine/cna/breaking-off.ts`, `src/engine/cna/module.ts`,
+  `test/mechanics/breaking-off.test.ts`, 2026-12-28): S1 PDF 24 case 15.81
+  (visually verified; S6.1 PDF 24 duplicate printing) is implemented as
+  `expireEngagedMarkersAtOperationsStageEnd` with rule ID `cna.15.81`, using the
+  S1 PDF 15 case 8.61 "see also Case 15.81" cross-reference as context.
+  `CnaModule.applyStageBoundary` expires every Engaged marker whose
+  `operationStageKey` matches the outgoing stage (`<turn>:<outgoing
+  Operations Stage id>`) at the end of each of the three Operations Stages,
+  before the 6.16 entry rollover, and emits one
+  `breaking-off.engaged-marker-expired` event per affected unit with
+  `{leavingStageId, turn, unitId, markerId, hexId, enemyUnitId,
+  operationStageKey}`. Expiry is deterministic (units sorted by id, markers
+  by marker id), preserves serializable state and unchanged unit references for
+  surviving markers, leaves segment-scoped Contact markers untouched, is a
+  no-op when the outgoing stage is not an Operations Stage, and fails loudly
+  with `StateInvariantError` if an Engaged marker from a different Operations
+  Stage survives to a stage end.
+  - Nine new synthetic tests cover positive single-unit and shared multi-unit
+    expiry, Contact survival, non-Operations-Stage no-op, the stale-key
+    invariant, any-cycle and second/third-Operations-Stage boundaries, a
+    mid-stage pass negative, module `applyStageBoundary` wiring with full event
+    payloads and post-boundary `validateState`, and rule-ID/source
+    attribution. Case 15.81 has no official example, so all tests are labeled
+    synthetic. Sources: S1 PDF 24 (15.81), S1 PDF 15 (8.61 cross-reference),
+    S6.1 PDF 24 (duplicate printing), all registered in `BREAKING_OFF_SOURCES`.
+  - Validation: 377/377 Node tests + 33/33 script tests, typecheck and build
+    clean (2026-12-28).
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 
@@ -407,7 +438,8 @@ What is now engine-integrated (code + tests + coverage entries):
 22. **Marker state is placement-scoped (2026-12-27, issue #31):** shared marker
     IDs link units affected by one placement, while paid flags remain per unit.
     Contact markers are replaced on each new segment; Engaged markers persist
-    within their Operations Stage, with expiry deferred to issue #89. Later
+    within their Operations Stage and expire at its end under 15.81
+    (implemented in issue #89). Later
     arrivals receive no existing marker (8.68), an unpaid marker carried to
     another hex is an invariant failure, and stale cross-stage markers fail
     loudly rather than being silently applied.
@@ -427,6 +459,9 @@ What is now engine-integrated (code + tests + coverage entries):
     `test/mechanics/movement-cycle.test.ts` update and adds chart 6.3/PDF 96;
     PDF 24 is deliberately excluded. PR #84 links issue #89 and remains a draft;
     final worker validation passed and fresh CI is tracked there.
+    Update 2026-12-28: issue #89 implemented 15.81, so S1 PDF 24 (case 15.81),
+    S6.1 PDF 24 (duplicate printing), and the S1 PDF 15 case 8.61 cross-reference
+    are now registered in `BREAKING_OFF_SOURCES`.
 
 ## Blocked on missing canonical data (exact names)
 
@@ -460,13 +495,15 @@ by walking the full canonical path.
    15 new synthetic tests, merged through `main` at `974c048` with all shared
    log entries preserved. SI-016 resolves simultaneous CP composition, and
    [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89)
-   owns Operations Stage Engaged-marker expiry. Final worker validation passed;
+   owns Operations Stage Engaged-marker expiry — implemented 2026-12-28 as the
+   M4 increment above (377/377 Node + 33/33 script tests, typecheck and build
+   clean). Final worker validation passed;
    fresh CI is tracked in PR #84 before the worker requests coordinator review.
    #31 remains in-flight/blocked until that checkpoint and #32 remains
    unassigned. After #31 resolves, the recorded queue is **#32 (8.5 reaction)**,
    **#33 (8.7 rail)**, **#34 (8.9 trucks and 8.18/8.97 timing)**, **#35 (9.33
-   road space)**, **#36 (8.19 Marble Arch)**, and **#37 (weather effects)**. Issue #89 remains
-   blocked by #31; follow-ups #72/#73/#74 remain blocked as recorded. For #32,
+   road space)**, **#36 (8.19 Marble Arch)**, and **#37 (weather effects)**. Issue #89 is
+   implemented (2026-12-28, M4 increment above); follow-ups #72/#73/#74 remain blocked as recorded. For #32,
    preserve pending-reaction state + non-phasing actor actions, waive break-off
    CP under 8.52, and enforce the 8.53d prohibition for units in combat or
    Engaged; 8.53b/8.54 still need classification data.
