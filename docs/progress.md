@@ -40,11 +40,11 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,804 hexes total: **343 visually verified** + **2,461 classifier-auto-accept**
+2,823 hexes total: **362 visually verified** + **2,461 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
-### Authoritative working manifest (2026-12-27)
+### Authoritative working manifest (2026-12-28)
 
 `npm run map:manifest` deterministically generates `.cache/cna-sources/grid/manifest.json`.
 The current working inventory is **7,821 hex IDs**: 7,809 provisional OCR-lattice
@@ -52,12 +52,12 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
+| A | 1,520 | 430 | 18 | 412 | 1,090 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
+| C | 1,939 | 1,112 | 280 | 832 | 827 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,804** | **343** | **2,461** | **5,017** | **12** |
+| **Total** | **7,821** | **2,823** | **362** | **2,461** | **4,998** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -417,7 +417,7 @@ cells + 12 referenced outside-range hexes); final printed totals remain unknown.
 ---
 
 
-Last updated: 2026-12-28 (issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85).
+Last updated: 2026-12-28 (issue #97, Map C surface connectivity; issue #95, Map A columns 11–20 base-terrain visual batch 2; issue #9, Map C columns 16–25 candidate batch 1, PR #85).
 
 ## Status semantics
 
@@ -441,12 +441,12 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
+| A | 1,520 | 430 | 18 | 412 | 1,090 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
+| C | 1,939 | 1,112 | 280 | 832 | 827 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,804** | **343** | **2,461** | **5,017** | **12** |
+| **Total** | **7,821** | **2,823** | **362** | **2,461** | **4,998** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -570,6 +570,29 @@ different feature; ownership remains a needs-human open item). Tests in
 (`C3019`), `C4218` railroad `['C4119', 'C4217']`, plus explicit endpoint
 assertions for `C0127`/`C1715`/`C1014`/`C4108`/`C4218`-track and the `C3019`
 null.
+
+### Issue #95 Map A columns 11–20 base-terrain visual batch 2 (2026-12-28)
+
+Base terrain for 18 Map A hexes in columns 11–20 was read visually from the
+original S6.10 PDF 1 image (Map A) in high-zoom contextual crops, classified
+against the printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 188); contrast
+enhancement was used only for OCR, not for classification. All 18 are recorded
+in `src/scenario/map-terrain/section-a.ts` with `verification: 'visual-tile'`,
+`verifiedAt: '2026-12-28'`, source S6.10 PDF 1:
+
+- **rough (8):** `A1110`, `A1114`, `A1120`, `A1210`, `A1220`, `A1311`, `A1320`,
+  `A1420` — brown/olive hex with cream patches.
+- **clear (4):** `A1224`, `A1324` — plain cream (the brown band on the north
+  edge is a ridge hexside, not base); `A1610`, `A1820` — plain cream.
+- **desert (6):** `A1410`, `A1510`, `A1520`, `A1524`, `A1620`, `A1710` — golden
+  yellow hex with darker orange patches. The stippled golden hexes match the
+  key's desert entry; rock-gravel requires a cream background with outlined
+  pebble circles, which was never observed on Map A.
+
+`A1920` and `A2020` were not read (image-read budget exhausted), so this batch
+records 18 of the up-to-20 planned hexes. Tests in `test/map-terrain.test.ts`
+updated: 2,823 total records, 362 visual, plus a batch-2 assertion for the 18
+hexes (S6.10, pdfPage 1, verifiedAt 2026-12-28).
 
 ## Facility-rule evidence
 
