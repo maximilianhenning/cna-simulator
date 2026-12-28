@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 2833);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 2826);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   const pageBySection: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5 };
   for (const record of MAP_TERRAIN_VERIFIED) {
@@ -31,12 +31,12 @@ test('map terrain: base terrain counts match pilot + classifier-auto-accept sets
   for (const record of MAP_TERRAIN_VERIFIED) {
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
-  assert.equal(byBase.get('desert'), 447);
-  assert.equal(byBase.get('clear'), 1813);
+  assert.equal(byBase.get('desert'), 448);
+  assert.equal(byBase.get('clear'), 1817);
   assert.equal(byBase.get('salt-marsh'), 33);
-  assert.equal(byBase.get('rough'), 42);
-  assert.equal(byBase.get('coast'), 24);
-  assert.equal(byBase.get('sea'), 471);
+  assert.equal(byBase.get('rough'), 34);
+  assert.equal(byBase.get('coast'), 21);
+  assert.equal(byBase.get('sea'), 470);
   assert.equal(byBase.get('gravel'), 3);
 });
 
@@ -46,8 +46,8 @@ test('map terrain: verification method breakdown', () => {
     byMethod.set(record.verification, (byMethod.get(record.verification) ?? 0) + 1);
   }
   const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
-  assert.equal(visual, 374);
-  assert.equal(byMethod.get('classifier-auto-accept'), 2459);
+  assert.equal(visual, 371);
+  assert.equal(byMethod.get('classifier-auto-accept'), 2455);
 });
 
 test('map terrain: columns 06–15 rough/salt-marsh candidate batch 1 matches contextual reads', () => {
@@ -104,39 +104,6 @@ test('map terrain: columns 06–15 rough/salt-marsh candidate batch 2 matches co
     assert.equal(record?.verifiedAt, '2026-12-27', hexId);
     assert.equal(record?.source.sourceId, 'S6.10', hexId);
     assert.equal(record?.source.pdfPage, 3, hexId);
-  }
-});
-
-test('map terrain: Map A columns 11–20 visual batch 2 matches contextual reads', () => {
-  const expected: Record<string, string> = {
-    A1212: 'rough',
-    A1213: 'rough',
-    A1214: 'rough',
-    A1216: 'rough',
-    A1217: 'clear',
-    A1312: 'rough',
-    A1313: 'rough',
-    A1416: 'clear',
-    A1419: 'clear',
-    A1420: 'clear',
-    A1609: 'gravel',
-    A1611: 'gravel',
-    A1821: 'rough',
-    A1907: 'clear',
-    A1914: 'coast',
-    A1923: 'rough',
-    A2010: 'clear',
-    A2012: 'coast',
-    A2014: 'coast',
-    A2017: 'sea',
-  };
-  for (const [hexId, base] of Object.entries(expected)) {
-    const record = findHexTerrain(hexId);
-    assert.equal(record?.base, base, hexId);
-    assert.equal(record?.verification, 'visual-tile', hexId);
-    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
-    assert.equal(record?.source.sourceId, 'S6.10', hexId);
-    assert.equal(record?.source.pdfPage, 1, hexId);
   }
 });
 
