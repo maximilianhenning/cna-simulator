@@ -225,6 +225,40 @@ test('map terrain: columns 26–35 rough/salt-marsh candidate batch 1 matches co
   assert.match(findHexTerrain('C3107')?.notes ?? '', /not the mountain key symbol/);
 });
 
+test('map terrain: columns 26–35 rough/salt-marsh candidate batch 2 matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    C2617: 'clear',
+    C2715: 'clear',
+    C2722: 'clear',
+    C2724: 'rough',
+    C2732: 'salt-marsh',
+    C2733: 'clear',
+    C2821: 'clear',
+    C2822: 'desert',
+    C2905: 'desert',
+    C2908: 'clear',
+    C2922: 'desert',
+    C2928: 'clear',
+    C3005: 'desert',
+    C3024: 'desert',
+    C3105: 'rough',
+    C3212: 'clear',
+    C3527: 'desert',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 3, hexId);
+  }
+  assert.match(findHexTerrain('C2732')?.notes ?? '', /Salt Marsh key symbol/);
+  assert.match(findHexTerrain('C2724')?.notes ?? '', /Rough key symbol/);
+  assert.match(findHexTerrain('C3527')?.notes ?? '', /Coast key symbol does not apply/);
+  assert.match(findHexTerrain('C2905')?.notes ?? '', /E3125 precedent/);
+});
+
 test('map terrain: column 04 transect is complete', () => {
   const expected: string[] = [
     ...Array(21).fill('desert'),

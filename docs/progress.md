@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-27 (base commit `f0a0e7e`). This file is the resume point for any
+Last updated: 2026-12-28 (base commit `e00dae8`; issue #12, Map C columns 26–35 candidate batch 2). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 `docs/map-coordinate-system.md`, and `docs/progress.md`. Update it at every commit.
 
@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,832 hexes total: **373 visually verified** + **2,449 classifier-auto-accept**
+2,872 hexes total: **428 visually verified** + **2,444 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -53,11 +53,11 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,121 | 289 | 822 | 818 | 1 |
+| B | 1,608 | 547 | 30 | 517 | 1,061 | 10 |
+| C | 1,939 | 1,134 | 317 | 817 | 805 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
-| E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,832** | **373** | **2,449** | **4,989** | **12** |
+| E | 1,428 | 517 | 41 | 476 | 911 | 0 |
+| **Total** | **7,821** | **2,872** | **428** | **2,444** | **4,949** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -212,6 +212,37 @@ symbol-texture spread, unlike the mountain key symbol. A post-batch rerank leave
 the next bounded batch (batch 2/2) as `C3005`, `C2604`, `C3412`, `C2733`,
 `C3527`, `C3312`, `C2732`; regenerate the post-merge classifier output before
 reading them rather than expanding issue #11.
+
+### Columns 26–35 candidate batch 2 (17 reads, 2026-12-28)
+
+Issue #12 selected the 17 lowest-ratio remaining unverified rough/salt-marsh
+predictions in columns 26–35 (excluding already visually verified hexes and the
+earlier columns 06–35 batch-1 selections), under the at-most-20 cap. Reads used
+S6.10 PDF 3 contextual crops at ±160 px and 3× upscale against the printed
+TERRAIN KEY on S6.10 PDF 1; wider 720 px crops resolved the `C3527`/`C2905`
+edge cases.
+
+- Rough → Salt Marsh (1): `C2732`.
+- Rough → Rough (2): `C2724`, `C3105`.
+- Rough → Clear (5): `C2715`, `C2722`, `C2908`, `C2928`, `C2821`.
+- Rough → Desert (6): `C3024`, `C2822`, `C2922`, `C3527`, `C2905`, `C3005`.
+- Salt-marsh → Clear (3): `C2617`, `C3212`, `C2733`.
+
+One salt-marsh hex was confirmed (`C2732`). Five classifier-auto-accept Clear
+records were upgraded in place (`C2617`, `C2715`, `C2821`, `C3212`, `C2928`) and
+twelve previously unrecorded hexes were added, all with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, and the S6.10 PDF 3
+source; no new auto-accept records or threshold changes were made. `C3527` was
+resolved as Desert, not Coast: the blue-gray wedge at its upper-left edge is sea
+spilling in from `C3526`, but the land fill is golden rather than the cream land
+of the Coast key symbol (same resolution as the `E3125` precedent). `C2905` is
+Desert with a light-green wadi band crossing only its top edge as an overlay
+(`E3125` precedent). `C3024` is Desert carrying an "El Ham…" label; `C2722` is
+Clear (the rail belongs to `C2721`); `C2733` is Clear (the channels belong to
+`C2732`); `C3105` is Rough (the green delta band belongs to `C3104`). A
+post-batch rerank leaves no remaining rough/salt-marsh candidates in columns
+26–35, so this completes batch 2/2 for this column range; any next bounded batch
+would be a different column range, outside issue #12.
 
 ### Historical visual-count notes (superseded by the manifest above)
 
@@ -441,7 +472,7 @@ cells + 12 referenced outside-range hexes); final printed totals remain unknown.
 ---
 
 
-Last updated: 2026-12-28 (issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1).
+Last updated: 2026-12-28 (issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1; issue #12, Map C columns 26–35 candidate batch 2).
 
 ## Status semantics
 
@@ -466,11 +497,11 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,121 | 289 | 822 | 818 | 1 |
+| B | 1,608 | 547 | 30 | 517 | 1,061 | 10 |
+| C | 1,939 | 1,134 | 317 | 817 | 805 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
-| E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,832** | **373** | **2,449** | **4,989** | **12** |
+| E | 1,428 | 517 | 41 | 476 | 911 | 0 |
+| **Total** | **7,821** | **2,872** | **428** | **2,444** | **4,949** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
