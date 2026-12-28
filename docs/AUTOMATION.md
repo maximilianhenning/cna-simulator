@@ -85,6 +85,14 @@ Shared files — `docs/rules-coverage.md`, `docs/source-issues.md`,
 `docs/automation/`, `README.md`, `package.json`, `tsconfig.json`, CI — require
 small additive edits. Never revert another session's entries.
 
+Progress logs are **per-track** to enable parallel work without merge conflicts:
+- `docs/automation/progress-log-map.md` — map track entries
+- `docs/automation/progress-log-data.md` — data track entries
+- `docs/automation/progress-log-mechanics.md` — mechanics track entries
+- `docs/automation/progress-log.md` — coordinator/setup entries only
+
+Each worker appends only to their own track's log. Do not edit other tracks' logs.
+
 ## Branches and pull requests
 
 - Short-lived `cna/<issue-number>-<short-slug>` branches from latest `origin/main`.

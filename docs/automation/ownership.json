@@ -3,12 +3,12 @@
     "docs/README.md",
     "docs/rules-coverage.md",
     "docs/source-issues.md",
-    "docs/automation/",
     "README.md",
     "package.json",
     "tsconfig.json",
     ".github/workflows/ci.yml",
-    ".github/PULL_REQUEST_TEMPLATE.md"
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    "docs/automation/progress-log.md"
   ],
   "map-shared": [
     "src/scenario/map-terrain.ts",
@@ -30,7 +30,8 @@
     "scripts/make-hex-contact-sheet.py",
     "scripts/sample-hex-colors.py",
     "scripts/extract-map-grid.mjs",
-    "scripts/build-map-manifest.mjs"
+    "scripts/build-map-manifest.mjs",
+    "docs/automation/progress-log-map.md"
   ],
   "map": [
     "src/scenario/map-terrain/section-a.ts",
@@ -73,7 +74,8 @@
     "docs/sources.md",
     "docs/source-cache-manifest.json",
     "scripts/build-component-cache.mjs",
-    "scripts/verify-source-cache.mjs"
+    "scripts/verify-source-cache.mjs",
+    "docs/automation/progress-log-data.md"
   ],
   "mechanics": [
     "src/engine/",
@@ -95,7 +97,8 @@
     "test/mechanics/",
     "docs/architecture.md",
     "docs/balance-reporting.md",
-    "docs/mechanics-progress.md"
+    "docs/mechanics-progress.md",
+    "docs/automation/progress-log-mechanics.md"
   ],
   "ai": [
     "src/ai/",
