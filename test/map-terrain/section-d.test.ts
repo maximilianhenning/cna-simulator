@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import {
+  findHexTerrain,
+  MAP_TERRAIN_VERIFIED,
+} from '../../src/index.js';
+
+const SECTION = 'D';
+const PDF_PAGE = 4;
+
+test(`map terrain section ${SECTION}: records use correct source page`, () => {
+  const records = MAP_TERRAIN_VERIFIED.filter(r => r.hexId.startsWith(SECTION));
+  assert.ok(records.length > 0, `no records found for section ${SECTION}`);
+  for (const record of records) {
+    assert.equal(record.source.pdfPage, PDF_PAGE, record.hexId);
+  }
+});
+
+test('map terrain: Map D rough/coast batch 1 (issue #26, 2026-12-28) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    D2012: 'clear',
+    D3024: 'clear',
+    D1217: 'gravel',
+    D1521: 'gravel',
+    D1420: 'clear',
+    D1721: 'salt-marsh',
+    D3713: 'rough',
+    D2632: 'rough',
+    D5825: 'clear',
+    D4711: 'clear',
+    D5504: 'clear',
+    D5516: 'clear',
+    D4713: 'clear',
+    D5829: 'clear',
+    D5827: 'clear',
+    D5505: 'clear',
+    D5023: 'clear',
+    D5006: 'clear',
+    D5814: 'clear',
+    D5808: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 4, hexId);
+  }
+});
