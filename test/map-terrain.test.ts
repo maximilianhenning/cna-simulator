@@ -350,3 +350,36 @@ test('map terrain: every non-sea/coast base is a TEC terrain id', () => {
     assert.ok(tecIds.has(record.base), `${record.hexId} ${record.base}`);
   }
 });
+
+test('map terrain: Map D rough/coast batch 1 (issue #26, 2026-12-28) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    D2012: 'clear',
+    D3024: 'clear',
+    D1217: 'gravel',
+    D1521: 'gravel',
+    D1420: 'clear',
+    D1721: 'salt-marsh',
+    D3713: 'rough',
+    D2632: 'rough',
+    D5825: 'clear',
+    D4711: 'clear',
+    D5504: 'clear',
+    D5516: 'clear',
+    D4713: 'clear',
+    D5829: 'clear',
+    D5827: 'clear',
+    D5505: 'clear',
+    D5023: 'clear',
+    D5006: 'clear',
+    D5814: 'clear',
+    D5808: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 4, hexId);
+  }
+});
