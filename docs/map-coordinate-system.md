@@ -79,8 +79,8 @@ Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
   airfields/deployment hexes from Cases 60.31/60.5 are also absent. Do not treat the
   table as complete map content.
 - Full per-hex transcription of all five maps remains outstanding (Phase 1
-  bulk work). As of 2026-12-27 the deterministic working manifest contains 7,821
-  provisional hex IDs and 2,804 base-terrain records (343 visual, 2,461 classifier
+  bulk work). As of 2026-12-28 the deterministic working manifest contains 7,821
+  provisional hex IDs and 2,892 base-terrain records (448 visual, 2,444 classifier
   candidates), plus a second-pass layered Map C feature pilot. Current coverage, open
   evidence issues, and completion gates are in [progress.md](progress.md).
 
