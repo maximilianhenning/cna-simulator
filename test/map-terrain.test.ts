@@ -259,6 +259,42 @@ test('map terrain: columns 26–35 rough/salt-marsh candidate batch 2 matches co
   assert.match(findHexTerrain('C2905')?.notes ?? '', /E3125 precedent/);
 });
 
+test('map terrain: columns 36–43 rough/salt-marsh candidate batch 1 matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    C3604: 'clear',
+    C3606: 'rough',
+    C3615: 'clear',
+    C3624: 'desert',
+    C3705: 'clear',
+    C3716: 'clear',
+    C3730: 'rough',
+    C3804: 'clear',
+    C3807: 'rough',
+    C3828: 'rough',
+    C3831: 'desert',
+    C3832: 'rough',
+    C3902: 'salt-marsh',
+    C3905: 'clear',
+    C4005: 'clear',
+    C4007: 'desert',
+    C4107: 'rough',
+    C4203: 'clear',
+    C4206: 'rough',
+    C4307: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 3, hexId);
+  }
+  assert.match(findHexTerrain('C3902')?.notes ?? '', /Salt Marsh key symbol/);
+  assert.match(findHexTerrain('C3624')?.notes ?? '', /C3628/);
+  assert.match(findHexTerrain('C3831')?.notes ?? '', /Desert key symbol/);
+});
+
 test('map terrain: column 04 transect is complete', () => {
   const expected: string[] = [
     ...Array(21).fill('desert'),
@@ -348,38 +384,5 @@ test('map terrain: every non-sea/coast base is a TEC terrain id', () => {
   for (const record of MAP_TERRAIN_VERIFIED) {
     if (record.base === 'sea' || record.base === 'coast') continue;
     assert.ok(tecIds.has(record.base), `${record.hexId} ${record.base}`);
-  }
-});
-
-test('map terrain: Map D rough/coast batch 1 (issue #26, 2026-12-28) matches contextual reads', () => {
-  const expected: Record<string, string> = {
-    D2012: 'clear',
-    D3024: 'clear',
-    D1217: 'gravel',
-    D1521: 'gravel',
-    D1420: 'clear',
-    D1721: 'salt-marsh',
-    D3713: 'rough',
-    D2632: 'rough',
-    D5825: 'clear',
-    D4711: 'clear',
-    D5504: 'clear',
-    D5516: 'clear',
-    D4713: 'clear',
-    D5829: 'clear',
-    D5827: 'clear',
-    D5505: 'clear',
-    D5023: 'clear',
-    D5006: 'clear',
-    D5814: 'clear',
-    D5808: 'clear',
-  };
-  for (const [hexId, base] of Object.entries(expected)) {
-    const record = findHexTerrain(hexId);
-    assert.equal(record?.base, base, hexId);
-    assert.equal(record?.verification, 'visual-tile', hexId);
-    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
-    assert.equal(record?.source.sourceId, 'S6.10', hexId);
-    assert.equal(record?.source.pdfPage, 4, hexId);
   }
 });
