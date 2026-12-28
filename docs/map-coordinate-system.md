@@ -79,8 +79,8 @@ Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
   airfields/deployment hexes from Cases 60.31/60.5 are also absent. Do not treat the
   table as complete map content.
 - Full per-hex transcription of all five maps remains outstanding (Phase 1
-  bulk work). As of 2026-12-27 the deterministic working manifest contains 7,821
-  provisional hex IDs and 2,804 base-terrain records (343 visual, 2,461 classifier
+  bulk work). As of 2026-12-28 the deterministic working manifest contains 7,821
+  provisional hex IDs and 2,816 base-terrain records (358 visual, 2,458 classifier
   candidates), plus a second-pass layered Map C feature pilot. Current coverage, open
   evidence issues, and completion gates are in [progress.md](progress.md).
 
@@ -365,3 +365,29 @@ records were upgraded to `visual-tile`; four previously unrecorded hexes were
 added. A post-batch rerank leaves `C2107` as the next bounded follow-up for issue
 #10; regenerate the post-merge output before reading it. This remains a bounded
 audit, not complete-map coverage or independent review.
+
+## Contextual candidate audit — Map C columns 26–35, batch 1 (2026-12-28)
+
+Issue #11 selected candidates from the regenerated `C-classified.json`. Of 18
+rough/salt-marsh predictions in the band, 3 were already visually verified
+(`C2624`, `C3125`, `C3528`), leaving 15 eligible hexes. All 15 were read under
+the at-most-20 cap, prioritizing the lowest classifier ratios (0.532–3.083);
+the batch was not expanded beyond the band or the rough/salt-marsh classes.
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Rough | Rough | `C3408`, `C3216`, `C2822`, `C3316`, `C2922`, `C3124`, `C3406`, `C3507`, `C3527` |
+| Salt Marsh | Salt Marsh | `C2732` |
+| Salt Marsh | Clear | `C3226`, `C2601` |
+| Rough | Clear | `C3310`, `C3420`, `C3511` |
+
+Source reads used S6.10 PDF 3 contextual crops at ±160 px with 3× upscale and
+the printed TERRAIN KEY on S6.10 PDF 1. `C3406`/`C3507` are crossed by a green
+wadi line and `C3226`/`C3310`/`C3420`/`C3511` carry railroad, track, or label
+overlays; those overlays are not terrain. Three classifier-auto-accept Clear
+records (`C2601`, `C3310`, `C3511`) were upgraded to `visual-tile` in place;
+twelve previously unrecorded hexes were added with the same verification method
+and source. No classifier threshold or auto-accept record changed. The columns
+26–35 rough/salt-marsh candidate queue is now exhausted (15 of 15 read), so no
+next bounded batch remains for this band. This remains a bounded audit, not
+complete-map coverage or independent review.
