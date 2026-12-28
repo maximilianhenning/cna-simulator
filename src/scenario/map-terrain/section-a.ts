@@ -1,6 +1,13 @@
 import { deepFreeze } from '../../engine/json.js';
+import type { SourceReference } from '../campaign.js';
 import type { HexTerrainRecord } from './types.js';
-import { classifierAccepted } from './types.js';
+import { verified, classifierAccepted } from './types.js';
+
+const MAP_A_SOURCE: SourceReference = {
+  sourceId: 'S6.10',
+  pdfPage: 1,
+  reference: 'Map A hex terrain read visually against the TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 188)',
+};
 
 export const MAP_TERRAIN_A: readonly HexTerrainRecord[] = deepFreeze([
   classifierAccepted('A0626', 'desert', 6.6),
@@ -262,8 +269,8 @@ export const MAP_TERRAIN_A: readonly HexTerrainRecord[] = deepFreeze([
   classifierAccepted('A0716', 'clear', 8.6),
   classifierAccepted('A0718', 'clear', 5.6),
   classifierAccepted('A1019', 'clear', 7.2),
-  classifierAccepted('A1216', 'clear', 7.1),
-  classifierAccepted('A1217', 'clear', 6.6),
+  verified({ hexId: 'A1216', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: olive/brown rough fill with cream patch on cream surroundings; classifier predicted rough, confirmed; replaces earlier clear auto-accept' }),
+  verified({ hexId: 'A1217', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: plain cream, no yellow salt-marsh channels; classifier predicted salt-marsh, corrected; replaces earlier clear auto-accept with visual verification' }),
   classifierAccepted('A1218', 'clear', 8.6),
   classifierAccepted('A1315', 'clear', 10.3),
   classifierAccepted('A1414', 'clear', 6.0),
@@ -415,4 +422,22 @@ export const MAP_TERRAIN_A: readonly HexTerrainRecord[] = deepFreeze([
   classifierAccepted('A4132', 'clear', 3.7),
   classifierAccepted('A4834', 'clear', 4.8),
   classifierAccepted('A4930', 'clear', 3.0),
+  verified({ hexId: 'A1212', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive fill, no yellow salt-marsh channels; classifier predicted salt-marsh (ratio 4.8), corrected to rough' }),
+  verified({ hexId: 'A1213', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive fill, no yellow salt-marsh channels; classifier predicted salt-marsh (ratio 8.2), corrected to rough' }),
+  verified({ hexId: 'A1214', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive fill, no yellow salt-marsh channels; classifier predicted salt-marsh (ratio 3.9), corrected to rough' }),
+  verified({ hexId: 'A1312', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive fill, no yellow salt-marsh channels; classifier predicted salt-marsh (ratio 5.0), corrected to rough' }),
+  verified({ hexId: 'A1313', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive fill, no yellow salt-marsh channels; classifier predicted salt-marsh, corrected to rough' }),
+  verified({ hexId: 'A1416', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: plain cream; printed text and dashed track lines are overlays, not terrain; classifier predicted salt-marsh (ratio 1.2), corrected to clear' }),
+  verified({ hexId: 'A1419', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: plain cream; printed text and blue dot are overlays, not terrain; classifier predicted salt-marsh (ratio 2.7), corrected to clear' }),
+  verified({ hexId: 'A1420', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: plain cream; printed text and dashed track lines are overlays, not terrain; classifier predicted salt-marsh (ratio 1.3), corrected to clear' }),
+  verified({ hexId: 'A1609', base: 'gravel', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: pebble-circle stipple on cream = Rock/Gravel per TERRAIN KEY; classifier predicted rough (ratio 1.5), corrected to gravel' }),
+  verified({ hexId: 'A1611', base: 'gravel', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: pebble-circle stipple on cream = Rock/Gravel per TERRAIN KEY; classifier predicted rough (ratio 1.8), corrected to gravel' }),
+  verified({ hexId: 'A1821', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive hex with cream patch; classifier predicted rough, confirmed' }),
+  verified({ hexId: 'A1907', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: plain cream; green wadi band and track are hexside overlays, not terrain; classifier predicted salt-marsh (ratio 1.6), corrected to clear' }),
+  verified({ hexId: 'A1914', base: 'coast', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: wavy blue/cream split with road overlay = Coast (water side north); classifier predicted coast (ratio 1.2), confirmed' }),
+  verified({ hexId: 'A1923', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: olive fill with cream patches vs plain-cream neighbors; classifier predicted rough (ratio 2.1), confirmed' }),
+  verified({ hexId: 'A2010', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: plain cream; crossing wadi band and track are overlays, not terrain; classifier predicted salt-marsh (ratio 2.4), corrected to clear' }),
+  verified({ hexId: 'A2012', base: 'coast', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: cream fill with coastline and blue water along the north edge = Coast; classifier predicted coast (ratio 1.2), confirmed' }),
+  verified({ hexId: 'A2014', base: 'coast', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read cross-checked on two crops: coastline crosses the west hexside, wavy blue/cream split = Coast; classifier predicted salt-marsh, corrected to coast' }),
+  verified({ hexId: 'A2017', base: 'sea', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: solid light blue fill = Sea; classifier predicted salt-marsh (ratio 1.6), corrected to sea' }),
 ]);
