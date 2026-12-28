@@ -138,13 +138,18 @@ export const MAP_LOCATION_SYMBOLS_VERIFIED: readonly MapLocationSymbolRecord[] =
 export const MAP_FACILITY_SYMBOLS_VERIFIED: readonly MapFacilitySymbolRecord[] = deepFreeze([]);
 
 export const MAP_SURFACES_VERIFIED: readonly MapSurfaceRecord[] = deepFreeze([
-  surface('C0127', 'track', null, 'Direct key comparison confirms a single dashed track through C0127; printed endpoints remain unresolved.'),
-  surface('C3019', 'track', null, 'Clean second read confirms a single heavier long-dashed track through printed 3019; endpoints and a possible separate railroad remain unresolved.'),
-  surface('C1715', 'track', null, 'Clean second read and direct key comparison confirm track segments across C1715; endpoints are not yet transcribed.'),
-  surface('C4218', 'railroad', ['C4217', 'C4219'], 'Clean wide read supports the blue cross-tied railroad through C4218 toward both C4217 and C4219.'),
-  surface('C4218', 'track', null, 'Separate non-cross-tied dashed line through C4218; exact type endpoints remain pending.'),
-  surface('C1014', 'track', null, 'Clean second read confirms single heavier long-dashed track lines through C1014; endpoints are not yet transcribed.'),
-  surface('C4108', 'track', null, 'Direct key comparison confirms track only; the earlier unfinished-road record was removed as unsupported.'),
+  // Surface connectivity transcription (issue #97). Each record lists the sorted neighbor hexes whose shared
+  // hexside the printed line crosses (canonical undirected edges; no runtime directions inferred before
+  // geometry validation). Read at 150 DPI on S6.10 PDF 3 (Map C) against the TERRAIN KEY (S6.10 PDF 1;
+  // duplicate S1 PDF 190, rotation 90): road = double solid, track = single dark dashed, railroad = blue
+  // line with perpendicular ties. Evidence = 10 px edge-band ink counts (dark/blue) per shared edge.
+  surface('C0127', 'track', ['C0226', 'C0227'], 'S6.10 PDF 3 (dup S1 PDF 190): dark dashed track crosses the UR edge to C0226 (edge band dark=8, continues C0226->C0225 dark=7) and the LR edge to C0227 (dark=20, continues C0227->C0228 dark=20, C0228->C0229 dark=36); through-track C0225-C0226-C0127-C0227-C0228-C0229. The blue line on the C0226|C0227 edge (blue=82, y~2516) bypasses the Siwa oasis and is a separate symbol, not this track.'),
+  surface('C3019', 'track', null, 'S6.10 PDF 3 (dup S1 PDF 190): NEEDS-HUMAN, endpoints not decided. A blue dashed line with dark perpendicular ties (railroad-ladder per the key) crosses FOUR C3019 edges: C3018|C3019 top (y~1758, x~2584) and C3019|C3020 bottom (y~1851, x~2584) on the vertical r=30 line C3017-C3022, plus the zigzag C2919|C3019 (px~2513,1796) and C3019|C3119 (px~2611,1796) continuing C2720-C2819-C2919-C3019-C3119-C3218-C3319. Small dark comps on C3019|C3120 are junction ties, not unambiguous track dashes. Type (track vs railroad) and the 4-edge junction stay open as needs-human; connectedHexIds left null.'),
+  surface('C1715', 'track', ['C1615', 'C1815'], 'S6.10 PDF 3 (dup S1 PDF 190): dark dashed track crosses the LL edge to C1615 (edge band dark=2, continues C1615->C1515 dark=12) and the LR edge to C1815 (dark=9, continues C1815->C1916 dark=13). The C1715|C1716 edge (dark=6, blue=31) is the El Grein village dot, not a track.'),
+  surface('C4218', 'railroad', ['C4119', 'C4217'], 'S6.10 PDF 3 (dup S1 PDF 190): blue cross-tied railroad crosses the top edge to C4217 (y~1664; edge band blue=8, dark tie=30) and the UR edge to C4119 (blue=21). CORRECTS the earlier [C4217, C4219] entry: the C4218|C4219 edge carries blue=33 from the separate track line below, not the railroad.'),
+  surface('C4218', 'track', ['C4118', 'C4219', 'C4319'], 'S6.10 PDF 3 (dup S1 PDF 190): separate dark dashed track (no cross ties) crosses three edges: UL to C4118 (dark=10), bottom to C4219 (dark=13, blue=33 is the coincident blue line), LR to C4319 (dark=8); 3-way junction inside C4218.'),
+  surface('C1014', 'track', ['C1013', 'C1015', 'C1115'], 'S6.10 PDF 3 (dup S1 PDF 190): heavier long-dashed track crosses three edges: top to C1013 (dark=5, continues C1013->C0913 dark=6), bottom to C1015 (dark=7, continues C1015->C1016 dark=15), LR to C1115 (dark=10, continues C1115->C1215 dark=5); all other edge bands dark=0; 3-way junction inside C1014.'),
+  surface('C4108', 'track', ['C4107', 'C4109'], 'S6.10 PDF 3 (dup S1 PDF 190): vertical dark dashed track (x~3460) crosses the top edge to C4107 (dark=19, continues C4107->C4106 dark=40 and C4107->C4206 dark=21) and the bottom edge to C4109 (dark=7); UR band dark=5 is noise. NEEDS-HUMAN: the LL edge to C4008 (dark=7, blue=56; C4008|C4108 blue=60, C4008|C4109 blue=51) is a SEPARATE blue railroad-type line, not part of this track. Direct key comparison confirms track only; the earlier unfinished-road record was removed as unsupported.'),
 ]);
 
 export const MAP_HEXSIDES_VERIFIED: readonly MapHexsideRecord[] = deepFreeze([]);
