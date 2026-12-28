@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-28 (base commit `e00dae8`; issues #12–#13, Map C columns 26–43 candidate batches). This file is the resume point for any
+Last updated: 2026-12-28 (base commit `e00dae8`; issue #12, Map C columns 26–35 candidate batch 2). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 `docs/map-coordinate-system.md`, and `docs/progress.md`. Update it at every commit.
 
@@ -21,8 +21,8 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Current state
 
-- Tests: 387 Node tests plus 33 script tests passing; typecheck and build clean on
-  2026-12-28. Full `verify:sources` was not run; the pinned S6.10 PDF was hash-verified and targeted map page renders/grids were restored.
+- Tests: 303 Node tests plus 33 script tests passing; typecheck and build clean on
+  2026-12-27. Full `verify:sources` was not run; the pinned S6.10 PDF was hash-verified and targeted map page renders/grids were restored.
 - Canonical data modules: `map-grid.ts` (hex IDs, section registry, numbering
   semantics), `locations.ts` (31-row Summary of Important Locations), `terrain-key.ts`
   (32-entry TERRAIN KEY), `map-terrain.ts` (base terrain), `map-features.ts`
@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,884 hexes total: **448 visually verified** + **2,436 classifier-auto-accept**
+2,892 hexes total: **448 visually verified** + **2,444 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -53,11 +53,11 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 547 | 30 | 517 | 1,061 | 10 |
-| C | 1,939 | 1,146 | 337 | 809 | 793 | 1 |
+| B | 1,608 | 567 | 50 | 517 | 1,041 | 10 |
+| C | 1,939 | 1,134 | 317 | 817 | 805 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **2,884** | **448** | **2,436** | **4,937** | **12** |
+| **Total** | **7,821** | **2,892** | **448** | **2,444** | **4,929** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -244,34 +244,6 @@ post-batch rerank leaves no remaining rough/salt-marsh candidates in columns
 26–35, so this completes batch 2/2 for this column range; any next bounded batch
 would be a different column range, outside issue #12.
 
-### Columns 36–43 candidate batch 1 (20 reads, 2026-12-28)
-
-Issue #13 selected the 20 lowest-ratio remaining unverified rough/salt-marsh
-predictions in columns 36–43 (excluding already visually verified hexes and all
-earlier batch selections), under the at-most-20 cap. Reads used S6.10 PDF 3
-contextual crops at ±160 px and 3× upscale against the printed TERRAIN KEY on
-S6.10 PDF 1.
-
-- Salt-marsh → Clear (8): `C3604`, `C3615`, `C3705`, `C3716`, `C3804`, `C3905`, `C4203`, `C4307`.
-- Rough → Clear (1): `C4005`.
-- Salt-marsh → Salt Marsh (1): `C3902`.
-- Rough → Rough (7): `C3606`, `C3730`, `C3807`, `C3828`, `C3832`, `C4107`, `C4206`.
-- Rough → Desert (3): `C3624`, `C3831`, `C4007`.
-
-One salt-marsh hex was confirmed (`C3902`). Eight classifier-auto-accept Clear
-records were upgraded in place (`C3604`, `C3615`, `C3705`, `C3716`, `C3804`,
-`C3905`, `C4203`, `C4307`) and twelve previously unrecorded hexes were added, all
-with `verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, and the S6.10 PDF 3
-source; no new auto-accept records or threshold changes were made. `C3624` and
-`C4007` are Desert per the verified-Desert profile of `C3628` (solid khaki fill;
-the dark band on `C3624`'s west hexside is an escarpment hexside line, and green
-pixels are neighboring-hex bleed, neither being base terrain); `C3831` shows
-the Desert key symbol's solid khaki fill; `C3730`'s dark band belongs to `C3729`.
-A post-batch rerank leaves nine remaining rough/salt-marsh candidates in columns
-36–43 for a bounded batch 2/2 (`C3702`, `C3707`, `C3801`, `C3802`, `C3903`,
-`C3906`, `C3908`, `C4004`, `C4305`); this remains a bounded audit, not
-complete-map coverage or independent review.
-
 ### Historical visual-count notes (superseded by the manifest above)
 
 - Map C (214): Desert 94, Clear 50, Salt Marsh 21, Rough 20, Coast 14, Sea 15.
@@ -457,7 +429,7 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
 3. **Transcribe Map C hexsides and adjacency** as canonical undirected edges
    with explicit directed-side state. Do not infer runtime directions until the
    geometry and reciprocal checks pass.
-4. **Audit the 2,436 classifier-auto-accept records** by map, class, ratio band,
+4. **Audit the 2,461 classifier-auto-accept records** by map, class, ratio band,
    and region using contextual crops. Demote unreliable bands to candidates;
    do not add more bulk Clear predictions before this audit. Issue #9 completed
    its bounded columns 16–25 batch; issue #10 must regenerate the post-merge
@@ -525,11 +497,11 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 547 | 30 | 517 | 1,061 | 10 |
-| C | 1,939 | 1,146 | 337 | 809 | 793 | 1 |
+| B | 1,608 | 567 | 50 | 517 | 1,041 | 10 |
+| C | 1,939 | 1,134 | 317 | 817 | 805 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **2,884** | **448** | **2,436** | **4,937** | **12** |
+| **Total** | **7,821** | **2,892** | **448** | **2,444** | **4,929** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -635,6 +607,40 @@ grew from 2 to **32 records on 31 distinct hexes** in
 Tests in `test/map-features.test.ts` updated: 32 location records, 31 distinct
 hexes, `C3618` → village-bir + `sidi-omar`, `C4218` → village-bir + `null`,
 `C4321` major-city + port, `C4807` major-city.
+
+### Issue #23 Map B rough/salt-marsh candidate batch 1 (20 reads, 2026-12-28)
+
+Twenty previously unrecorded Map B rough/salt-marsh classifier candidates were
+verified with high-zoom contextual crops (±160 px at 3× upscale) from the
+S6.10 PDF 2 Map B render (150 DPI, 90° CW rotation; lattice
+`x = 80.89*col + 124.2`, `y = 94.24*row − 11.3 (even col) / −58.7 (odd col)`),
+each read against the printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 189).
+All 20 records are committed in `src/scenario/map-terrain/section-b.ts` with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, source S6.10 pdfPage 2.
+Results:
+
+- **clear (17):** `B1313`, `B1509`, `B1520`, `B1528`, `B2329`, `B2423`, `B2608`,
+  `B2612`, `B2819`, `B2922`, `B3017`, `B3018`, `B3031`, `B3125`, `B3219`,
+  `B3227`, `B3615` (plain cream; green wadi bands, tracks, and yellow
+  salt-marsh channels belong to neighboring hexes or are overlays, not terrain).
+- **rough (2):** `B4221`, `B4303` (brown/olive fill with cream patches = TERRAIN
+  KEY Rough; `B4221` shares the fill with neighbors 4121/4122/4222/4123; a wadi
+  crosses `B4303`).
+- **sea (1):** `B6032` (solid light blue; coast at col 58 lies to the west).
+
+Classifier corrections: 18 of 20 predictions were corrected — rough → clear
+(14), rough → sea (1: `B6032`), salt-marsh → clear (3: `B2423`, `B3031`,
+`B3219`); rough confirmed (2: `B4221`, `B4303`). All 20 hexes were unrecorded before this batch, so Map B records grow
+547 → 567 (visual 30 → 50, classifier 517 unchanged; missing 1,061 → 1,041;
+totals 2,872 → 2,892 base, 428 → 448 visual, 4,949 → 4,929 missing). Focused
+test added in `test/map-terrain.test.ts` ("Map B rough/salt-marsh candidate
+batch 1 matches contextual reads"). No classifier thresholds changed; no new
+auto-accepts. Next bounded batch (20 candidates, not yet processed): `B3604`
+(.760), `B2117` (.783), `B2431` (.783), `B5605` (.803), `B1519` (.827),
+`B2506` (.829), `B5921` (.844), `B1529` (.854), `B3827` (.862), `B5001`
+(.885), `B2333` salt-marsh (.896), `B2924` (.916), `B2203` (.927), `B1607`
+(.945), `B3533` (.947), `B1632` (.948), `B3220` (.971), `B2434` (.977),
+`B4702` (.980), `B2907` (.988).
 
 ### Issue #97 Map C surface-connectivity pass (2026-12-28)
 
@@ -768,7 +774,7 @@ Therefore **rotation 90 is the working S1 Map C orientation**, consistent with S
 5. **Independent review:** `C4507` and all second-pass confirmations still require independent review before being treated as final.
 6. **Multiple surfaces:** `C4218` retains railroad and track records. Runtime `CNAHexState` currently permits only one `surface`; an adapter must not silently discard one.
 7. **Sea/coast encoding:** `MAP_TERRAIN_VERIFIED` contains map-key Sea/Coast classes, while runtime `CNAHexState.baseTerrain` currently accepts TEC rows only. No underlying land terrain may be invented for these hexes.
-8. **Classifier audit:** the 2,436 classifier-auto-accept records still need stratified independent review by map, class, ratio band, and region before canonical completion.
+8. **Classifier audit:** the 2,461 classifier-auto-accept records still need stratified independent review by map, class, ratio band, and region before canonical completion.
 9. **Inventory boundaries:** the 12 outside-range references prove that OCR rectangles are incomplete. Boundary and holding-box review must precede any final hex total.
 
 ## Next actions
