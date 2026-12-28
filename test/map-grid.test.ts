@@ -2,10 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  enumerateLatticeAdjacencyEdgeIds,
+  enumerateLatticeNeighborHexIds,
+  enumerateSectionLatticeHexIds,
   findMapGridDataIssues,
+  findMapLatticeDataIssues,
   formatHexId,
   HEX_NUMBERING,
   isValidHexId,
+  latticeNeighborCoordinates,
+  MAP_C_LATTICE_ANCHOR_EDGE_IDS,
+  MAP_C_LATTICE_BOUNDS,
   MAP_SECTION_SOURCES,
   MAP_SECTIONS,
   parseHexId,
@@ -75,4 +82,72 @@ test('map grid: S1 PDF 71 air-distance example is consistent with map-relative n
   const east = parseHexId('E3433');
   assert.equal(east.eastWest - northwest.eastWest, 8);
   assert.equal(east.northSouth, northwest.northSouth);
+});
+
+test('map grid: issue #98 Map C lattice bounds come from the extraction table (S6.10 PDF 3)', () => {
+  assert.equal(MAP_C_LATTICE_BOUNDS.section, 'C');
+  assert.deepEqual(MAP_C_LATTICE_BOUNDS.columnRange, [2, 58]);
+  assert.deepEqual(MAP_C_LATTICE_BOUNDS.rowRange, [1, 34]);
+  assert.equal(MAP_C_LATTICE_BOUNDS.source.sourceId, 'S6.10');
+  assert.equal(MAP_C_LATTICE_BOUNDS.source.pdfPage, 3);
+  assert.match(MAP_C_LATTICE_BOUNDS.source.reference, /map-coordinate-system\.md/);
+});
+
+test('map grid: issue #98 lattice parity rule and clamping at bounds edges', () => {
+  // even column 2: cross-column neighbors are (c+/-1, r) and (c+/-1, r+1); column 1 is clamped away
+  assert.deepEqual(latticeNeighborCoordinates(parseHexId('C0205')), [
+    { mapSection: 'C', northSouth: 2, eastWest: 4 },
+    { mapSection: 'C', northSouth: 2, eastWest: 6 },
+    { mapSection: 'C', northSouth: 3, eastWest: 5 },
+    { mapSection: 'C', northSouth: 3, eastWest: 6 },
+  ]);
+  assert.deepEqual(enumerateLatticeNeighborHexIds('C0205'), ['C0204', 'C0206', 'C0305', 'C0306']);
+  // odd column 3: cross-column neighbors are (c+/-1, r) and (c+/-1, r-1)
+  assert.deepEqual(enumerateLatticeNeighborHexIds('C0305'), ['C0204', 'C0205', 'C0304', 'C0306', 'C0404', 'C0405']);
+  // corner hex C0201 clamps row 0 and column 1 away
+  assert.deepEqual(enumerateLatticeNeighborHexIds('C0201'), ['C0202', 'C0301', 'C0302']);
+  // col-1 hex C0127 (Siwa) lies outside the bounds; its in-bounds lattice neighbors are C0226/C0227
+  assert.deepEqual(enumerateLatticeNeighborHexIds('C0127'), ['C0226', 'C0227']);
+  assert.throws(() => enumerateLatticeNeighborHexIds('A0205'), /not on map section C/);
+});
+
+test('map grid: issue #98 lattice enumeration matches the closed-form counts', () => {
+  const hexIds = enumerateSectionLatticeHexIds();
+  assert.equal(hexIds.length, 57 * 34); // 1938 hexes: columns 2-58 x rows 1-34
+  assert.equal(hexIds[0], 'C0201');
+  assert.equal(hexIds[hexIds.length - 1], 'C5834');
+  const edges = enumerateLatticeAdjacencyEdgeIds();
+  // 57*33 same-column + 56*67 cross-column = 5633 canonical undirected edges
+  assert.equal(edges.length, 57 * 33 + 56 * 67);
+  assert.equal(new Set(edges).size, edges.length);
+  assert.deepEqual([...edges].sort(), edges); // sorted canonical "A--B" ids
+  const edgeSet = new Set(edges);
+  for (const anchor of MAP_C_LATTICE_ANCHOR_EDGE_IDS) {
+    assert.ok(edgeSet.has(anchor), `anchor edge ${anchor} must be a lattice edge`);
+  }
+  // reciprocal consistency: every canonical edge A--B has B listing A (and A listing B) as a neighbor
+  for (const edgeId of edges) {
+    const separator = edgeId.indexOf('--');
+    const a = edgeId.slice(0, separator);
+    const b = edgeId.slice(separator + 2);
+    assert.ok(enumerateLatticeNeighborHexIds(a).includes(b), `${a} lists ${b}`);
+    assert.ok(enumerateLatticeNeighborHexIds(b).includes(a), `${b} lists ${a}`);
+  }
+});
+
+test('map grid: issue #98 lattice geometry validation passes and rejects bad bounds/anchors', () => {
+  assert.deepEqual(findMapLatticeDataIssues(), []);
+  assert.deepEqual(findMapGridDataIssues(), []);
+  assert.match(
+    findMapLatticeDataIssues(MAP_C_LATTICE_BOUNDS, ['C0201--C9999']).join('\n'),
+    /anchor edge C0201--C9999 is not a lattice edge/,
+  );
+  assert.match(
+    findMapLatticeDataIssues({ ...MAP_C_LATTICE_BOUNDS, columnRange: [58, 2] }).join('\n'),
+    /ranges are inverted/,
+  );
+  assert.match(
+    findMapLatticeDataIssues({ ...MAP_C_LATTICE_BOUNDS, section: 'F' as never }).join('\n'),
+    /unknown map section "F"/,
+  );
 });
