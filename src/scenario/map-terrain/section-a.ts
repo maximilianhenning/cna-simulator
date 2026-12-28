@@ -1,19 +1,37 @@
 import { deepFreeze } from '../../engine/json.js';
 import type { SourceReference } from '../campaign.js';
 import type { HexTerrainRecord } from './types.js';
-import { classifierAccepted, verified } from './types.js';
+import { verified, classifierAccepted } from './types.js';
 
-// Issue #94 (track map-section-a), batch 1 columns 01-10: hexes read visually
-// against the printed TERRAIN KEY on the Map A sheet.
-const MAP_A_SOURCE: SourceReference = {
+const MAP_A_VISUAL_SOURCE: SourceReference = {
   sourceId: 'S6.10',
   pdfPage: 1,
-  reference: 'Map A hex terrain read visually against the TERRAIN KEY (S6.10 PDF 1; duplicate printing S1 PDF 188)',
+  reference: 'Map A hex terrain read visually against the TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 188)',
 };
 
 export const MAP_TERRAIN_A: readonly HexTerrainRecord[] = deepFreeze([
+  verified({ hexId: 'A0116', base: 'salt-marsh', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: cream with branching yellow channels; classifier predicted desert (r=5.9), visual disagree' }),
+  verified({ hexId: 'A0118', base: 'salt-marsh', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: cream with branching yellow channels; classifier predicted desert (r≈1.82e9), visual disagree' }),
+  verified({ hexId: 'A0127', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: plain cream; classifier predicted clear (r≈7.68e7), visual agree' }),
+  verified({ hexId: 'A0132', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: solid golden yellow; classifier predicted salt-marsh (r=1.2), visual disagree' }),
+  verified({ hexId: 'A0133', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: solid golden yellow; classifier predicted salt-marsh (r=1.1), visual disagree' }),
+  verified({ hexId: 'A0230', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: solid golden yellow; classifier predicted salt-marsh (r≈-2.06e8), visual disagree' }),
+  verified({ hexId: 'A0232', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: solid golden yellow; classifier predicted salt-marsh (r≈7.99e7), visual disagree' }),
+  verified({ hexId: 'A0305', base: 'gravel', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: cream stippled with pebble outlines (green wadi crosses bottom edge only); classifier predicted desert (r≈1.50e8), visual disagree' }),
+  verified({ hexId: 'A0333', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: solid golden yellow; classifier predicted salt-marsh (r≈1.06e8), visual disagree' }),
+  verified({ hexId: 'A0427', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: hex center on solid golden yellow, wavy cream at left edge belongs to clear hexes 0326-0328; classifier predicted rough (r≈3.96e8), visual disagree' }),
+  verified({ hexId: 'A0513', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: brown/olive with cream patches; classifier predicted desert (r≈1.73e9), visual disagree' }),
+  verified({ hexId: 'A0607', base: 'gravel', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: cream stippled with pebble outlines (green wadi band crosses neighbors 0506/0706 only); classifier predicted rough (r=1.4), visual disagree' }),
+  verified({ hexId: 'A0632', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: solid golden yellow; classifier predicted rough (r≈1.03e8), visual disagree' }),
+  verified({ hexId: 'A0715', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: plain cream (olive patch at top edge belongs to rough hex 0714); classifier predicted salt-marsh (r≈1.90e8), visual disagree' }),
+  verified({ hexId: 'A0723', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: brown/olive with cream patches; classifier predicted rough (r=4.3), visual agree' }),
+  verified({ hexId: 'A0812', base: 'gravel', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: cream stippled with pebble outlines; classifier predicted salt-marsh (r=1.2), visual disagree' }),
+  verified({ hexId: 'A0817', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: plain cream with Marrakech city dot and track dashes (salt-marsh channels only in neighbors 0816/0916/0918); classifier predicted salt-marsh (r≈5.02e8), visual disagree' }),
+  verified({ hexId: 'A0905', base: 'gravel', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: cream stippled with pebble outlines (green wadi band crosses lower part of hex); classifier predicted rough (r≈1.09e8), visual disagree' }),
+  verified({ hexId: 'A0917', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: plain cream with track dashes (salt-marsh channels only in neighbors 0816/0916/1016); classifier predicted salt-marsh (r≈2.44e8), visual disagree' }),
+  verified({ hexId: 'A1015', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_VISUAL_SOURCE, notes: 'high-zoom contextual read: plain cream with track dashes (olive rough patches only in neighbors 1014/1115); classifier predicted salt-marsh (r≈4.69e8), visual disagree' }),
   classifierAccepted('A0626', 'desert', 6.6),
-  verified({ hexId: 'A0727', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: golden-yellow fill with darker orange patches (classes y 0.87 / K 0.09) = desert; agrees with stored classifier auto-accept desert ratio 8.8; fresh classifier predicted clear 5.5 (disagree, label-lattice sample offset)' }),
+  classifierAccepted('A0727', 'desert', 8.8),
   classifierAccepted('A0728', 'desert', 5.7),
   classifierAccepted('A0734', 'desert', 6.1),
   classifierAccepted('A0827', 'desert', 8.5),
@@ -254,7 +272,7 @@ export const MAP_TERRAIN_A: readonly HexTerrainRecord[] = deepFreeze([
   classifierAccepted('A0419', 'clear', 6.5),
   classifierAccepted('A0420', 'clear', 6.1),
   classifierAccepted('A0421', 'clear', 6.2),
-  verified({ hexId: 'A0425', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: plain cream fill (class . 0.93) = clear; agrees with stored classifier auto-accept clear ratio 6.4; fresh classifier predicted salt-marsh with degenerate ratio (label-area sample, disagree)' }),
+  classifierAccepted('A0425', 'clear', 6.4),
   classifierAccepted('A0515', 'clear', 8.0),
   classifierAccepted('A0516', 'clear', 8.6),
   classifierAccepted('A0518', 'clear', 8.1),
@@ -263,7 +281,7 @@ export const MAP_TERRAIN_A: readonly HexTerrainRecord[] = deepFreeze([
   classifierAccepted('A0521', 'clear', 5.8),
   classifierAccepted('A0522', 'clear', 6.2),
   classifierAccepted('A0523', 'clear', 5.7),
-  verified({ hexId: 'A0525', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: plain cream fill (class . 0.95) = clear; agrees with stored classifier auto-accept clear ratio 5.4; fresh classifier predicted desert -3.5 (disagree)' }),
+  classifierAccepted('A0525', 'clear', 5.4),
   classifierAccepted('A0615', 'clear', 8.0),
   classifierAccepted('A0616', 'clear', 8.1),
   classifierAccepted('A0618', 'clear', 6.8),
@@ -314,13 +332,13 @@ export const MAP_TERRAIN_A: readonly HexTerrainRecord[] = deepFreeze([
   classifierAccepted('A3433', 'clear', 7.0),
   classifierAccepted('A3633', 'clear', 5.4),
   classifierAccepted('A3833', 'clear', 6.4),
-  verified({ hexId: 'A0120', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: plain cream fill (class . 0.95) = clear; agrees with stored classifier auto-accept clear ratio 3.2; fresh classifier predicted salt-marsh 1.0 (disagree)' }),
+  classifierAccepted('A0120', 'clear', 3.2),
   classifierAccepted('A0121', 'clear', 3.6),
   classifierAccepted('A0124', 'clear', 3.2),
   classifierAccepted('A0125', 'clear', 3.8),
   classifierAccepted('A0126', 'clear', 3.8),
   classifierAccepted('A0219', 'clear', 3.9),
-  verified({ hexId: 'A0220', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: plain cream fill (class . 0.95) = clear; agrees with stored classifier auto-accept clear ratio 5.0; fresh classifier predicted desert with degenerate ratio (label-area sample, disagree)' }),
+  classifierAccepted('A0220', 'clear', 5.0),
   classifierAccepted('A0221', 'clear', 4.9),
   classifierAccepted('A0222', 'clear', 4.9),
   classifierAccepted('A0223', 'clear', 4.4),
@@ -335,13 +353,13 @@ export const MAP_TERRAIN_A: readonly HexTerrainRecord[] = deepFreeze([
   classifierAccepted('A0323', 'clear', 4.5),
   classifierAccepted('A0324', 'clear', 4.1),
   classifierAccepted('A0325', 'clear', 4.2),
-  verified({ hexId: 'A0326', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: plain cream fill (class . 0.84) = clear; agrees with stored classifier auto-accept clear ratio 3.1; fresh classifier predicted desert with degenerate ratio (label-area sample, disagree)' }),
+  classifierAccepted('A0326', 'clear', 3.1),
   classifierAccepted('A0416', 'clear', 4.0),
   classifierAccepted('A0422', 'clear', 3.8),
-  verified({ hexId: 'A0423', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: plain cream fill (class . 0.95) = clear; agrees with stored classifier auto-accept clear ratio 4.3; fresh classifier predicted rough with degenerate ratio (label-area sample, disagree)' }),
+  classifierAccepted('A0423', 'clear', 4.3),
   classifierAccepted('A0424', 'clear', 4.6),
   classifierAccepted('A0524', 'clear', 4.2),
-  verified({ hexId: 'A0617', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: plain cream fill (class . 0.96) = clear; agrees with stored classifier auto-accept clear ratio 3.5; fresh classifier predicted salt-marsh 0.8 (disagree)' }),
+  classifierAccepted('A0617', 'clear', 3.5),
   classifierAccepted('A0717', 'clear', 4.0),
   classifierAccepted('A1018', 'clear', 3.3),
   classifierAccepted('A1020', 'clear', 4.9),
@@ -424,19 +442,4 @@ export const MAP_TERRAIN_A: readonly HexTerrainRecord[] = deepFreeze([
   classifierAccepted('A4132', 'clear', 3.7),
   classifierAccepted('A4834', 'clear', 4.8),
   classifierAccepted('A4930', 'clear', 3.0),
-  // Issue #94 batch 1 (columns 01-10), visually verified 2026-12-27 against the
-  // TERRAIN KEY (S6.10 PDF 1; duplicate printing S1 PDF 188); each record notes
-  // the k-NN classifier prediction from .cache/cna-sources/grid/A-classified.json
-  // and whether it agrees with the visual read.
-  verified({ hexId: 'A0117', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: golden-yellow fill with orange patches (classes y 0.91 / K 0.05) = desert; classifier predicted desert 5.4 (agree)' }),
-  verified({ hexId: 'A0132', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: golden-yellow fill (classes y 0.85 / K 0.15) = desert; classifier predicted salt-marsh 1.7 (disagree)' }),
-  verified({ hexId: 'A0232', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: golden-yellow fill (classes y 0.90 / K 0.10) = desert; classifier predicted salt-marsh with degenerate ratio (label-area sample, disagree)' }),
-  verified({ hexId: 'A0333', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: golden-yellow fill (classes y 0.92 / K 0.08) = desert; classifier predicted salt-marsh with degenerate ratio (label-area sample, disagree)' }),
-  verified({ hexId: 'A0624', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: brown/olive fill with lighter cream patches (classes K 0.63 / . 0.27) = rough; classifier predicted rough 2.3 (agree)' }),
-  verified({ hexId: 'A0733', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: golden-yellow fill (classes y 0.95 / K 0.05) = desert; classifier predicted rough 0.9 (disagree)' }),
-  verified({ hexId: 'A0814', base: 'gravel', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: cream fill with small outlined yellow/orange pebble dots (classes . 0.33 / y 0.43, ~33 pebble dots; solid K band on W/N border, yellow to S) = gravel/rock; classifier predicted salt-marsh with degenerate ratio (label-area sample, disagree)' }),
-  verified({ hexId: 'A0817', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: plain cream fill (class . 0.78) = clear; classifier predicted salt-marsh with degenerate ratio (label-area sample, disagree)' }),
-  verified({ hexId: 'A0820', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: brown/olive fill with lighter cream patches (classes K 0.75 / . 0.19) = rough; classifier predicted rough 1.1 (agree)' }),
-  verified({ hexId: 'A0905', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: golden-yellow fill with pale-yellow halftone dots (classes y 0.41 / o 0.28; G 0.11 is green-blob bleed from a neighboring hex) = desert; classifier predicted rough with degenerate ratio (label-area sample, disagree)' }),
-  verified({ hexId: 'A0917', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-27', source: MAP_A_SOURCE, notes: 'Visual tile read vs TERRAIN KEY: plain cream fill (class . 0.92) = clear; classifier predicted salt-marsh with degenerate ratio (label-area sample, disagree)' }),
 ]);
