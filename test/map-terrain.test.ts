@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 2805);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 2823);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   const pageBySection: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5 };
   for (const record of MAP_TERRAIN_VERIFIED) {
@@ -18,7 +18,7 @@ test('map terrain: verified pilot records are well-formed and sourced', () => {
     const expectedPage = pageBySection[section];
     assert.ok(expectedPage !== undefined, `no page mapping for section ${section}`);
     assert.equal(record.source.pdfPage, expectedPage, record.hexId);
-    assert.ok(['2026-12-25', '2026-12-26', '2026-12-27'].includes(record.verifiedAt), record.hexId);
+    assert.ok(['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28'].includes(record.verifiedAt), record.hexId);
     assert.ok(
       ['visual-contact-sheet', 'visual-tile', 'classifier-auto-accept'].includes(record.verification),
       record.hexId,
@@ -31,10 +31,10 @@ test('map terrain: base terrain counts match pilot + classifier-auto-accept sets
   for (const record of MAP_TERRAIN_VERIFIED) {
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
-  assert.equal(byBase.get('desert'), 446);
-  assert.equal(byBase.get('clear'), 1806);
+  assert.equal(byBase.get('desert'), 452);
+  assert.equal(byBase.get('clear'), 1810);
   assert.equal(byBase.get('salt-marsh'), 33);
-  assert.equal(byBase.get('rough'), 31);
+  assert.equal(byBase.get('rough'), 39);
   assert.equal(byBase.get('coast'), 19);
   assert.equal(byBase.get('sea'), 470);
 });
@@ -45,7 +45,7 @@ test('map terrain: verification method breakdown', () => {
     byMethod.set(record.verification, (byMethod.get(record.verification) ?? 0) + 1);
   }
   const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
-  assert.equal(visual, 344);
+  assert.equal(visual, 362);
   assert.equal(byMethod.get('classifier-auto-accept'), 2461);
 });
 
@@ -225,6 +225,37 @@ test('map terrain: city hexes are not yet transcribed and stay absent', () => {
   assert.equal(findHexTerrain('C4807'), undefined);
   assert.equal(findHexTerrain('C4321'), undefined);
   assert.equal(findHexTerrain('C4021'), undefined);
+});
+
+test('map terrain: Map A columns 11–20 base-terrain visual batch 2 (issue #95) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    A1110: 'rough',
+    A1114: 'rough',
+    A1120: 'rough',
+    A1210: 'rough',
+    A1220: 'rough',
+    A1224: 'clear',
+    A1311: 'rough',
+    A1320: 'rough',
+    A1324: 'clear',
+    A1410: 'desert',
+    A1420: 'rough',
+    A1510: 'desert',
+    A1520: 'desert',
+    A1524: 'desert',
+    A1610: 'clear',
+    A1620: 'desert',
+    A1710: 'desert',
+    A1820: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 1, hexId);
+  }
 });
 
 test('map terrain: every non-sea/coast base is a TEC terrain id', () => {
