@@ -26,7 +26,7 @@ them via the GitHub API.
    and the ownership map (`docs/automation/ownership.json`).
 2. `claim_tasks` selects claimable tasks: `status/ready`, no `status/in-flight`,
    `status/blocked` or `needs-human`, all `depends/<n>` dependencies closed,
-   ordered by `priority/*` then issue number, capped at `max_workers` (currently 2).
+   ordered by `priority/*` then issue number, capped at `max_workers` (currently 3).
 3. Claimed issues are labeled `status/in-flight`.
 4. Per task, in parallel: a worker agent session runs in a Mistral sandbox seeded
    with the repo. Changed files are published on branch `cna/<issue>-<slug>` and
