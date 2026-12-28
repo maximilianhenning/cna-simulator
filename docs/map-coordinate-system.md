@@ -365,3 +365,29 @@ records were upgraded to `visual-tile`; four previously unrecorded hexes were
 added. A post-batch rerank leaves `C2107` as the next bounded follow-up for issue
 #10; regenerate the post-merge output before reading it. This remains a bounded
 audit, not complete-map coverage or independent review.
+
+## Contextual candidate audit — Map C columns 26–35, batch 1 (2026-12-28)
+
+Issue #11 selected the 20 lowest-ratio remaining unverified rough/salt-marsh
+predictions in columns 26–35 (excluding already visually verified hexes and
+the earlier columns 06–25 batches), under the at-most-20 cap. Each candidate
+was read from S6.10 PDF 3 contextual crops at ±160 px and 3× upscale against the
+printed TERRAIN KEY on S6.10 PDF 1.
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Salt Marsh | Clear | `C2824`, `C3512`, `C2809` |
+| Rough | Clear | `C3524`, `C3516`, `C3517`, `C3034`, `C3505`, `C3318`, `C3404`, `C3421`, `C2616`, `C3102` |
+| Rough | Rough | `C3216`, `C2606`, `C3406`, `C3507`, `C3107`, `C3205`, `C3306` |
+
+No salt-marsh hex was confirmed in this batch. Ten classifier-auto-accept Clear
+records were upgraded in place and ten previously unrecorded hexes were added,
+all with `verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, and the
+S6.10 PDF 3 source; no new auto-accept records or threshold changes were made.
+`C2606` and `C3107` were resolved as Rough, not mountain: their dark olive
+interiors match the verified dark rough hex profile (`C0809`, `C1821`) with
+low symbol-texture spread, unlike the mountain key symbol. A post-batch rerank
+leaves the next bounded batch (batch 2/2) as `C3005`, `C2604`, `C3412`,
+`C2733`, `C3527`, `C3312`, `C2732`; regenerate the post-merge classifier output
+before reading them. This remains a bounded audit, not complete-map coverage or
+independent review.
