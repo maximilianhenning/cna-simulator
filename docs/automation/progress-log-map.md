@@ -1,0 +1,10 @@
+# Automation progress log — map
+
+Append one entry per worker session: date, task issue number, what changed, and the PR link.
+Append at the end; do not rewrite or reorder earlier entries.
+
+<!-- entries below -->
+- 2026-12-27 — issue #7, track map — Visually checked 20 low-ratio Map C columns 06–15 rough/salt-marsh candidates with contextual crops; all predictions were rejected (17 Clear, 3 Desert). Upgraded 14 classifier-auto-accept records and added 6 visual records, with focused tests and coverage docs; 289 Node + 33 script tests, typecheck, build, ownership check, and regenerated map manifest passed. PR: https://github.com/maximilianhenning/cna-simulator/pull/75
+- 2026-12-27 — issue #8, track map — Regenerated the post-merge classifier and visually checked all 11 remaining eligible Map C columns 06–15 candidates (9 Clear, 1 Desert, 1 confirmed Salt Marsh). Upgraded 8 classifier-auto-accept records and added 3 visual records; documented post-batch follow-up `C1314`; 301 Node + 33 script tests, typecheck, build, ownership check, and regenerated map manifest passed. PR: https://github.com/maximilianhenning/cna-simulator/pull/81
+- 2026-12-27 — issue #82, track map — Regenerated the latest classifier and confirmed `C1314` eligible at ratio 1.095; two contextual reads and the TERRAIN KEY confirmed Clear, with channels belonging to neighboring `C1313`. Added only the sourced `C1314` visual record and focused test; 302 Node + 33 script tests, typecheck, build, ownership check, and regenerated map manifest passed. PR: https://github.com/maximilianhenning/cna-simulator/pull/83
+- 2026-12-27 — issue #9, track map — Regenerated the latest classifier and visually checked all 12 eligible Map C columns 16–25 candidates (10 Clear, 1 Desert, 1 Rough). Upgraded 8 classifier-auto-accept records and added 4 visual records; documented post-batch follow-up `C2107`; 303 Node + 33 script tests, typecheck, build, ownership check, and regenerated map manifest passed. PR: https://github.com/maximilianhenning/cna-simulator/pull/85
