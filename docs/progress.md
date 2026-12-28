@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,804 hexes total: **343 visually verified** + **2,461 classifier-auto-accept**
+2,816 hexes total: **358 visually verified** + **2,458 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -54,10 +54,10 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
+| C | 1,939 | 1,123 | 294 | 829 | 816 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,804** | **343** | **2,461** | **5,017** | **12** |
+| **Total** | **7,821** | **2,816** | **358** | **2,458** | **5,005** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -188,6 +188,28 @@ A post-batch rerank leaves one new eligible candidate, `C2107` (Rough prediction
 ratio 1.104, previously unrecorded, no earlier visual history). Issue #10 must
 regenerate the post-merge output and re-evaluate `C2107` rather than expanding
 issue #9.
+
+### Columns 26–35 candidate batch 1 (15 reads, 2026-12-28)
+
+Issue #11 worked from the regenerated `C-classified.json`. The fresh output
+contained 18 rough/salt-marsh predictions in columns 26–35; 3 were already
+visually verified (`C2624`, `C3125`, `C3528`) and 15 remained eligible. All 15
+were selected under the at-most-20 cap, prioritizing the lowest classifier ratios
+(0.532–3.083); the batch did not expand into other classes or columns.
+
+- Rough → Rough (9): `C3408`, `C3216`, `C2822`, `C3316`, `C2922`, `C3124`, `C3406`, `C3507`, `C3527`.
+- Salt Marsh → Salt Marsh (1): `C2732`.
+- Salt Marsh → Clear (2): `C3226`, `C2601`.
+- Rough → Clear (3): `C3310`, `C3420`, `C3511`.
+
+Reads used S6.10 PDF 3 contextual crops at ±160 px and 3× upscale, with the
+printed TERRAIN KEY on S6.10 PDF 1. `C3406`/`C3507` are crossed by a green wadi
+line and `C3226`/`C3310`/`C3420`/`C3511` carry railroad, track, or label
+overlays; these overlays are not terrain. Three classifier-auto-accept Clear
+records (`C2601`, `C3310`, `C3511`) were upgraded in place and twelve previously
+unrecorded hexes were added; no new auto-accept records or threshold changes
+were made. The columns 26–35 rough/salt-marsh candidate queue is now exhausted
+(15 of 15 read); no next bounded batch remains for this band.
 
 ### Historical visual-count notes (superseded by the manifest above)
 
@@ -374,11 +396,13 @@ Four iterations, reference set grew 116 → 214. Key conclusions:
 3. **Transcribe Map C hexsides and adjacency** as canonical undirected edges
    with explicit directed-side state. Do not infer runtime directions until the
    geometry and reciprocal checks pass.
-4. **Audit the 2,461 classifier-auto-accept records** by map, class, ratio band,
+4. **Audit the 2,458 classifier-auto-accept records** by map, class, ratio band,
    and region using contextual crops. Demote unreliable bands to candidates;
    do not add more bulk Clear predictions before this audit. Issue #9 completed
    its bounded columns 16–25 batch; issue #10 must regenerate the post-merge
-   output and re-evaluate the remaining `C2107` candidate.
+   output and re-evaluate the remaining `C2107` candidate. Issue #11 (2026-12-28)
+   completed the bounded columns 26–35 batch 1 (15 reads; queue for this band
+   now exhausted).
 5. **Finish remaining Map C base terrain**, prioritizing rare classes and
    special/holding-box hexes. Regenerate `npm run map:manifest` after each batch.
 6. **Resolve runtime adaptation explicitly:** runtime `CNAHexState` currently
@@ -417,7 +441,7 @@ cells + 12 referenced outside-range hexes); final printed totals remain unknown.
 ---
 
 
-Last updated: 2026-12-28 (issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85).
+Last updated: 2026-12-28 (issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1).
 
 ## Status semantics
 
@@ -443,10 +467,10 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
+| C | 1,939 | 1,123 | 294 | 829 | 816 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,804** | **343** | **2,461** | **5,017** | **12** |
+| **Total** | **7,821** | **2,816** | **358** | **2,458** | **5,005** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
