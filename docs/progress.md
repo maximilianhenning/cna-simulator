@@ -40,11 +40,11 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,822 hexes total: **363 visually verified** + **2,459 classifier-auto-accept**
+2,832 hexes total: **373 visually verified** + **2,449 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
-### Authoritative working manifest (2026-12-27)
+### Authoritative working manifest (2026-12-28)
 
 `npm run map:manifest` deterministically generates `.cache/cna-sources/grid/manifest.json`.
 The current working inventory is **7,821 hex IDs**: 7,809 provisional OCR-lattice
@@ -54,10 +54,10 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
+| C | 1,939 | 1,121 | 289 | 822 | 818 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,822** | **363** | **2,459** | **4,999** | **12** |
+| **Total** | **7,821** | **2,832** | **373** | **2,449** | **4,989** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -188,6 +188,30 @@ A post-batch rerank leaves one new eligible candidate, `C2107` (Rough prediction
 ratio 1.104, previously unrecorded, no earlier visual history). Issue #10 must
 regenerate the post-merge output and re-evaluate `C2107` rather than expanding
 issue #9.
+
+### Columns 26–35 candidate batch 1 (20 reads, 2026-12-28)
+
+Issue #11 selected the 20 lowest-ratio remaining unverified rough/salt-marsh
+predictions in columns 26–35 (excluding already visually verified hexes and the
+earlier columns 06–25 batches), under the at-most-20 cap. Reads used S6.10 PDF 3
+contextual crops at ±160 px and 3× upscale, with the printed TERRAIN KEY on
+S6.10 PDF 1.
+
+- Salt-marsh → Clear (3): `C2824`, `C3512`, `C2809`.
+- Rough → Clear (10): `C3524`, `C3516`, `C3517`, `C3034`, `C3505`, `C3318`,
+  `C3404`, `C3421`, `C2616`, `C3102`.
+- Rough → Rough (7): `C3216`, `C2606`, `C3406`, `C3507`, `C3107`, `C3205`, `C3306`.
+
+No salt-marsh hex was confirmed in this batch. Ten classifier-auto-accept Clear
+records were upgraded in place and ten previously unrecorded hexes were added,
+all with `verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, and the
+S6.10 PDF 3 source; no new auto-accept records or threshold changes were made.
+`C2606` and `C3107` were resolved as Rough, not mountain: their dark olive
+interiors match the verified dark rough hex profile (`C0809`, `C1821`) with low
+symbol-texture spread, unlike the mountain key symbol. A post-batch rerank leaves
+the next bounded batch (batch 2/2) as `C3005`, `C2604`, `C3412`, `C2733`,
+`C3527`, `C3312`, `C2732`; regenerate the post-merge classifier output before
+reading them rather than expanding issue #11.
 
 ### Historical visual-count notes (superseded by the manifest above)
 
@@ -417,7 +441,7 @@ cells + 12 referenced outside-range hexes); final printed totals remain unknown.
 ---
 
 
-Last updated: 2026-12-28 (issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85).
+Last updated: 2026-12-28 (issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1).
 
 ## Status semantics
 
@@ -443,10 +467,10 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
-| C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
+| C | 1,939 | 1,121 | 289 | 822 | 818 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,822** | **363** | **2,459** | **4,999** | **12** |
+| **Total** | **7,821** | **2,832** | **373** | **2,449** | **4,989** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
