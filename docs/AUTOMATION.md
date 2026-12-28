@@ -9,7 +9,6 @@ session startup required.
 | Workflow | Schedule | Purpose |
 | --- | --- | --- |
 | `cna-orchestrator` | Every 30 min | Claims ready issues, spawns sandboxed agents, creates PRs, pre-merge review, auto-merges on green CI |
-| `cna-digest` | Every 6 hours | Posts board status summary to a GitHub issue |
 | `cna-decompose` | Daily 06:00 UTC | Reads progress docs, detects gaps, files new issues |
 
 **Deployment:** `cna-orchestrator-worker` on Mistral Studio, built from
@@ -116,8 +115,6 @@ source attribution, and test coverage.
 - **Blocked tasks:** label `status/blocked` with a concrete reason.
 - **Non-routine actions:** force-pushes, branch deletion, hook bypasses,
   deployments, secret changes — always require fresh explicit user approval.
-- **Digest:** the `cna-digest` workflow posts a board summary every 6 hours to a
-  dedicated GitHub issue. Check it for status without reconstructing from GitHub.
 
 ## Binding engineering rules
 
