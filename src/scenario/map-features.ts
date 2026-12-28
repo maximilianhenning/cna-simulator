@@ -2,10 +2,21 @@ import { deepFreeze } from '../engine/json.js';
 import type { SourceReference } from './campaign.js';
 import { INITIAL_AIR_FACILITIES } from './initial-facilities.js';
 import { IMPORTANT_LOCATIONS } from './locations.js';
-import { isValidHexId, MAP_SECTION_SOURCES } from './map-grid.js';
+import {
+  enumerateLatticeAdjacencyEdgeIds,
+  findMapLatticeDataIssues,
+  isValidHexId,
+  MAP_C_LATTICE_BOUNDS,
+  MAP_SECTION_SOURCES,
+} from './map-grid.js';
 import { getTerrainRow } from './terrain.js';
 
-export type MapFeatureVerification = 'visual-tile';
+/**
+ * How a record was verified: 'visual-tile' = read tile-by-tile from the scanned map page;
+ * 'lattice-geometry' = derived from the printed hex-grid lattice geometry
+ * (src/scenario/map-grid.ts) after reciprocal/anchor validation passes (issue #98).
+ */
+export type MapFeatureVerification = 'visual-tile' | 'lattice-geometry';
 export type MapLocationSymbol = 'major-city' | 'port' | 'village-bir' | 'oasis';
 export type MapFacilitySymbol = 'airfield' | 'flying-boat-basin' | 'flying-boat-alighting-area';
 export type MapSurfaceType = 'road' | 'unfinished-road' | 'track' | 'railroad' | 'unfinished-railroad' | 'village-bir-oasis' | 'swamp';
@@ -66,13 +77,17 @@ const MAP_C_SOURCE: SourceReference = {
   reference: 'Map C printed symbols read against the TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 190)',
 };
 
-function metadata(notes?: string): MapFeatureMetadata {
+function featureMetadata(verification: MapFeatureVerification, verifiedAt: string, notes?: string): MapFeatureMetadata {
   return {
-    verification: 'visual-tile',
-    verifiedAt: '2026-12-27',
+    verification,
+    verifiedAt,
     source: MAP_C_SOURCE,
     ...(notes === undefined ? {} : { notes }),
   };
+}
+
+function metadata(notes?: string): MapFeatureMetadata {
+  return featureMetadata('visual-tile', '2026-12-27', notes);
 }
 
 function locationSymbol(
@@ -152,8 +167,116 @@ export const MAP_SURFACES_VERIFIED: readonly MapSurfaceRecord[] = deepFreeze([
   surface('C4108', 'track', ['C4107', 'C4109'], 'S6.10 PDF 3 (dup S1 PDF 190): vertical dark dashed track (x~3460) crosses the top edge to C4107 (dark=19, continues C4107->C4106 dark=40 and C4107->C4206 dark=21) and the bottom edge to C4109 (dark=7); UR band dark=5 is noise. NEEDS-HUMAN: the LL edge to C4008 (dark=7, blue=56; C4008|C4108 blue=60, C4008|C4109 blue=51) is a SEPARATE blue railroad-type line, not part of this track. Direct key comparison confirms track only; the earlier unfinished-road record was removed as unsupported.'),
 ]);
 
-export const MAP_HEXSIDES_VERIFIED: readonly MapHexsideRecord[] = deepFreeze([]);
-export const MAP_ADJACENCY_VERIFIED: readonly MapAdjacencyRecord[] = deepFreeze([]);
+function hexside(
+  fromHexId: string,
+  toHexId: string,
+  fromSide: MapHexsideSide,
+  toSide: MapHexsideSide,
+  notes?: string,
+): MapHexsideRecord {
+  return { fromHexId, toHexId, fromSide, toSide, ...featureMetadata('visual-tile', '2026-12-28', notes) };
+}
+
+function adjacency(
+  fromHexId: string,
+  toHexId: string,
+  verification: MapFeatureVerification,
+  notes?: string,
+): MapAdjacencyRecord {
+  return { fromHexId, toHexId, ...featureMetadata(verification, '2026-12-28', notes) };
+}
+
+/**
+ * Required opposite-side hexside TEC row for each verified hexside row.
+ * S1 8.35 (S1 PDF 14): slopes and escarpments have an up and a down side; ridges are
+ * two-sided and appear identically on both edges. TERRAIN KEY (S6.10 PDF 1; duplicate
+ * S1 PDF 188): wadi and river bands print across the hex edge identically on both sides.
+ */
+const HEXSIDE_SIDE_PARTNER: Readonly<Record<string, string>> = {
+  'ridge': 'ridge',
+  'up-slope': 'down-slope',
+  'down-slope': 'up-slope',
+  'up-escarpment': 'down-escarpment',
+  'down-escarpment': 'up-escarpment',
+  'wadi': 'wadi',
+  'major-river': 'major-river',
+  'minor-river': 'minor-river',
+};
+
+const HEXSIDE_BASE_NOTE =
+  'Read at 150 DPI on S6.10 PDF 3 (Map C; duplicate S1 PDF 190) against the TERRAIN KEY ' +
+  '(S6.10 PDF 1; duplicate S1 PDF 188): ridge = gold/brown textured band, two-sided; escarpment = ' +
+  'dark stippled band whose white splash contours sit on the DOWN side (S1 8.35, S1 PDF 14).';
+
+// Hexside transcription (issue #98): the five hexside feature edges verified on Map C.
+// Each record is the canonical undirected edge with the explicit directed-side state on
+// both endpoints (fromSide = state on the fromHexId side of the shared edge). In all five
+// records the lexicographically smaller hex is the UP side, so fromHexId is the up hex.
+// Runtime N/NE/... directions are deliberately NOT derived here (see map-grid.ts note).
+export const MAP_HEXSIDES_VERIFIED: readonly MapHexsideRecord[] = deepFreeze([
+  hexside(
+    'C3821', 'C3922',
+    { rowId: 'ridge', status: 'verified' },
+    { rowId: 'ridge', status: 'verified' },
+    `${HEXSIDE_BASE_NOTE} Gold/brown ridge band crosses the C3821|C3922 edge (Halfaya Pass; ` +
+      'location halfaya-pass spans C3821+C3922 per src/scenario/locations.ts); ridges have no ' +
+      'direction and read identically on both sides (S1 8.35, S1 PDF 14).',
+  ),
+  hexside(
+    'C3921', 'C4021',
+    { rowId: 'up-escarpment', status: 'verified' },
+    { rowId: 'down-escarpment', status: 'verified' },
+    `${HEXSIDE_BASE_NOTE} Dark stippled escarpment band crosses the C3921|C4021 edge with white ` +
+      'splash speckles on the C4021 side, so C4021 is the DOWN side and C3921 the UP side (S1 8.35, S1 PDF 14).',
+  ),
+  hexside(
+    'C3921', 'C3922',
+    { rowId: 'up-escarpment', status: 'verified' },
+    { rowId: 'down-escarpment', status: 'verified' },
+    `${HEXSIDE_BASE_NOTE} Dark stippled escarpment band crosses the C3921|C3922 edge with white ` +
+      'splash speckles toward C3922, so C3922 is the DOWN side and C3921 the UP side (S1 8.35, S1 PDF 14).',
+  ),
+  hexside(
+    'C3921', 'C4020',
+    { rowId: 'up-escarpment', status: 'verified' },
+    { rowId: 'down-escarpment', status: 'verified' },
+    `${HEXSIDE_BASE_NOTE} Dark stippled escarpment band crosses the C3921|C4020 edge with white ` +
+      'splash speckles toward C4020, so C4020 is the DOWN side and C3921 the UP side (S1 8.35, S1 PDF 14).',
+  ),
+  hexside(
+    'C3723', 'C3823',
+    { rowId: 'up-escarpment', status: 'verified' },
+    { rowId: 'down-escarpment', status: 'verified' },
+    `${HEXSIDE_BASE_NOTE} Dark stippled escarpment band crosses the C3723|C3823 edge with white ` +
+      'splash speckles toward C3823, so C3823 is the DOWN side and C3723 the UP side (S1 8.35, S1 PDF 14).',
+  ),
+]);
+
+const LATTICE_ADJACENCY_NOTE =
+  'Lattice-geometry edge of the Map C printed grid (S6.10 PDF 3; duplicate S1 PDF 190): columns 2-58 ' +
+  'x rows 1-34 per the docs/map-coordinate-system.md extraction table; parity-rule neighbor per ' +
+  'latticeNeighborCoordinates in src/scenario/map-grid.ts, reciprocal and anchor-checked by ' +
+  'findMapLatticeDataIssues. Canonical undirected edge (records both directions A-B and B-A in one ' +
+  'record); runtime N/NE/SE/S/SW/NW directions deliberately not derived yet.';
+
+const C0127_EDGE_NOTE =
+  'Col-1 hex C0127 (Siwa) lies outside the extracted lattice (columns 2-58); its two edges are the ' +
+  'parity-rule lattice neighbors (2,26)/(2,27) of column 1 and are visually confirmed by the issue #97 ' +
+  'track record (S6.10 PDF 3; duplicate S1 PDF 190): the dark dashed track crosses C0127-C0226 and ' +
+  'C0127-C0227.';
+
+// Adjacency transcription (issue #98): canonical undirected edges, one record per unordered
+// pair (reciprocal consistency is structural: A-B and B-A are the same record, and reversed
+// duplicates are rejected by findMapAdjacencyDataIssues). 5633 lattice edges + 2 explicit
+// col-1 edges of C0127 = 5635 total for Map C.
+export const MAP_ADJACENCY_VERIFIED: readonly MapAdjacencyRecord[] = deepFreeze([
+  ...enumerateLatticeAdjacencyEdgeIds(MAP_C_LATTICE_BOUNDS).map(edgeId => {
+    const separator = edgeId.indexOf('--');
+    return adjacency(edgeId.slice(0, separator), edgeId.slice(separator + 2), 'lattice-geometry', LATTICE_ADJACENCY_NOTE);
+  }),
+  adjacency('C0127', 'C0226', 'visual-tile', C0127_EDGE_NOTE),
+  adjacency('C0127', 'C0227', 'visual-tile', C0127_EDGE_NOTE),
+]);
 
 export const MAP_FEATURES_VERIFIED: MapFeatureSet = deepFreeze({
   locationSymbols: MAP_LOCATION_SYMBOLS_VERIFIED,
@@ -171,7 +294,9 @@ export function canonicalHexEdgeId(firstHexId: string, secondHexId: string): str
 function validateMetadata(record: MapFeatureMetadata, hexId: string, label: string, issues: string[]): void {
   if (!isValidHexId(hexId)) issues.push(`${label}: invalid hex ID ${hexId}`);
   if (record.verifiedAt.length === 0) issues.push(`${label}: empty verification date`);
-  if (record.verification !== 'visual-tile') issues.push(`${label}: unsupported verification ${record.verification}`);
+  if (record.verification !== 'visual-tile' && record.verification !== 'lattice-geometry') {
+    issues.push(`${label}: unsupported verification ${record.verification}`);
+  }
   const section = hexId[0] as keyof typeof MAP_SECTION_SOURCES;
   const expected = MAP_SECTION_SOURCES[section];
   if (expected === undefined || record.source.sourceId !== 'S6.10' || record.source.pdfPage !== expected.s6PdfPage) {
@@ -284,6 +409,20 @@ export function findMapHexsideDataIssues(records: readonly MapHexsideRecord[]): 
     if (record.fromSide.status === 'not-transcribed' && record.toSide.status === 'not-transcribed') {
       issues.push(`${label}: both sides are not transcribed`);
     }
+    for (const [side, opposite, sideLabel] of [
+      [record.fromSide, record.toSide, 'from-side'],
+      [record.toSide, record.fromSide, 'to-side'],
+    ] as const) {
+      if (side.status !== 'verified' || side.rowId === null) continue;
+      const expectedPartner = HEXSIDE_SIDE_PARTNER[side.rowId];
+      if (expectedPartner === undefined) continue; // unknown row already flagged by validateHexsideSide
+      if (opposite.status === 'verified' && opposite.rowId !== expectedPartner) {
+        issues.push(
+          `${label}: ${sideLabel} ${side.rowId} requires ${expectedPartner} on the opposite side, ` +
+            `found ${opposite.rowId ?? 'clear'}`,
+        );
+      }
+    }
   }
   return issues;
 }
@@ -309,11 +448,36 @@ export function findMapAdjacencyDataIssues(records: readonly MapAdjacencyRecord[
 }
 
 export function findMapFeatureDataIssues(features: MapFeatureSet = MAP_FEATURES_VERIFIED): string[] {
+  // Cross-layer reciprocal consistency: every hexside edge must also exist as an adjacency
+  // edge (canonical id), and the lattice geometry itself must validate before any runtime
+  // direction derivation is attempted (issue #98 acceptance criteria).
+  const adjacencyEdges = new Set<string>();
+  for (const record of features.adjacency) {
+    try {
+      adjacencyEdges.add(canonicalHexEdgeId(record.fromHexId, record.toHexId));
+    } catch {
+      // invalid/self edges are already flagged by findMapAdjacencyDataIssues
+    }
+  }
+  const crossLayer: string[] = [];
+  for (const record of features.hexsides) {
+    let edgeId: string | null = null;
+    try {
+      edgeId = canonicalHexEdgeId(record.fromHexId, record.toHexId);
+    } catch {
+      // already flagged by findMapHexsideDataIssues
+    }
+    if (edgeId !== null && !adjacencyEdges.has(edgeId)) {
+      crossLayer.push(`hexside ${record.fromHexId}/${record.toHexId}: canonical edge ${edgeId} has no adjacency record (reciprocal consistency)`);
+    }
+  }
   return [
     ...findMapLocationSymbolDataIssues(features.locationSymbols),
     ...findMapFacilitySymbolDataIssues(features.facilitySymbols),
     ...findMapSurfaceDataIssues(features.surfaces),
     ...findMapHexsideDataIssues(features.hexsides),
     ...findMapAdjacencyDataIssues(features.adjacency),
+    ...crossLayer,
+    ...findMapLatticeDataIssues(MAP_C_LATTICE_BOUNDS),
   ];
 }
