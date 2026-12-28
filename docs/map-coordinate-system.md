@@ -391,3 +391,35 @@ leaves the next bounded batch (batch 2/2) as `C3005`, `C2604`, `C3412`,
 `C2733`, `C3527`, `C3312`, `C2732`; regenerate the post-merge classifier output
 before reading them. This remains a bounded audit, not complete-map coverage or
 independent review.
+
+## Contextual candidate audit — Map B rough/salt-marsh, batch 1 (2026-12-28)
+
+Issue #23 selected the 20 lowest-|ratio| remaining unverified rough/salt-marsh
+predictions on Map B (excluding already visually verified hexes and earlier
+batches), under the at-most-20 cap. Source reads used S6.10 PDF 2 (Map B)
+rendered at 150 DPI and rotated 90° CW, with ±160 px contextual crops at 3×
+upscale and hexagon-polygon masks checked against the printed TERRAIN KEY
+chromaticity anchors on S6.10 PDF 1 (duplicate S1 PDF 189).
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Rough | Clear | `B3404`, `B3019`, `B4105`, `B4108`, `B3515`, `B5427`, `B3433`, `B1304`, `B4104` |
+| Rough | Desert | `B0333`, `B5919` |
+| Rough | Rough | `B4602`, `B4402`, `B5101` |
+| Salt Marsh | Clear | `B0916`, `B3528` |
+| Salt Marsh | Desert | `B0632`, `B0831`, `B0923`, `B0734` |
+
+Tally: 11 Clear, 6 Desert, 3 Rough, 0 Salt Marsh. Nine classifier-auto-accept
+records (`B0333`, `B0632`, `B0734`, `B0831`, `B0923`, `B0916`, `B1304`,
+`B3404`, `B3515`) were upgraded in place to `visual-tile`; eleven previously
+unrecorded hexes were added, all with `verification: 'visual-tile'`,
+`verifiedAt: '2026-12-28'`, and the S6.10 PDF 2 source. No classifier thresholds
+or auto-accept records were changed. The three Rough confirmations
+(`B4602`, `B4402`, `B5101`) match the dark-olive rough key profile; `B5101`'s
+median chromaticity is within ~1 unit of the rough anchor and all five of its
+on-map neighbors are rough. A post-batch rerank leaves the next bounded batch
+of 20 as `B5304`, `B4308`, `B4007`, `B4902`, `B1404`, `B4903`, `B1910`,
+`B3110`, `B0912`, `B2034`, `B1908`, `B0921`, `B1033`, `B3011`, `B0832`,
+`B4510`, `B0902`, `B3233`, `B3008`, `B0924`; regenerate the post-merge
+classifier output before reading them. This remains a bounded audit, not
+complete-map coverage or independent review.
