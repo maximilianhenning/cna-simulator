@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 2833);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 2850);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   const pageBySection: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5 };
   for (const record of MAP_TERRAIN_VERIFIED) {
@@ -31,13 +31,16 @@ test('map terrain: base terrain counts match pilot + classifier-auto-accept sets
   for (const record of MAP_TERRAIN_VERIFIED) {
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
-  assert.equal(byBase.get('desert'), 447);
-  assert.equal(byBase.get('clear'), 1813);
-  assert.equal(byBase.get('salt-marsh'), 33);
-  assert.equal(byBase.get('rough'), 42);
-  assert.equal(byBase.get('coast'), 24);
-  assert.equal(byBase.get('sea'), 471);
+  assert.equal(byBase.get('desert'), 448);
+  assert.equal(byBase.get('clear'), 1814);
+  assert.equal(byBase.get('salt-marsh'), 35);
+  assert.equal(byBase.get('rough'), 43);
+  assert.equal(byBase.get('coast'), 26);
+  assert.equal(byBase.get('sea'), 473);
   assert.equal(byBase.get('gravel'), 3);
+  assert.equal(byBase.get('swamp'), 5);
+  assert.equal(byBase.get('delta'), 2);
+  assert.equal(byBase.get('heavy-vegetation'), 1);
 });
 
 test('map terrain: verification method breakdown', () => {
@@ -46,7 +49,7 @@ test('map terrain: verification method breakdown', () => {
     byMethod.set(record.verification, (byMethod.get(record.verification) ?? 0) + 1);
   }
   const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
-  assert.equal(visual, 374);
+  assert.equal(visual, 391);
   assert.equal(byMethod.get('classifier-auto-accept'), 2459);
 });
 
