@@ -18,7 +18,7 @@
     "src/scenario/terrain-key.ts",
     "src/scenario/locations.ts",
     "src/scenario/map-manifest.ts",
-    "test/map-terrain.test.ts",
+    "test/map-terrain/shared.test.ts",
     "test/map-features.test.ts",
     "test/map-grid.test.ts",
     "test/terrain-key.test.ts",
@@ -41,19 +41,24 @@
     "src/scenario/map-terrain/section-e.ts"
   ],
   "map-section-a": [
-    "src/scenario/map-terrain/section-a.ts"
+    "src/scenario/map-terrain/section-a.ts",
+    "test/map-terrain/section-a.test.ts"
   ],
   "map-section-b": [
-    "src/scenario/map-terrain/section-b.ts"
+    "src/scenario/map-terrain/section-b.ts",
+    "test/map-terrain/section-b.test.ts"
   ],
   "map-section-c": [
-    "src/scenario/map-terrain/section-c.ts"
+    "src/scenario/map-terrain/section-c.ts",
+    "test/map-terrain/section-c.test.ts"
   ],
   "map-section-d": [
-    "src/scenario/map-terrain/section-d.ts"
+    "src/scenario/map-terrain/section-d.ts",
+    "test/map-terrain/section-d.test.ts"
   ],
   "map-section-e": [
-    "src/scenario/map-terrain/section-e.ts"
+    "src/scenario/map-terrain/section-e.ts",
+    "test/map-terrain/section-e.test.ts"
   ],
   "data": [
     "src/scenario/convoys.ts",

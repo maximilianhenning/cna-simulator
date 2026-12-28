@@ -3,64 +3,18 @@ import test from 'node:test';
 
 import {
   findHexTerrain,
-  findMapTerrainDataIssues,
   MAP_TERRAIN_VERIFIED,
-  TERRAIN_ROWS,
-} from '../src/index.js';
+} from '../../src/index.js';
 
-test('map terrain: verified pilot records are well-formed and sourced', () => {
-  // Minimum threshold, not exact count — data grows as more hexes are verified.
-  // Exact counts are verified by `npm run map:manifest`, not unit tests.
-  assert.ok(
-    MAP_TERRAIN_VERIFIED.length >= 2800,
-    `expected at least 2800 terrain records, got ${MAP_TERRAIN_VERIFIED.length}`,
-  );
-  assert.deepEqual(findMapTerrainDataIssues(), []);
-  const pageBySection: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5 };
-  for (const record of MAP_TERRAIN_VERIFIED) {
-    assert.equal(record.source.sourceId, 'S6.10', record.hexId);
-    const section = record.hexId[0] as string;
-    const expectedPage = pageBySection[section];
-    assert.ok(expectedPage !== undefined, `no page mapping for section ${section}`);
-    assert.equal(record.source.pdfPage, expectedPage, record.hexId);
-    assert.ok(['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28'].includes(record.verifiedAt), record.hexId);
-    assert.ok(
-      ['visual-contact-sheet', 'visual-tile', 'classifier-auto-accept'].includes(record.verification),
-      record.hexId,
-    );
-  }
-});
+const SECTION = 'C';
+const PDF_PAGE = 3;
 
-test('map terrain: all expected base terrain types are represented', () => {
-  const byBase = new Map<string, number>();
-  for (const record of MAP_TERRAIN_VERIFIED) {
-    byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
+test(`map terrain section ${SECTION}: records use correct source page`, () => {
+  const records = MAP_TERRAIN_VERIFIED.filter(r => r.hexId.startsWith(SECTION));
+  assert.ok(records.length > 0, `no records found for section ${SECTION}`);
+  for (const record of records) {
+    assert.equal(record.source.pdfPage, PDF_PAGE, record.hexId);
   }
-  // Presence checks, not exact counts — distributions shift as verification progresses.
-  // Rare types have lower minimums since they may have few confirmed hexes.
-  const minimums: Record<string, number> = {
-    desert: 400, clear: 1500, 'salt-marsh': 30, rough: 40, coast: 20,
-    sea: 400, gravel: 1, swamp: 1, delta: 1, 'heavy-vegetation': 1,
-  };
-  for (const [base, min] of Object.entries(minimums)) {
-    const count = byBase.get(base) ?? 0;
-    assert.ok(count >= min, `expected at least ${min} '${base}' records, got ${count}`);
-  }
-});
-
-test('map terrain: verification method breakdown', () => {
-  const byMethod = new Map<string, number>();
-  for (const record of MAP_TERRAIN_VERIFIED) {
-    byMethod.set(record.verification, (byMethod.get(record.verification) ?? 0) + 1);
-  }
-  const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
-  // Both verification methods must be represented. Exact counts shift as
-  // visual verification progresses and classifier records are upgraded.
-  assert.ok(visual >= 350, `expected at least 350 visual records, got ${visual}`);
-  assert.ok(
-    (byMethod.get('classifier-auto-accept') ?? 0) >= 2000,
-    `expected at least 2000 classifier-auto-accept records, got ${byMethod.get('classifier-auto-accept') ?? 0}`,
-  );
 });
 
 test('map terrain: columns 06–15 rough/salt-marsh candidate batch 1 matches contextual reads', () => {
@@ -117,39 +71,6 @@ test('map terrain: columns 06–15 rough/salt-marsh candidate batch 2 matches co
     assert.equal(record?.verifiedAt, '2026-12-27', hexId);
     assert.equal(record?.source.sourceId, 'S6.10', hexId);
     assert.equal(record?.source.pdfPage, 3, hexId);
-  }
-});
-
-test('map terrain: Map A columns 11–20 visual batch 2 matches contextual reads', () => {
-  const expected: Record<string, string> = {
-    A1212: 'rough',
-    A1213: 'rough',
-    A1214: 'rough',
-    A1216: 'rough',
-    A1217: 'clear',
-    A1312: 'rough',
-    A1313: 'rough',
-    A1416: 'clear',
-    A1419: 'clear',
-    A1420: 'clear',
-    A1609: 'gravel',
-    A1611: 'gravel',
-    A1821: 'rough',
-    A1907: 'clear',
-    A1914: 'coast',
-    A1923: 'rough',
-    A2010: 'clear',
-    A2012: 'coast',
-    A2014: 'coast',
-    A2017: 'sea',
-  };
-  for (const [hexId, base] of Object.entries(expected)) {
-    const record = findHexTerrain(hexId);
-    assert.equal(record?.base, base, hexId);
-    assert.equal(record?.verification, 'visual-tile', hexId);
-    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
-    assert.equal(record?.source.sourceId, 'S6.10', hexId);
-    assert.equal(record?.source.pdfPage, 1, hexId);
   }
 });
 
@@ -259,6 +180,42 @@ test('map terrain: columns 26–35 rough/salt-marsh candidate batch 2 matches co
   assert.match(findHexTerrain('C2905')?.notes ?? '', /E3125 precedent/);
 });
 
+test('map terrain: columns 36–43 rough/salt-marsh candidate batch 1 matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    C3604: 'clear',
+    C3606: 'rough',
+    C3615: 'clear',
+    C3624: 'desert',
+    C3705: 'clear',
+    C3716: 'clear',
+    C3730: 'rough',
+    C3804: 'clear',
+    C3807: 'rough',
+    C3828: 'rough',
+    C3831: 'desert',
+    C3832: 'rough',
+    C3902: 'salt-marsh',
+    C3905: 'clear',
+    C4005: 'clear',
+    C4007: 'desert',
+    C4107: 'rough',
+    C4203: 'clear',
+    C4206: 'rough',
+    C4307: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 3, hexId);
+  }
+  assert.match(findHexTerrain('C3902')?.notes ?? '', /Salt Marsh key symbol/);
+  assert.match(findHexTerrain('C3624')?.notes ?? '', /C3628/);
+  assert.match(findHexTerrain('C3831')?.notes ?? '', /Desert key symbol/);
+});
+
 test('map terrain: column 04 transect is complete', () => {
   const expected: string[] = [
     ...Array(21).fill('desert'),
@@ -341,49 +298,4 @@ test('map terrain: city hexes are not yet transcribed and stay absent', () => {
   assert.equal(findHexTerrain('C4807'), undefined);
   assert.equal(findHexTerrain('C4321'), undefined);
   assert.equal(findHexTerrain('C4021'), undefined);
-});
-
-test('map terrain: every non-sea/coast base is a TEC terrain id', () => {
-  const tecIds = new Set(TERRAIN_ROWS.map(row => row.id));
-  for (const record of MAP_TERRAIN_VERIFIED) {
-    if (record.base === 'sea' || record.base === 'coast') continue;
-    assert.ok(tecIds.has(record.base), `${record.hexId} ${record.base}`);
-  }
-});
-
-test('map terrain: Map B rough/salt-marsh candidate batch 1 matches contextual reads', () => {
-  const expected: Record<string, string> = {
-    B1313: 'clear',
-    B1509: 'clear',
-    B1520: 'clear',
-    B1528: 'clear',
-    B2329: 'clear',
-    B2423: 'clear',
-    B2608: 'clear',
-    B2612: 'clear',
-    B2819: 'clear',
-    B2922: 'clear',
-    B3017: 'clear',
-    B3018: 'clear',
-    B3031: 'clear',
-    B3125: 'clear',
-    B3219: 'clear',
-    B3227: 'clear',
-    B3615: 'clear',
-    B4221: 'rough',
-    B4303: 'rough',
-    B6032: 'sea',
-  };
-  for (const [hexId, base] of Object.entries(expected)) {
-    const record = findHexTerrain(hexId);
-    assert.equal(record?.base, base, hexId);
-    assert.equal(record?.verification, 'visual-tile', hexId);
-    assert.equal(record?.verifiedAt, '2026-12-28', hexId);
-    assert.equal(record?.source.sourceId, 'S6.10', hexId);
-    assert.equal(record?.source.pdfPage, 2, hexId);
-  }
-  assert.match(findHexTerrain('B4221')?.notes ?? '', /TERRAIN KEY Rough/);
-  assert.match(findHexTerrain('B4303')?.notes ?? '', /TERRAIN KEY Rough/);
-  assert.match(findHexTerrain('B6032')?.notes ?? '', /sea/);
-  assert.match(findHexTerrain('B3125')?.notes ?? '', /B3126/);
 });
