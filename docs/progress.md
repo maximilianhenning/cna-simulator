@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,872 hexes total: **428 visually verified** + **2,444 classifier-auto-accept**
+2,892 hexes total: **448 visually verified** + **2,444 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -55,9 +55,9 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
 | B | 1,608 | 547 | 30 | 517 | 1,061 | 10 |
 | C | 1,939 | 1,134 | 317 | 817 | 805 | 1 |
-| D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
+| D | 1,326 | 264 | 40 | 224 | 1,082 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **2,872** | **428** | **2,444** | **4,949** | **12** |
+| **Total** | **7,821** | **2,892** | **448** | **2,444** | **4,949** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -254,6 +254,9 @@ would be a different column range, outside issue #12.
 - Map D (20): Clear 8, Sea 6, Desert 3, Rough 1, Salt Marsh 2.
   Clear 8/8 (100%), sea 4/4 (100%), desert 2/2 (100%), salt-marsh 2/2 (100%),
   rough 1/2 (50%), coast 0/2 (both actually sea).
+- Map D rough/coast batch 1 (20, issue #26, 2026-12-28): Clear 13, Rough 2,
+  Gravel 2, Salt Marsh 1. Rough predictions 2/8, coast predictions 0/12
+  (all clear land; none sea).
 - Map C batch 2 (15): Desert 5, Salt Marsh 4, Clear 4, Sea 1, Coast 1.
   Rough predictions 0/5 (all desert!), salt-marsh 4/5 (80%), coast 1/5 (20%).
 
@@ -332,6 +335,21 @@ actually sea — coast predictions on Map D are unreliable).
 Map D clear ratio distribution: 528 at ≥2.0, 249 at ≥3.0, 150 at ≥4.0,
 104 at ≥5.0. Auto-accepted 100 at ≥5.0. Sea lowered from ≥5.0 to ≥3.0
 (62 hexes) after contextual crops validated mid-ratio sea at 100%.
+
+### Map D rough/coast ambiguity batch 1 (issue #26, 2026-12-28)
+
+Second Map D visual batch (20 hexes, ±160 px 3× contextual crops against the
+TERRAIN KEY, S6.10 PDF 4 render vs S6.10 PDF 1 key): **rough predictions 2/8**
+(D3713, D2632 confirmed; the other six were clear ×3, gravel ×2, salt-marsh
+×1 — the last showing Qattara branching yellow channels). **Coast predictions
+0/12** — every candidate is plain cream land with blue only in the adjacent
+east sea hex and the boundary coincident with the hex edge (no in-hex wavy
+coastline, none sea). Coast predictions that may be sea on Map D are therefore
+still unreliable, but low-ratio blue-edge candidates resolve to land, not
+sea. Batch tally: clear 13, rough 2, gravel 2, salt-marsh 1. All 20 records
+committed in `src/scenario/map-terrain/section-d.ts` with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, S6.10 pdfPage 4; no
+classifier thresholds changed and no new auto-accepts.
 
 ### Map B reference set findings (2026-12-26)
 
@@ -499,9 +517,9 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
 | B | 1,608 | 547 | 30 | 517 | 1,061 | 10 |
 | C | 1,939 | 1,134 | 317 | 817 | 805 | 1 |
-| D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
+| D | 1,326 | 264 | 40 | 224 | 1,082 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **2,872** | **428** | **2,444** | **4,949** | **12** |
+| **Total** | **7,821** | **2,892** | **448** | **2,444** | **4,949** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
