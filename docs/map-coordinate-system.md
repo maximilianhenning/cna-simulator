@@ -391,3 +391,36 @@ leaves the next bounded batch (batch 2/2) as `C3005`, `C2604`, `C3412`,
 `C2733`, `C3527`, `C3312`, `C2732`; regenerate the post-merge classifier output
 before reading them. This remains a bounded audit, not complete-map coverage or
 independent review.
+
+## Contextual candidate audit — Map C columns 26–35, batch 2 (2026-12-28)
+
+Issue #12 selected the 17 lowest-ratio remaining unverified rough/salt-marsh
+predictions in columns 26–35 (excluding already visually verified hexes and the
+earlier columns 06–35 batch-1 selections), under the at-most-20 cap. Each
+candidate was read from S6.10 PDF 3 contextual crops at ±160 px and 3× upscale
+against the printed TERRAIN KEY on S6.10 PDF 1; `C3527` and `C2905` were
+additionally resolved with wider 720 px contextual crops.
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Rough | Salt Marsh | `C2732` |
+| Rough | Rough | `C2724`, `C3105` |
+| Rough | Clear | `C2715`, `C2722`, `C2908`, `C2928`, `C2821` |
+| Rough | Desert | `C3024`, `C2822`, `C2922`, `C3527`, `C2905`, `C3005` |
+| Salt Marsh | Clear | `C2617`, `C3212`, `C2733` |
+
+One salt-marsh hex was confirmed (`C2732`). Five classifier-auto-accept Clear
+records were upgraded in place (`C2617`, `C2715`, `C2821`, `C3212`, `C2928`) and
+twelve previously unrecorded hexes were added, all with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, and the S6.10 PDF 3
+source; no new auto-accept records or threshold changes were made. `C3527` was
+resolved as Desert, not Coast: the blue-gray wedge at its upper-left edge is
+sea spilling in from `C3526`, but the land fill is golden rather than the cream
+land of the Coast key symbol (same resolution as the `E3125` precedent). `C2905`
+is Desert with a light-green wadi band crossing only its top edge as an overlay
+(`E3125` precedent). `C3024` is Desert carrying an "El Ham…" label; `C2722` is
+Clear (the rail belongs to `C2721`); `C2733` is Clear (the channels belong to
+`C2732`); `C3105` is Rough (the green delta band belongs to `C3104`). A
+post-batch rerank leaves no remaining rough/salt-marsh candidates in columns
+26–35, completing batch 2/2 for this column range. This remains a bounded audit,
+not complete-map coverage or independent review.
