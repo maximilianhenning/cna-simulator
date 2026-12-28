@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 
 test('map terrain: verified pilot records are well-formed and sourced', () => {
-  assert.equal(MAP_TERRAIN_VERIFIED.length, 2805);
+  assert.equal(MAP_TERRAIN_VERIFIED.length, 2815);
   assert.deepEqual(findMapTerrainDataIssues(), []);
   const pageBySection: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5 };
   for (const record of MAP_TERRAIN_VERIFIED) {
@@ -18,7 +18,7 @@ test('map terrain: verified pilot records are well-formed and sourced', () => {
     const expectedPage = pageBySection[section];
     assert.ok(expectedPage !== undefined, `no page mapping for section ${section}`);
     assert.equal(record.source.pdfPage, expectedPage, record.hexId);
-    assert.ok(['2026-12-25', '2026-12-26', '2026-12-27'].includes(record.verifiedAt), record.hexId);
+    assert.ok(['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28'].includes(record.verifiedAt), record.hexId);
     assert.ok(
       ['visual-contact-sheet', 'visual-tile', 'classifier-auto-accept'].includes(record.verification),
       record.hexId,
@@ -31,12 +31,13 @@ test('map terrain: base terrain counts match pilot + classifier-auto-accept sets
   for (const record of MAP_TERRAIN_VERIFIED) {
     byBase.set(record.base, (byBase.get(record.base) ?? 0) + 1);
   }
-  assert.equal(byBase.get('desert'), 446);
-  assert.equal(byBase.get('clear'), 1806);
+  assert.equal(byBase.get('desert'), 447);
+  assert.equal(byBase.get('clear'), 1809);
   assert.equal(byBase.get('salt-marsh'), 33);
-  assert.equal(byBase.get('rough'), 31);
-  assert.equal(byBase.get('coast'), 19);
+  assert.equal(byBase.get('rough'), 34);
+  assert.equal(byBase.get('coast'), 21);
   assert.equal(byBase.get('sea'), 470);
+  assert.equal(byBase.get('gravel'), 1);
 });
 
 test('map terrain: verification method breakdown', () => {
@@ -45,7 +46,7 @@ test('map terrain: verification method breakdown', () => {
     byMethod.set(record.verification, (byMethod.get(record.verification) ?? 0) + 1);
   }
   const visual = (byMethod.get('visual-contact-sheet') ?? 0) + (byMethod.get('visual-tile') ?? 0);
-  assert.equal(visual, 344);
+  assert.equal(visual, 354);
   assert.equal(byMethod.get('classifier-auto-accept'), 2461);
 });
 
