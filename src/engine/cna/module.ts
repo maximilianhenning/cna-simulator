@@ -52,6 +52,7 @@ import {
   BREAKING_OFF_RULE_IDS,
   ensureSegmentBreakingOffState,
   evaluateBreakOffForMove,
+  expireEngagedMarkersAtOperationStageEnd,
   markSegmentBreakOffPaid,
   markTruckDetachmentPaid,
   truckAttachmentBreakOffCp,
@@ -886,7 +887,7 @@ export class CnaModule implements RulesModule<CNAState> {
     if (operationStage === undefined) {
       throw new StateInvariantError(`unknown stage instance '${nextStageId}'`);
     }
-    const boundaryState: CNAState = OPERATIONS_STAGE_IDS.has(nextStageId)
+    let boundaryState: CNAState = OPERATIONS_STAGE_IDS.has(nextStageId)
       ? {
           ...state,
           operationStage,
@@ -894,6 +895,27 @@ export class CnaModule implements RulesModule<CNAState> {
           flags: { landSupportMissionsAssigned: false, combatOccurredThisOperationStage: false },
         }
       : { ...state, operationStage };
+    // S1 15.81 (PDF 24; cross-referenced from 8.61 on PDF 15): Engaged
+    // markers are removed at the end of the Operations Stage. The cursor still
+    // names the ENDING stage here, so when that stage is an Operations Stage
+    // its Engaged markers expire now, before the 6.16 entry rollover of the
+    // next stage is applied (expiry belongs to the ending stage).
+    if (OPERATIONS_STAGE_IDS.has(state.cursor.stageInstanceId)) {
+      const endingOperationStageKey = `${state.turn}:${state.cursor.stageInstanceId}`;
+      const expiry = expireEngagedMarkersAtOperationStageEnd(boundaryState, endingOperationStageKey, record => {
+        context.emit(BREAKING_OFF_RULE_IDS.engagedExpiry, 'break-off.engaged-expired', {
+          enteringStageId: nextStageId,
+          operationStageKey: record.operationStageKey,
+          unitId: record.unitId,
+          markerId: record.markerId,
+          hexId: record.hexId,
+          enemyUnitId: record.enemyUnitId,
+          segmentKey: record.segmentKey,
+          paid: record.paid,
+        });
+      });
+      boundaryState = expiry.state;
+    }
     // S1 6.16 + 6.24.1: idle reorganization is evaluated and expended CP
     // resets on entry to each Operations Stage (no-op for other stages).
     const rollover = applyOperationStageEntryRollover(boundaryState, nextStageId);
