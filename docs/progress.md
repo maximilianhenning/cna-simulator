@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,804 hexes total: **343 visually verified** + **2,461 classifier-auto-accept**
+2,822 hexes total: **363 visually verified** + **2,459 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -52,12 +52,12 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
+| A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
 | C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,804** | **343** | **2,461** | **5,017** | **12** |
+| **Total** | **7,821** | **2,822** | **363** | **2,459** | **4,999** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -417,7 +417,7 @@ cells + 12 referenced outside-range hexes); final printed totals remain unknown.
 ---
 
 
-Last updated: 2026-12-28 (issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85).
+Last updated: 2026-12-28 (issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85).
 
 ## Status semantics
 
@@ -441,12 +441,12 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1,520 | 412 | 0 | 412 | 1,108 | 1 |
+| A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
 | B | 1,608 | 537 | 20 | 517 | 1,071 | 10 |
 | C | 1,939 | 1,111 | 279 | 832 | 828 | 1 |
 | D | 1,326 | 244 | 20 | 224 | 1,082 | 0 |
 | E | 1,428 | 500 | 24 | 476 | 928 | 0 |
-| **Total** | **7,821** | **2,804** | **343** | **2,461** | **5,017** | **12** |
+| **Total** | **7,821** | **2,822** | **363** | **2,459** | **4,999** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -489,6 +489,32 @@ The second pass used the full 20-read budget: eight clean pilot reviews, `C4507`
 | `C4108` | Direct key comparison supports track only; unfinished-road record removed; base fill and green-band classification remain open |
 
 No new base records were committed for coastal `C4807`, `C4321`, or `C4021`; target boundaries and symbol ownership remain insufficiently certain.
+
+### Issue #95 Map A base-terrain visual batch 2, columns 11–20 (2026-12-28)
+
+Twenty Map A hexes in columns 11–20 were verified with high-zoom contextual
+crops from the S6.10 PDF 1 Map A render (150 DPI, 90° CW rotation; lattice
+`cell_position(col,row) = (81.4*col+51, 93.75*row + (-69 if col even else -22.125))`),
+each read against the printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 188),
+using 10 image reads (contextual crops e1–e10). All 20 records are committed in
+`src/scenario/map-terrain/section-a.ts` with `verification: 'visual-tile'`,
+`verifiedAt: '2026-12-28'`, source S6.10 pdfPage 1. Results:
+
+- **rough (8):** `A1212`, `A1213`, `A1214`, `A1312`, `A1313`, `A1216`, `A1821`, `A1923`
+  (brown/olive fill with cream patches, no yellow salt-marsh channels).
+- **clear (6):** `A1217`, `A1416`, `A1419`, `A1420`, `A1907`, `A2010` (plain
+  cream; printed text, blue dots, wadi bands, and tracks are overlays, not terrain).
+- **gravel (2):** `A1609`, `A1611` (pebble-circle stipple on cream = Rock/Gravel).
+- **coast (3):** `A1914`, `A2012`, `A2014` (wavy blue/cream split, water side north).
+- **sea (1):** `A2017` (solid light blue).
+
+Classifier corrections: salt-marsh predictions corrected to rough (`A1212`,
+`A1213`, `A1214`, `A1312`, `A1313`) and to clear (`A1217`, `A1416`, `A1419`,
+`A1420`, `A1907`, `A2010`); salt-marsh corrected to coast (`A2014`) and to sea
+(`A2017`); rough corrected to gravel (`A1609`, `A1611`); rough confirmed
+(`A1216`, `A1821`, `A1923`); coast confirmed (`A1914`, `A2012`). `A1216` and
+`A1217` replace earlier clear classifier-auto-accept records in place, so the
+net record count grows by 18 (412 → 430 Map A records; 2,804 → 2,822 total).
 
 ### Issue #96 Map C location-symbol pass (2026-12-28)
 
