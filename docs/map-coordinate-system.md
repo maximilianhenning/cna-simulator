@@ -79,8 +79,8 @@ Implementation: `src/scenario/map-grid.ts` (`parseHexId`, `formatHexId`,
   airfields/deployment hexes from Cases 60.31/60.5 are also absent. Do not treat the
   table as complete map content.
 - Full per-hex transcription of all five maps remains outstanding (Phase 1
-  bulk work). As of 2026-12-28 the deterministic working manifest contains 7,821
-  provisional hex IDs and 2,884 base-terrain records (448 visual, 2,436 classifier
+  bulk work). As of 2026-12-27 the deterministic working manifest contains 7,821
+  provisional hex IDs and 2,804 base-terrain records (343 visual, 2,461 classifier
   candidates), plus a second-pass layered Map C feature pilot. Current coverage, open
   evidence issues, and completion gates are in [progress.md](progress.md).
 
@@ -424,33 +424,35 @@ Clear (the rail belongs to `C2721`); `C2733` is Clear (the channels belong to
 post-batch rerank leaves no remaining rough/salt-marsh candidates in columns
 26–35, completing batch 2/2 for this column range. This remains a bounded audit,
 not complete-map coverage or independent review.
-## Contextual candidate audit — Map C columns 36–43, batch 1 (2026-12-28)
 
-Issue #13 selected the 20 lowest-ratio remaining unverified rough/salt-marsh
-predictions in columns 36–43 (excluding already visually verified hexes and
-the earlier columns 06–35 batch selections), under the at-most-20 cap. Each
-candidate was read from S6.10 PDF 3 contextual crops at ±160 px and 3× upscale
-against the printed TERRAIN KEY on S6.10 PDF 1.
+## Contextual candidate audit — Map B rough/salt-marsh batch 1 (2026-12-28)
+
+Issue #23 selected the 20 lowest-ratio remaining unverified rough/salt-marsh
+predictions on Map B after the Map E reference work, excluding all previously
+visually verified hexes and earlier batches, under the at-most-20 cap. Each
+candidate was read from S6.10 PDF 2 contextual crops at ±160 px and 3× upscale
+(working frame: Map B page rendered at 150 DPI, rotated 90° CW; lattice
+`x = 80.89*col + 124.2`, `y = 94.24*row − 11.3` even col / `−58.7` odd col)
+against the printed TERRAIN KEY on S6.10 PDF 1 (duplicate S1 PDF 189); `B6032`
+and `B4303` were additionally resolved with wider ±340 px / color-block reads.
 
 | Classifier prediction | Visual result | Hex IDs |
 | --- | --- | --- |
-| Salt Marsh | Clear | `C3604`, `C3615`, `C3705`, `C3716`, `C3804`, `C3905`, `C4203`, `C4307` |
-| Rough | Clear | `C4005` |
-| Salt Marsh | Salt Marsh | `C3902` |
-| Rough | Rough | `C3606`, `C3730`, `C3807`, `C3828`, `C3832`, `C4107`, `C4206` |
-| Rough | Desert | `C3624`, `C3831`, `C4007` |
+| Rough | Clear | `B1313`, `B1509`, `B1520`, `B1528`, `B2329`, `B2608`, `B2612`, `B2819`, `B2922`, `B3017`, `B3018`, `B3125`, `B3227`, `B3615` |
+| Salt Marsh | Clear | `B2423`, `B3031`, `B3219` |
+| Rough | Rough | `B4221`, `B4303` |
+| Rough | Sea | `B6032` |
 
-One salt-marsh hex was confirmed (`C3902`). Eight classifier-auto-accept Clear
-records were upgraded in place (`C3604`, `C3615`, `C3705`, `C3716`, `C3804`,
-`C3905`, `C4203`, `C4307`) and twelve previously unrecorded hexes were added, all
-with `verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, and the S6.10 PDF 3
-source; no new auto-accept records or threshold changes were made. `C3624` and
-`C4007` were resolved as Desert per the verified-Desert profile of `C3628`
-(solid khaki fill; the dark band on `C3624`'s west hexside is an escarpment
-hexside line and green pixels are neighboring-hex bleed, neither being base
-terrain); `C3831` shows the Desert key symbol's solid khaki fill; `C3730`'s
-dark band belongs to `C3729`. A post-batch rerank leaves the next bounded batch
-(batch 2/2 for this column range) as `C3702`, `C3707`, `C3801`, `C3802`, `C3903`,
-`C3906`, `C3908`, `C4004`, `C4305`; regenerate the post-merge classifier output
-before reading them. This remains a bounded audit, not complete-map coverage or
-independent review.
+All 20 hexes were previously unrecorded, so all 20 were added with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-28'`, and the S6.10 PDF 2
+source in `src/scenario/map-terrain/section-b.ts`; no classifier-auto-accept
+records were added or upgraded and no thresholds changed. Edge contamination
+was the dominant false-positive mode: green wadi bands, tracks, and yellow
+salt-marsh channels belong to neighboring hexes (`B3126`, `B3318`/`B3418`,
+`B2720`/`B2820`) or are overlays on plain cream. `B4221` shares its brown/olive
+Rough fill with neighbors 4121/4122/4222/4123; `B6032` sits in solid light-blue
+sea west of the col-58 coast under the Map B title/compass area. 18 of 20
+classifier predictions were corrected. This remains a bounded audit, not
+complete-map coverage or independent review; 270 unrecorded rough/salt-marsh
+candidates remain on Map B, with the next bounded 20-candidate queue recorded in
+[progress.md](progress.md).
