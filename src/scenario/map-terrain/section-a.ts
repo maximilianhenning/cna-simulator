@@ -1,8 +1,33 @@
 import { deepFreeze } from '../../engine/json.js';
+import type { SourceReference } from '../campaign.js';
 import type { HexTerrainRecord } from './types.js';
-import { classifierAccepted } from './types.js';
+import { verified, classifierAccepted } from './types.js';
+
+const MAP_A_SOURCE: SourceReference = {
+  sourceId: 'S6.10',
+  pdfPage: 1,
+  reference: 'Map A hex terrain read visually against the TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 188)',
+};
 
 export const MAP_TERRAIN_A: readonly HexTerrainRecord[] = deepFreeze([
+  verified({ hexId: 'A1110', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive hex with cream patches' }),
+  verified({ hexId: 'A1114', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive hex with cream patches' }),
+  verified({ hexId: 'A1120', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive hex with cream patches' }),
+  verified({ hexId: 'A1210', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive hex with cream patches' }),
+  verified({ hexId: 'A1220', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive hex with cream patches' }),
+  verified({ hexId: 'A1224', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: plain cream; brown band on north edge is ridge hexside, not base' }),
+  verified({ hexId: 'A1311', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive hex with cream patches' }),
+  verified({ hexId: 'A1320', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive hex with cream patches' }),
+  verified({ hexId: 'A1324', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: plain cream; brown band on north edge is ridge hexside, not base' }),
+  verified({ hexId: 'A1410', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: golden yellow hex with darker orange patches' }),
+  verified({ hexId: 'A1420', base: 'rough', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: brown/olive hex with cream patches' }),
+  verified({ hexId: 'A1510', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: golden yellow hex with darker orange patches' }),
+  verified({ hexId: 'A1520', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: golden yellow hex with darker orange patches' }),
+  verified({ hexId: 'A1524', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: golden yellow hex with darker orange patches' }),
+  verified({ hexId: 'A1610', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: plain cream' }),
+  verified({ hexId: 'A1620', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: golden yellow hex with darker orange patches' }),
+  verified({ hexId: 'A1710', base: 'desert', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: golden yellow hex with darker orange patches' }),
+  verified({ hexId: 'A1820', base: 'clear', verification: 'visual-tile', verifiedAt: '2026-12-28', source: MAP_A_SOURCE, notes: 'high-zoom contextual read: plain cream' }),
   classifierAccepted('A0626', 'desert', 6.6),
   classifierAccepted('A0727', 'desert', 8.8),
   classifierAccepted('A0728', 'desert', 5.7),
