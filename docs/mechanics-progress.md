@@ -12,6 +12,7 @@ After issue #30 review resolution: 299/299 Node tests + 33/33 script tests, type
 After issue #31 checkpoint: 317/317 Node tests + 33/33 script tests, typecheck clean; PR #84 CI passed.
 After issue #31 review checkpoint: 319/319 Node tests + 33/33 script tests, typecheck and build clean; final policy validation remains blocked only by the unapproved test path.
 After issue #31 SI-016/scope cleanup: 318/318 Node tests + 33/33 script tests, typecheck and build clean; final worker validator passed all 9 changed paths; fresh CI is tracked in PR #84.
+After issue #89 (S1 15.81 Operations Stage Engaged-marker expiry, split from #31): 341/341 Node tests + 33/33 script tests, typecheck and build clean (working tree, uncommitted).
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -427,6 +428,22 @@ What is now engine-integrated (code + tests + coverage entries):
     `test/mechanics/movement-cycle.test.ts` update and adds chart 6.3/PDF 96;
     PDF 24 is deliberately excluded. PR #84 links issue #89 and remains a draft;
     final worker validation passed and fresh CI is tracked there.
+25. **Operations Stage Engaged-marker expiry implemented under #89 (2026-12-28,
+    issue #89):** S1 PDF 24 case 15.81 ("Engaged markers are removed at the end
+    of the Operations Stage") and the S1 PDF 15 case 8.61 cross-reference were
+    visually re-verified against the page images; the timing is unambiguous, so
+    no needs-human issue was opened. `expireEngagedMarkersAtOperationStageEnd`
+    (`src/engine/cna/breaking-off.ts`, rule ID `cna.15.81`) removes exactly the
+    Engaged markers whose `operationStageKey` equals the ending Operations
+    Stage, preserves per-unit marker order and Contact markers, returns the same
+    state reference when nothing expires, emits one `break-off.engaged-expired`
+    event per expired marker, and fails loudly
+    (`StateInvariantError`) on an Engaged marker keyed to a different stage or
+    on an empty ending key. `applyStageBoundary` in `src/engine/cna/module.ts`
+    calls it only when the ending stage is an Operations Stage, before the 6.16
+    entry rollover. Serializable state, deterministic events, and the shared
+    legal-action generator/validator are unchanged; #31's case 8.6 scope is
+    untouched.
 
 ## Blocked on missing canonical data (exact names)
 
@@ -469,7 +486,15 @@ by walking the full canonical path.
    blocked by #31; follow-ups #72/#73/#74 remain blocked as recorded. For #32,
    preserve pending-reaction state + non-phasing actor actions, waive break-off
    CP under 8.52, and enforce the 8.53d prohibition for units in combat or
-   Engaged; 8.53b/8.54 still need classification data.
+   Engaged; 8.53b/8.54 still need classification data. Update 2026-12-28:
+   #31 is merged, and [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89)
+   (S1 15.81 Operations Stage Engaged-marker expiry) is now implemented in the
+   working tree — `expireEngagedMarkersAtOperationStageEnd` in
+   `src/engine/cna/breaking-off.ts` plus `applyStageBoundary` wiring in
+   `src/engine/cna/module.ts`, 6 tests in
+   `test/mechanics/engaged-expiry.test.ts`, case-level coverage row and
+   decision 25 above; 341/341 Node + 33/33 script tests, typecheck, and
+   build pass; changes left uncommitted for the orchestrator to collect.
 2. **Counter characteristics transcription** (unit-class data) to convert
    the loud 'counter-characteristics' failures (8.32/8.44/8.45 prohibitions,
    10.15 ZOC threshold, 10.26 negation) into evaluable checks, and the
