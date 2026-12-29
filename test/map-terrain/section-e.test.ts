@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { MAP_TERRAIN_VERIFIED } from '../../src/index.js';
+import {
+  findHexTerrain,
+  MAP_TERRAIN_VERIFIED,
+} from '../../src/index.js';
 
 const SECTION = 'E';
 const PDF_PAGE = 5;
@@ -11,5 +14,23 @@ test(`map terrain section ${SECTION}: records use correct source page`, () => {
   assert.ok(records.length > 0, `no records found for section ${SECTION}`);
   for (const record of records) {
     assert.equal(record.source.pdfPage, PDF_PAGE, record.hexId);
+  }
+});
+
+test('map terrain: Map E clear/desert batch 1 (issue #18, 2026-12-29) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    E0228: 'clear',
+    E0521: 'clear',
+    E1521: 'clear',
+    E1528: 'clear',
+    E3014: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 5, hexId);
   }
 });
