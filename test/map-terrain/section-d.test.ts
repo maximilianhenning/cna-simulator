@@ -49,3 +49,36 @@ test('map terrain: Map D rough/coast batch 1 (issue #26, 2026-12-28) matches con
     assert.equal(record?.source.pdfPage, 4, hexId);
   }
 });
+
+test('map terrain: Map D rough/coast batch 2 (issue #27, 2026-12-29) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    D1313: 'clear',
+    D2014: 'clear',
+    D0313: 'clear',
+    D1509: 'clear',
+    D5513: 'clear',
+    D5530: 'clear',
+    D3923: 'sea',
+    D3924: 'sea',
+    D3925: 'sea',
+    D3926: 'sea',
+    D4027: 'sea',
+    D4028: 'sea',
+    D4130: 'sea',
+    D4123: 'sea',
+    D4221: 'sea',
+    D3831: 'sea',
+    D4131: 'coast',
+    D2928: 'rough',
+    D3516: 'rough',
+    D2809: 'rough',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 4, hexId);
+  }
+});
