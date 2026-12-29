@@ -121,7 +121,7 @@ Results on 2026-12-25 (S6.10 scans, 90° clockwise rotation):
 | A | 1× | 21 | 0 | 1.9 px | scan yields almost no readable grid labels; visual transcription required |
 | B | 1× | 24 | 20 | 1.8 px | sparse but clean |
 | C | 1× | 909 | 883 | 2.5 px | columns 2–58, rows 1–34 |
-| D | 2× | 634 | 600 | 7.3 px | 2× upscale required for readable labels |
+| D | 2× | 735 | 697 | 2.54 px | 2× upscale required for readable labels; 2026-12-29 re-fit (issue #28), lattice cols 1–42 × rows 1–34 = 1,428 printed hexes |
 | E | 1× | 560 | 540 | 2.1 px | columns 1–42, rows 1–34 |
 
 All four readable maps show **rows 1–34** (east–west extent ≈34 hexes), independently
@@ -526,41 +526,45 @@ complete-map coverage or independent review; 250 unrecorded rough/salt-marsh
 candidates remain on Map B, with the next bounded 20-candidate queue recorded in
 [progress.md](progress.md).
 
-## Contextual candidate audit — Map B desert/clear batch (2026-12-29)
+## Contextual candidate audit — Map D desert/salt-marsh batch (issue #28, 2026-12-29)
 
-Issue #25 selected the 20 lowest-ratio remaining unverified desert/clear
-predictions on Map B after the #23/#24 rough/salt-marsh batches merged,
-excluding all previously visually verified hexes and earlier batches, under
-the at-most-20 cap; classifier thresholds were not changed. Each candidate
-was read from S6.10 PDF 2 contextual crops at ±160 px and 3× upscale (working
-frame: Map B page rendered at 150 DPI, rotated 90° CW; lattice
-`x = 80.89*col + 124.2`, `y = 94.24*row − 11.3` even col / `−58.7` odd col)
-against the printed TERRAIN KEY on S6.10 PDF 1 (duplicate S1 PDF 189).
+Issue #28 selected up to 20 lowest-ratio remaining unverified **desert and
+salt-marsh** predictions on Map D after the #26/#27 rough/coast batches,
+excluding all previously visually verified hexes and earlier batches, under the
+at-most-20 cap. Each candidate was read from S6.10 PDF 4 contextual crops at
+±160 px and 3× upscale (working frame: Map D page rendered at 150 DPI, rotated
+90° CW, 2× upscale; 2026-12-29 re-fit lattice
+`x = 162.0997*col + 236.17`, `y = 188.0356*row − 58.21` even col / `−152.75` odd
+col, cols 1–42 × rows 1–34 = 1,428 printed hexes) against the printed TERRAIN
+KEY on S6.10 PDF 1 (duplicate S1 PDF 191).
 
-| Classifier prediction (ratio) | Visual result | Hex IDs |
+| Classifier prediction | Visual result | Hex IDs |
 | --- | --- | --- |
-| Clear (.427/.700/.716/.793) | Clear | `B1233`, `B4233`, `B2320`, `B4026` |
-| Desert (.572/.602/.608/.643/.742/.743/.776/.792/.792) | Desert | `B6020`, `B5104`, `B6021`, `B5310`, `B5004`, `B5722`, `B6016`, `B5005`, `B5707` |
-| Clear (.663/.696/.723) | Desert | `B5626`, `B5203`, `B4906` |
-| Desert (.485/.637/.697) | Sea | `B6005`, `B5830`, `B5906` |
-| Clear (.531) | Rough | `B1232` |
+| Salt Marsh | Clear | `D1904`, `D2010`, `D2733`, `D1913`, `D2004`, `D2013` |
+| Salt Marsh | Rough | `D3705`, `D2317`, `D2117` |
+| Salt Marsh | Salt Marsh | `D0820` |
+| Desert | Clear | `D0229`, `D0230`, `D0909`, `D2922`, `D0804`, `D0228`, `D0526`, `D0802` |
+| Desert | Salt Marsh | `D0430` |
+| Desert | Desert (in-place upgrade) | `D0220` |
 
-All 20 hexes were previously unrecorded, so all 20 were added with
-`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, and the S6.10 PDF 2
-source in `src/scenario/map-terrain/section-b.ts`; no classifier-auto-accept
-records were added or upgraded and no thresholds changed. Edge contamination
-remained the dominant false-positive mode in both directions: gold/olive
-blobs at hex edges belong to neighboring hexes (`B1233` top edge = `B1232`
-Rough, `B4233` top, `B4026` upper-right), while three plain-cream predictions
-were actually solid desert fields (`B5626`, `B5203`, `B4906` — the latter two
-inside desert neighbor fields) and three desert predictions were solid
-light-blue sea (`B6005`, `B5830`, `B5906`, the latter a coast hex). Nine
-candidates were skipped unrecorded: `B6028` (Derna Holding Box panel),
-`B6027` (coast/holding-box half sea half cream), `B6332`/`B6334`/`B6335`/
-`B6310`/`B6317`/`B6333` (east margin col 61–63 off-map/coast splits), and
-`B4808` (scattered speckle, no coherent blob, ambiguous after multiple
-reads). 7 of 20 classifier predictions were corrected. This remains a
-bounded audit, not complete-map coverage or independent review; 1,568
-unrecorded desert/clear candidates remain on Map B (1,529 inland col ≤ 60,
-39 margin col 61–63), with the next bounded 20-candidate inland queue
-recorded in [progress.md](progress.md).
+19 hexes were previously unrecorded and were added with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, and the S6.10 PDF 4
+source in `src/scenario/map-terrain/section-d.ts`; `D0220` was upgraded in place
+from classifier-auto-accept to visual-tile. No thresholds changed and no new
+auto-accepts were added. Class tallies: 14 clear, 2 salt-marsh (`D0820`,
+`D0430`), 1 desert (`D0220`), 3 rough (`D3705`, `D2317`, `D2117` — recorded
+truthfully although outside the desert/salt-marsh class scope of this task).
+18 of 20 classifier predictions were corrected; several salt-marsh predictions
+carried degenerate negative ratios (e.g. `D3705` at −4.1e7) caused by pale
+reference pixels, and the visual reads resolved them. Pixel calibration anchors
+from previously verified hexes: rough = olive mottle ~21–59% of hex pixels;
+salt-marsh = cream with branching yellow channels ~20–53% yellow plus desert-gold
+specks with olive ≤10%; clear = plain cream ≥80% with only border/label ink.
+Edge contamination remained the dominant false-positive mode: isolated
+olive/yellow/green marks in otherwise cream hexes belong to neighboring
+verified rough/salt-marsh hexes or are hexside symbols, not terrain. This remains
+a bounded audit, not complete-map coverage or independent review; the next
+bounded queue (desert `D0333`, `D0119`, `D1921`, `D0610`, `D0422`, `D1818`,
+`D2109`, `D1607`, `D1205`; salt-marsh `D2324`, `D2320`; plus the desert 2.0–3.0
+ratio band, 189 candidates below ratio 3.0) is recorded in the PR body and
+[progress.md](progress.md).
