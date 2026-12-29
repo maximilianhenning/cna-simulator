@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-3,073 hexes total: **659 visually verified** + **2,414 classifier-auto-accept**
+3,090 hexes total: **676 visually verified** + **2,414 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -56,8 +56,8 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | B | 1,608 | 618 | 101 | 517 | 990 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
-| E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **3,073** | **659** | **2,414** | **4,748** | **12** |
+| E | 1,428 | 534 | 58 | 476 | 894 | 0 |
+| **Total** | **7,821** | **3,090** | **676** | **2,414** | **4,731** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -607,8 +607,8 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | B | 1,608 | 618 | 101 | 517 | 990 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
-| E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **3,073** | **659** | **2,414** | **4,748** | **12** |
+| E | 1,428 | 534 | 58 | 476 | 894 | 0 |
+| **Total** | **7,821** | **3,090** | **676** | **2,414** | **4,731** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -829,6 +829,56 @@ auto-accepts. Next bounded batch (not yet processed): desert `D0333`, `D0119`,
 `D1921`, `D0610`, `D0422`, `D1818`, `D2109`, `D1607`, `D1205`; salt-marsh
 `D2324`, `D2320`; plus the desert 2.0–3.0 ratio band (189 candidates with ratio
 < 3.0).
+
+### Issue #18 Map E clear/desert visual batch 1 (17 reads, 2026-12-29)
+
+Twenty remaining Map E clear/desert classifier candidates (lowest ratios first;
+all previously verified hexes, earlier batches, and city/holding-box hexes
+`E3815`, `E3613`, `E3714`, `E1730`, `E1829`, `E1830`, `E1930`, `E1931`, `E1430`,
+`E4019` excluded) were verified with high-zoom contextual crops (±160 px at 3×
+upscale) from the S6.10 PDF 5 Map E page (`docs/sources/pages/page-192.jpg`,
+150 DPI, 90° CW working rotation; lattice `x = 80.9*col + 146`,
+`y = 94.0*row + 14 (even col) / −29 (odd col)`, cols 1–42 × rows 1–34), each
+read against the printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 192). The 17
+recorded hexes are in `src/scenario/map-terrain/section-e.ts` with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, source S6.10 pdfPage 5.
+Results:
+
+- **desert (17):** `E0419` (.297), `E0319` (.465), `E1909` (.465), `E1808`
+  (.519), `E1709` (.685), `E0627` (.694), `E0325` (.714), `E0527` (.718),
+  `E0425` (.727), `E0219` (.740), `E1706` (.759), `E0225` (.765), `E1606`
+  (.792), `E0125` (.800), `E0802` (.802), `E1507` (.802), `E1912` (.820) — all
+  show the mottled saturated golden-yellow fill with pale patches matching the
+  TERRAIN KEY Desert symbol (key RGB ≈ (223,181,43)); interior pixel sampling
+  shows DESERT + paleyellow dominance with no sea/cream dominance, consistent
+  with the known-verified desert hexes `E1505`/`E0701`/`E0326`/`E0118`/`E2318`.
+  All 17 agree with the classifier desert prediction (ratios in parentheses).
+
+Skipped as out of scope (classifier corrections noted, not recorded): `E4128`
+(predicted clear .559; wavy blue inlet, sea neighbors `E4127`/`E4227`, rail
+line = coast), `E3214` (predicted clear .664; olive-dominant delta-like fill),
+`E1229` (predicted clear .758; ~0.60 paleyellow + 0.25–0.33 olive with only
+~0.002 saturated DESERT = olive-dominant delta-like; future delta-batch
+candidate).
+
+Anomaly note only (existing records left unchanged): `E2612` is recorded clear
+but the region samples solid desert; `E3125` is recorded desert but samples
+olive 0.76 + sea 0.16; `E2219` is recorded salt-marsh but samples desert/olive.
+
+17 new visual records, so Map E records grow 517 → 534 (visual 41 → 58,
+classifier 476 unchanged; missing 911 → 894; totals 3,073 → 3,090 base,
+659 → 676 visual, 2,414 classifier unchanged, 4,748 → 4,731 missing). Focused
+test coverage in `test/map-terrain/section-e.test.ts` and
+`test/map-terrain/shared.test.ts`. No classifier thresholds changed; no new
+auto-accepts; no cross-map transfer of Map E clear predictions. Next bounded
+batch (740 clear/desert candidates remain unverified; first 20 by ascending
+ratio, not yet processed): `E1901` desert (.822), `E2125` clear (.828),
+`E3710` clear (.844), `E1715` desert (.859), `E0607` desert (.865), `E0707`
+desert (.872), `E1204` desert (.891), `E2113` desert (.914), `E0907` desert
+(.919), `E1006` desert (.936), `E0902` desert (.941), `E1701` desert (.959),
+`E2507` clear (.959), `E1032` clear (.966), `E1325` clear (.972), `E1305`
+desert (.974), `E0511` clear (.979), `E0812` clear (.982), `E2520` clear
+(.985), `E1501` desert (.991).
 
 ### Issue #97 Map C surface-connectivity pass (2026-12-28)
 
