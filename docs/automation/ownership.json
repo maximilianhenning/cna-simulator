@@ -38,7 +38,12 @@
     "src/scenario/map-terrain/section-b.ts",
     "src/scenario/map-terrain/section-c.ts",
     "src/scenario/map-terrain/section-d.ts",
-    "src/scenario/map-terrain/section-e.ts"
+    "src/scenario/map-terrain/section-e.ts",
+    "test/map-terrain/section-a.test.ts",
+    "test/map-terrain/section-b.test.ts",
+    "test/map-terrain/section-c.test.ts",
+    "test/map-terrain/section-d.test.ts",
+    "test/map-terrain/section-e.test.ts"
   ],
   "map-section-a": [
     "src/scenario/map-terrain/section-a.ts",
