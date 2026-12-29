@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-29 (base commit `e00dae8`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2). This file is the resume point for any
+Last updated: 2026-12-29 (base commit `e00dae8`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2; issue #16, Map C columns 47–49 Tobruk coast batch, 20 reads). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 `docs/map-coordinate-system.md`, and `docs/progress.md`. Update it at every commit.
 
@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,941 hexes total: **508 visually verified** + **2,433 classifier-auto-accept**
+3,042 hexes total: **628 visually verified** + **2,414 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -53,11 +53,11 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 618 | 101 | 517 | 990 | 10 |
-| C | 1,939 | 1,163 | 357 | 806 | 776 | 1 |
+| B | 1,608 | 607 | 90 | 517 | 1,001 | 10 |
+| C | 1,939 | 1,188 | 397 | 791 | 751 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **3,028** | **599** | **2,429** | **4,793** | **12** |
+| **Total** | **7,821** | **3,042** | **628** | **2,414** | **4,779** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -272,6 +272,38 @@ rough/salt-marsh candidates in columns 36–43 as the next bounded batch:
 `C3623`, `C4004`, `C3903`, `C4305`, `C4006`, `C3707`, `C3610`, `C3728`,
 `C4106`, `C3802`, `C3713`, `C3801` (recorded in the PR body; not part of this
 task).
+
+### Columns 47–49 Tobruk coast batch (20 reads, 2026-12-29)
+
+Issue #16 selected the 20 lowest-ratio / most ambiguous remaining unverified
+coast/sea and adjacent non-sea candidates in Map C columns 47–49 (excluding
+already visually verified hexes, earlier batches, and the issue-#15 columns
+44–46 batch), under the at-most-20 cap. Reads used S6.10 PDF 3 contextual
+crops at ±160 px and 3× upscale against the printed TERRAIN KEY on S6.10 PDF 1,
+with per-hex pixel statistics confirming each fill against the key colors.
+Holding-box and chart/weather inset hexes were transcribed explicitly rather
+than auto-accepted.
+
+- Coast → Sea (4): `C4722`, `C4725`, `C4726`, `C4727`. `C4725`, `C4726`, and
+  `C4727` carry the Tobruk Holding Box cream inset over sea; the inset is an
+  overlay and the base is sea.
+- Sea → Sea confirmed (9): `C4728`, `C4729` (Holding Box insets),
+  `C4731` (MAP C / WEATHER box inset over sea), `C4732`, `C4828` (chart-table
+  `[37.42]` inset over sea), `C4829`, `C4920`, `C4921` (degenerate ratio
+  −0.196), `C4929`.
+- Rough → Rough confirmed (5): `C4703`, `C4707`, `C4709`, `C4712`, `C4713`
+  (degenerate ratio −0.182); dense dark stipple mottle matches the Rough key
+  symbol, not the much lighter clear fill.
+- Coast → Clear (2): `C4904`, `C4905`; the gray escarpment band across these
+  hexes is an overlay on clear land.
+
+Six classifier coast predictions were corrected (four to sea — `C4722`,
+`C4725`, `C4726`, `C4727` — and two to clear — `C4904`, `C4905`).
+All 20 hexes were added with `verification: 'visual-tile'`,
+`verifiedAt: '2026-12-29'`, and the S6.10 PDF 3 source; no new auto-accept
+records or threshold changes were made. A post-batch rerank leaves 59 remaining
+unselected candidates in columns 47–49 as the next bounded batch (recorded in
+the PR body; not part of this task).
 
 ### Historical visual-count notes (superseded by the manifest above)
 
@@ -530,11 +562,11 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 618 | 101 | 517 | 990 | 10 |
-| C | 1,939 | 1,163 | 357 | 806 | 776 | 1 |
+| B | 1,608 | 607 | 90 | 517 | 1,001 | 10 |
+| C | 1,939 | 1,188 | 397 | 791 | 751 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **3,028** | **599** | **2,429** | **4,793** | **12** |
+| **Total** | **7,821** | **3,042** | **628** | **2,414** | **4,779** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -714,43 +746,6 @@ no new auto-accepts. Next bounded batch (20 candidates, not yet processed):
 `B4411` (.854), `B4121` (.855), `B1902` (.858), `B3210` (.877), `B4310`
 (.888), `B4333` (.916), `B2934` salt-marsh (.929), `B2115` (.934), `B6227`
 (.938), `B3629` (.940), `B2033` (.942).
-
-### Issue #144 Map B rare-class/low-confidence candidate batch 3 (11 reads, 2026-12-29)
-
-Eleven previously unrecorded Map B classifier candidates (of 48 ranked
-candidates from `hash-hex-tiles.py --section B --classify-all`; 13 were already
-recorded and dropped) were verified with high-zoom contextual crops (±160 px
-at 3× upscale) from the S6.10 PDF 2 Map B render (150 DPI, 90° CW rotation;
-lattice `x = 80.89*col + 124.2`, `y = 94.24*row − 11.3 (even col) / −58.7
-(odd col)`), each read against the printed TERRAIN KEY (S6.10 PDF 1;
-duplicate S1 PDF 189). All 11 records are in
-`src/scenario/map-terrain/section-b.ts` with `verification: 'visual-tile'`,
-`verifiedAt: '2026-12-29'`, source S6.10 pdfPage 2. Results:
-
-- **desert (2, classifier rough corrected):** `B4301`, `B4101` (solid golden
-  yellow fill = TERRAIN KEY Desert; track overlay only on `B4301`).
-- **salt-marsh (1, classifier confirmed):** `B3003` (cream with branching yellow
-  channels = TERRAIN KEY Salt Marsh; brown ring along the hex edges is a
-  ridge/escarpment overlay, not base terrain).
-- **clear (8, classifier corrected):** `B4009`, `B2717`, `B2622`, `B2207`,
-  `B2927`, `B3433`, `B1734`, `B6129` (plain cream = TERRAIN KEY Clear; only
-  line overlays cross them — track, green wadi, or brown ridge/escarpment
-  bands; the olive-brown blob at the upper-right of `B2622` belongs to
-  `B2721`; `B6129` is a plain cream hex between sea hexes with a straight
-  hex-edge boundary, no wavy coastline inside the hex).
-
-Classifier corrections: 10 of 11 predictions were corrected — rough → desert
-(2: `B4301`, `B4101`), rough → clear (7: `B4009`, `B2717`, `B2622`, `B2927`,
-`B3433`, `B1734`, `B6129`), salt-marsh → clear (1: `B2207`); salt-marsh
-confirmed (1: `B3003`). Map B records grow 607 → 618 (visual 90 → 101,
-classifier 517 unchanged; missing 1,001 → 990; the manifest tables above now
-show B as 618 / 101 / 517 / 990 and the total row as 3,028 base, 599 visual,
-4,793 missing). The worker image-read budget was exhausted after these
-11 reads, so the batch stops at 11 rather than the planned ~50; remaining
-candidates stay unverified. Focused test added in
-`test/map-terrain/section-b.test.ts` ("Map B rare-class/low-confidence candidate
-batch 3 matches contextual reads"). No classifier thresholds changed; no new
-auto-accepts.
 
 ### Issue #28 Map D desert/salt-marsh batch (20 reads, 2026-12-29)
 
