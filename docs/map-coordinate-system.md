@@ -456,3 +456,36 @@ classifier predictions were corrected. This remains a bounded audit, not
 complete-map coverage or independent review; 270 unrecorded rough/salt-marsh
 candidates remain on Map B, with the next bounded 20-candidate queue recorded in
 [progress.md](progress.md).
+
+## Contextual candidate audit — Map B rough/salt-marsh batch 2 (2026-12-29)
+
+Issue #24 selected the 20 lowest-ratio remaining unverified rough/salt-marsh
+predictions on Map B after batch 1 merged, excluding all previously visually
+verified hexes and batch 1, under the at-most-20 cap. Each candidate was read
+from S6.10 PDF 2 contextual crops at ±160 px and 3× upscale (working frame: Map
+B page rendered at 150 DPI, rotated 90° CW; lattice
+`x = 80.89*col + 124.2`, `y = 94.24*row − 11.3` even col / `−58.7` odd col)
+against the printed TERRAIN KEY on S6.10 PDF 1 (duplicate S1 PDF 189).
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Rough | Clear | `B3632`, `B3115`, `B3102`, `B3512`, `B1529`, `B1409`, `B1331`, `B1608`, `B1310`, `B1607`, `B2109` |
+| Rough | Rough | `B1715`, `B4502`, `B4602`, `B4601`, `B4402`, `B4401`, `B3922` |
+| Salt Marsh | Salt Marsh | `B2003`, `B1903` |
+
+All 20 hexes were previously unrecorded, so all 20 were added with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, and the S6.10 PDF 2
+source in `src/scenario/map-terrain/section-b.ts`; no classifier-auto-accept
+records were added or upgraded and no thresholds changed. Edge contamination and
+line overlays remained the dominant false-positive mode: plain-cream hexes
+carrying wadi/track/label lines (`B3632`, `B3512`, `B1409`, `B1608`, `B1310`,
+`B1607`, `B2109`) or bordered by olive/salt-marsh neighbors (`B3115` next to
+`B3214`/`B3215`, `B3102` next to `B3202`/`B3103`) were corrected to Clear,
+while the seven dull brown/olive hexes match the TERRAIN KEY Rough swatch
+(`B4502`/`B4602`/`B4601`/`B4402`/`B4401` solid olive sharing the fill with
+batch-1 `B4303`; `B1715`/`B3922` olive with cream patches) and `B2003`/`B1903`
+show the branching yellow Salt Marsh channels. 11 of 20 classifier predictions
+were corrected (all rough → clear). This remains a bounded audit, not
+complete-map coverage or independent review; 250 unrecorded rough/salt-marsh
+candidates remain on Map B, with the next bounded 20-candidate queue recorded in
+[progress.md](progress.md).
