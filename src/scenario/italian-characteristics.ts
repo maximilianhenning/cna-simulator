@@ -1,6 +1,7 @@
 import { deepFreeze } from '../engine/json.js';
 import type { SourceReference } from './campaign.js';
 import type { OaUnit, WeaponSystem } from './italian-oa.js';
+import { getItalianChartUnitCharacteristics } from './charts/unit-characteristics-italian.js';
 
 export interface PrintedNumericValue {
   value: number;
@@ -69,34 +70,39 @@ function characteristics(
   };
 }
 
+// Issue #40 reconciliation: rows b, u, and bb are first-page (S1 PDF 169) rows of chart 4.46b,
+// transcribed in full in ./charts/unit-characteristics-italian.ts. The legacy rows are derived
+// from that single source of truth instead of duplicated literals; the verified values are
+// unchanged (asserted equal by test/charts/unit-characteristics-italian.test.ts). The legacy
+// module keeps its original primary source (S1 PDF 169), its corroborating duplicate printing
+// (S1 PDF 136), and cpaQualifier 'none' exactly as before.
+function fromChartRow(idCode: string): ItalianUnitCharacteristics {
+  const chartRow = getItalianChartUnitCharacteristics(idCode);
+  if (chartRow.maximumToe === null) {
+    throw new TypeError(`chart 4.46b row ${idCode} has no numeric maximum TOE`);
+  }
+  return {
+    idCode: chartRow.idCode,
+    unitType: chartRow.unitType,
+    cpa: chartRow.cpa,
+    cpaQualifier: 'none',
+    antiAir: chartRow.antiAir,
+    barrage: chartRow.barrage,
+    antiArmor: chartRow.antiArmor,
+    vulnerability: chartRow.vulnerability,
+    armorProtection: chartRow.armorProtection,
+    closeAssaultOffensive: chartRow.closeAssaultOffensive,
+    closeAssaultDefensive: chartRow.closeAssaultDefensive,
+    maximumToe: chartRow.maximumToe,
+    source: ITALIAN_CHARACTERISTICS_SOURCES.headquartersAndInfantry,
+    corroboratingSource: ITALIAN_CHARACTERISTICS_SOURCES.duplicateChart,
+  };
+}
+
 export const ITALIAN_UNIT_CHARACTERISTICS: readonly ItalianUnitCharacteristics[] = deepFreeze([
-  characteristics(
-    'b',
-    'Headquarters',
-    30,
-    value(0),
-    value(1, true),
-    value(1, true),
-    ITALIAN_CHARACTERISTICS_SOURCES.headquartersAndInfantry,
-  ),
-  characteristics(
-    'u',
-    'Infantry Bn-Eq',
-    10,
-    value(1),
-    value(1),
-    value(7),
-    ITALIAN_CHARACTERISTICS_SOURCES.headquartersAndInfantry,
-  ),
-  characteristics(
-    'bb',
-    'Infantry Bn-Eq',
-    8,
-    value(5),
-    value(7),
-    value(2),
-    ITALIAN_CHARACTERISTICS_SOURCES.headquartersAndInfantry,
-  ),
+  fromChartRow('b'),
+  fromChartRow('u'),
+  fromChartRow('bb'),
   characteristics(
     'aaa',
     'Reconnaissance Company-Eq',
