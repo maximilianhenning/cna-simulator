@@ -568,3 +568,39 @@ bounded queue (desert `D0333`, `D0119`, `D1921`, `D0610`, `D0422`, `D1818`,
 `D2109`, `D1607`, `D1205`; salt-marsh `D2324`, `D2320`; plus the desert 2.0–3.0
 ratio band, 189 candidates below ratio 3.0) is recorded in the PR body and
 [progress.md](progress.md).
+
+## Contextual candidate audit — Map C columns 47–49 Tobruk coast, issue #16 (2026-12-29)
+
+Issue #16 selected the 20 lowest-ratio / most ambiguous remaining unverified
+**coast/sea and adjacent non-sea** candidates in Map C columns 47–49, excluding
+all previously visually verified hexes, all earlier batches, and the issue-#15
+columns 44–46 batch, under the at-most-20 cap. Each candidate was read from
+S6.10 PDF 3 contextual crops at ±160 px and 3× upscale (working frame: Map C page
+rendered at 150 DPI, rotated 90° CW; lattice `x = 81.0*col + 75`,
+`y = 94.0*row + 12` even col / `+ 59` odd col, from
+`.cache/cna-sources/grid/C.json`) against the printed TERRAIN KEY on S6.10 PDF 1
+(duplicate S1 PDF 190). Holding-box and chart/weather inset hexes were
+transcribed explicitly from the contextual crops rather than auto-accepted.
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Coast | Sea | `C4722`, `C4725`, `C4726`, `C4727` (`C4725`/`C4726`/`C4727` carry the Tobruk Holding Box cream inset over sea — overlay, base is sea) |
+| Sea | Sea (confirmed) | `C4728`, `C4729` (Holding Box insets), `C4731` (MAP C / WEATHER box inset), `C4732`, `C4828` (chart-table `[37.42]` inset), `C4829`, `C4920`, `C4921` (ratio −0.196), `C4929` |
+| Coast | Clear | `C4904`, `C4905` (gray escarpment band is an overlay on clear land) |
+| Rough | Rough (confirmed) | `C4703`, `C4707`, `C4709`, `C4712`, `C4713` (ratio −0.182) |
+
+All 20 hexes were previously unrecorded and were added with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, and the S6.10 PDF 3
+source in `src/scenario/map-terrain/section-c.ts`; no thresholds changed and no
+new auto-accepts were added. 6 of the 20 classifier predictions were corrected
+(4 coast → sea: `C4722`, `C4725`, `C4726`, `C4727`; 2 coast → clear: `C4904`,
+`C4905`). Visual evidence notes: sea hexes are solid deep blue with no
+holding-box fill dominating the hex center (cream insets occupy only a corner
+sliver); rough hexes show the dense dark stipple mottle matching the Rough key
+symbol (dark-dot fraction 0.10–0.17 vs clear 0.06–0.09); clear hexes are plain
+cream ≥80% with only the gray escarpment band crossing. Edge contamination from
+neighboring Holding Box / chart insets was resolved with the ±160 px context,
+not tight label-centered crops. This remains a bounded audit, not complete-map
+coverage or independent review; the next bounded queue of 59 remaining
+candidates in columns 47–49 is recorded in the PR body and
+[progress.md](progress.md).
