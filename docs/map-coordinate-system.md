@@ -651,3 +651,41 @@ was resolved with the ±160 px context, not tight label-centered crops. This
 remains a bounded audit, not complete-map coverage or independent review; the
 next bounded queue of 78 remaining candidates in columns 50–52 is recorded in
 the PR body and [progress.md](progress.md).
+
+## Contextual candidate audit — Map E clear/desert batch 1, issue #18 (2026-12-29)
+
+Issue #18 selected the 20 lowest-ratio / most ambiguous remaining unverified
+**clear/desert-only** candidates on Map E (all columns), excluding all previously
+visually verified hexes, all earlier batches, and the city/holding-box hexes
+`E3815`, `E3613`, `E3714`, `E1730`, `E1829`, `E1830`, `E1930`, `E1931`, `E1430`,
+`E4019`, under the at-most-20 cap. Each candidate was read from S6.10 PDF 5
+contextual crops at ±160 px and 3× upscale (working frame:
+`docs/sources/pages/page-192.jpg` at 150 DPI, rotated 90° CW; lattice
+`x = 80.9*col + 146`, `y = 94.0*row + 14` even col / `94.0*row − 29` odd col,
+cols 1–42 × rows 1–34) against the printed TERRAIN KEY on S6.10 PDF 1 (duplicate
+S1 PDF 192), with per-hex interior pixel fractions (DESERT = h < 50.4° and
+s ≥ 0.45; paleyellow = h < 50.4°; sea = b−r > 25 and b > 150; cream =
+s < 0.18 and v ≥ 180; olive = h < 79.2°).
+
+| Classifier prediction | Visual result | Hex IDs (ratio) |
+| --- | --- | --- |
+| Desert | Desert (confirmed, 17) | `E0419` (0.297), `E0319` (0.465), `E1909` (0.465), `E1808` (0.519), `E1709` (0.685), `E0627` (0.694), `E0325` (0.714), `E0527` (0.718), `E0425` (0.727), `E0219` (0.740), `E1706` (0.759), `E0225` (0.765), `E1606` (0.792), `E0125` (0.800), `E0802` (0.802), `E1507` (0.802), `E1912` (0.820) — mottled saturated golden-yellow fill (key RGB ≈ (223,181,43)) with pale patches; interior DESERT + paleyellow dominant with no sea/cream dominance; profile matches known-verified desert hexes `E1505`/`E0701`/`E0326`/`E0118`/`E2318` |
+| Clear | Coast (skipped, out of scope) | `E4128` (0.559) — 0.27 paleyellow + 0.34 sea, wavy blue inlet, sea neighbors `E4127`/`E4227`, rail line |
+| Clear | Delta-like (skipped, out of scope) | `E3214` (0.664) — 0.72 paleyellow + 0.28 olive large blob |
+| Clear | Delta-like (skipped, out of scope; future delta-batch candidate) | `E1229` (0.758) — 0.60 paleyellow + 0.25–0.33 olive, saturated DESERT ≈ 0.002 |
+
+All 17 recorded hexes were previously unrecorded and were added with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, and the S6.10 PDF 5
+source in `src/scenario/map-terrain/section-e.ts`; no thresholds changed and no
+new auto-accepts were added (no cross-map transfer of Map E clear predictions).
+0 of the 17 recorded classifier predictions were corrected (all desert
+predictions confirmed); the 3 skipped clear predictions are classifier
+corrections outside this task's clear/desert scope and were not recorded.
+Anomaly note only (existing records unchanged): `E2612` recorded clear but
+samples solid desert, `E3125` recorded desert but samples olive 0.76 + sea
+0.16, `E2219` recorded salt-marsh but samples desert/olive. Edge contamination
+from neighboring hexes was resolved with the ±160 px context, not tight
+label-centered crops. This remains a bounded audit, not complete-map coverage or
+independent review; the next bounded queue (740 remaining clear/desert
+candidates, first 20 by ascending ratio) is recorded in the PR body and
+[progress.md](progress.md).
