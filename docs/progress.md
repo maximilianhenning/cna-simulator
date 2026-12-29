@@ -53,11 +53,11 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 587 | 70 | 517 | 1,021 | 10 |
+| B | 1,608 | 618 | 101 | 517 | 990 | 10 |
 | C | 1,939 | 1,163 | 357 | 806 | 776 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **2,997** | **568** | **2,429** | **4,824** | **12** |
+| **Total** | **7,821** | **3,028** | **599** | **2,429** | **4,793** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -530,11 +530,11 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 587 | 70 | 517 | 1,021 | 10 |
+| B | 1,608 | 618 | 101 | 517 | 990 | 10 |
 | C | 1,939 | 1,163 | 357 | 806 | 776 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **2,997** | **568** | **2,429** | **4,824** | **12** |
+| **Total** | **7,821** | **3,028** | **599** | **2,429** | **4,793** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -714,6 +714,43 @@ no new auto-accepts. Next bounded batch (20 candidates, not yet processed):
 `B4411` (.854), `B4121` (.855), `B1902` (.858), `B3210` (.877), `B4310`
 (.888), `B4333` (.916), `B2934` salt-marsh (.929), `B2115` (.934), `B6227`
 (.938), `B3629` (.940), `B2033` (.942).
+
+### Issue #144 Map B rare-class/low-confidence candidate batch 3 (11 reads, 2026-12-29)
+
+Eleven previously unrecorded Map B classifier candidates (of 48 ranked
+candidates from `hash-hex-tiles.py --section B --classify-all`; 13 were already
+recorded and dropped) were verified with high-zoom contextual crops (±160 px
+at 3× upscale) from the S6.10 PDF 2 Map B render (150 DPI, 90° CW rotation;
+lattice `x = 80.89*col + 124.2`, `y = 94.24*row − 11.3 (even col) / −58.7
+(odd col)`), each read against the printed TERRAIN KEY (S6.10 PDF 1;
+duplicate S1 PDF 189). All 11 records are in
+`src/scenario/map-terrain/section-b.ts` with `verification: 'visual-tile'`,
+`verifiedAt: '2026-12-29'`, source S6.10 pdfPage 2. Results:
+
+- **desert (2, classifier rough corrected):** `B4301`, `B4101` (solid golden
+  yellow fill = TERRAIN KEY Desert; track overlay only on `B4301`).
+- **salt-marsh (1, classifier confirmed):** `B3003` (cream with branching yellow
+  channels = TERRAIN KEY Salt Marsh; brown ring along the hex edges is a
+  ridge/escarpment overlay, not base terrain).
+- **clear (8, classifier corrected):** `B4009`, `B2717`, `B2622`, `B2207`,
+  `B2927`, `B3433`, `B1734`, `B6129` (plain cream = TERRAIN KEY Clear; only
+  line overlays cross them — track, green wadi, or brown ridge/escarpment
+  bands; the olive-brown blob at the upper-right of `B2622` belongs to
+  `B2721`; `B6129` is a plain cream hex between sea hexes with a straight
+  hex-edge boundary, no wavy coastline inside the hex).
+
+Classifier corrections: 10 of 11 predictions were corrected — rough → desert
+(2: `B4301`, `B4101`), rough → clear (7: `B4009`, `B2717`, `B2622`, `B2927`,
+`B3433`, `B1734`, `B6129`), salt-marsh → clear (1: `B2207`); salt-marsh
+confirmed (1: `B3003`). Map B records grow 607 → 618 (visual 90 → 101,
+classifier 517 unchanged; missing 1,001 → 990; the manifest tables above now
+show B as 618 / 101 / 517 / 990 and the total row as 3,028 base, 599 visual,
+4,793 missing). The worker image-read budget was exhausted after these
+11 reads, so the batch stops at 11 rather than the planned ~50; remaining
+candidates stay unverified. Focused test added in
+`test/map-terrain/section-b.test.ts` ("Map B rare-class/low-confidence candidate
+batch 3 matches contextual reads"). No classifier thresholds changed; no new
+auto-accepts.
 
 ### Issue #28 Map D desert/salt-marsh batch (20 reads, 2026-12-29)
 
