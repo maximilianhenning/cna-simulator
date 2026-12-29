@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-29 (base commit `e00dae8`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2; issue #16, Map C columns 47–49 Tobruk coast batch, 20 reads). This file is the resume point for any
+Last updated: 2026-12-29 (base commit `e00dae8`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2; issue #16, Map C columns 47–49 Tobruk coast batch, 20 reads; issue #17, Map C columns 50–52 Tobruk coast batch, 20 reads). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 `docs/map-coordinate-system.md`, and `docs/progress.md`. Update it at every commit.
 
@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-3,042 hexes total: **628 visually verified** + **2,414 classifier-auto-accept**
+3,073 hexes total: **659 visually verified** + **2,414 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -53,11 +53,11 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 607 | 90 | 517 | 1,001 | 10 |
-| C | 1,939 | 1,188 | 397 | 791 | 751 | 1 |
+| B | 1,608 | 618 | 101 | 517 | 990 | 10 |
+| C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **3,042** | **628** | **2,414** | **4,779** | **12** |
+| **Total** | **7,821** | **3,073** | **659** | **2,414** | **4,748** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -304,6 +304,48 @@ All 20 hexes were added with `verification: 'visual-tile'`,
 records or threshold changes were made. A post-batch rerank leaves 59 remaining
 unselected candidates in columns 47–49 as the next bounded batch (recorded in
 the PR body; not part of this task).
+
+### Columns 50–52 Tobruk coast batch (20 reads, 2026-12-29)
+
+Issue #17 selected the 20 lowest-ratio / most ambiguous remaining unverified
+coast/sea and adjacent non-sea candidates in Map C columns 50–52 (excluding
+already visually verified hexes, earlier batches, and the issue-#16 columns
+47–49 batch), under the at-most-20 cap. Reads used S6.10 PDF 3 contextual
+crops at ±160 px and 3× upscale (working frame: Map C page rendered at 150 DPI,
+rotated 90° CW; lattice `x = 81.0*col + 140.6`, `y = 94.0*row + 31.0` even
+col / `94.0*row − 16.0` odd col) against the printed TERRAIN KEY on S6.10 PDF 1
+(duplicate S1 PDF 190), with per-hex pixel statistics (strict sea =
+`b−r > 40 and b > 180`) confirming each fill against the key colors.
+Row-scan evidence for columns 50–52 (x 4138–4458): open sea north of y~890;
+a land strip y 896–1018; a sea band y 1018–2031 carrying printed chart-table
+insets (strict sea confirmed in the table gaps at the same scan rows); a land
+strip y 2034–2743 carrying the big printed Tobruk holding-box table (land
+visible east of the table, x 5060–5135, is plain cream; no strict sea anywhere
+east of x 3928 in the box rows); a strait sea band y 2744–2755; a land strip
+y 2760–3095 with a desert gold block y 2848–2976; open sea from y 3096.
+
+- Sea confirmed (7): `C5011`, `C5012`, `C5016`, `C5019`, `C5112`, `C5211`
+  (printed chart-table rows over the y 1018–2031 sea band — overlays, base
+  is sea), and open sea `C5233` (sea fraction 0.937 south of the land strip).
+- Clear → Sea corrected (1): `C5217`; the pale chart-cell blue (b−r ~26) is
+  printed table shading, strict sea is present at the same scan rows.
+- Sea/Coast → Coast corrected (3): `C5122` (sea band y 2016–2028 crosses the
+  hex top, sea 0.111), `C5029` and `C5229` (strait band y 2743–2778 crosses,
+  sea 0.179 / 0.150).
+- Clear confirmed (2): `C5210` (north land strip y 896–1018, no sea inside
+  the hex), `C5130` (south land strip y 2760–3095, no sea), plus `C5028`
+  (table text over cream, clear 0.81 confirmed).
+- Predicted sea/coast → Clear corrected (6): `C5224`, `C5226`, `C5227`,
+  `C5026`, `C5027`, `C5228` — all inside the printed Tobruk holding-box table
+  over the y 2034–2743 land strip whose visible continuation east of the
+  table is plain cream; the insets are overlays, not terrain, and not coast.
+
+10 of the 20 classifier predictions were corrected (1 clear→sea, 3 sea/clear→
+coast, 6 sea/coast→clear); the other 10 were confirmed. All 20 hexes were added
+with `verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, and the S6.10
+PDF 3 source; no new auto-accept records or threshold changes were made. A
+post-batch rerank leaves 78 remaining unselected candidates in columns 50–52
+as the next bounded batch (recorded in the PR body; not part of this task).
 
 ### Historical visual-count notes (superseded by the manifest above)
 
@@ -562,11 +604,11 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 607 | 90 | 517 | 1,001 | 10 |
-| C | 1,939 | 1,188 | 397 | 791 | 751 | 1 |
+| B | 1,608 | 618 | 101 | 517 | 990 | 10 |
+| C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **3,042** | **628** | **2,414** | **4,779** | **12** |
+| **Total** | **7,821** | **3,073** | **659** | **2,414** | **4,748** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
