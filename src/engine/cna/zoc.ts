@@ -88,10 +88,19 @@ export function unitExertsZocInto(
   return true;
 }
 
-/** True when any unit of `side` exerts a ZOC into `hexId` (10.0/10.27/10.28). */
-export function isHexControlledBy(state: Readonly<CNAState>, hexId: string, side: Side): boolean {
+/**
+ * True when any unit of `side` exerts a ZOC into `hexId` (10.0/10.27/10.28).
+ * `excludeUnitId` skips one unit (e.g. the unit that just moved adjacent, so
+ * 8.53c "already in an enemy ZOC" is evaluated without the new arrival).
+ */
+export function isHexControlledBy(
+  state: Readonly<CNAState>,
+  hexId: string,
+  side: Side,
+  excludeUnitId: string | null = null,
+): boolean {
   for (const unit of Object.values(state.units)) {
-    if (unit.side !== side) {
+    if (unit.side !== side || unit.id === excludeUnitId) {
       continue;
     }
     if (unitExertsZocInto(state, unit, hexId)) {

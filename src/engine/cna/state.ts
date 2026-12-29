@@ -35,6 +35,7 @@ export interface CNAState extends EngineState {
   flags: CNAOperationStageFlags;
   movementCycle?: CNAMovementCycleState;
   breakingOff?: CNABreakingOffState;
+  reaction?: CNAReactionState;
   units: Readonly<Record<string, CNAUnitState>>;
   formations: Readonly<Record<string, CNAFormationState>>;
   /** Serializable map datum; null = canonical map data missing (M3 mechanics fail loudly). */
@@ -96,6 +97,23 @@ export interface CNABreakingOffState {
   segmentKey: string | null;
   operationStageKey: string | null;
   nextMarkerId: number;
+}
+
+/** S1 8.51: an enemy combat unit moved adjacent to a non-Phasing combat unit. */
+export interface CNAReactionTrigger {
+  unitId: string;
+  enemyUnitId: string;
+  operationStageKey: string;
+}
+
+/**
+ * S1 8.5 pending reaction triggers. Triggers are recorded when an enemy combat
+ * unit moves adjacent to a non-Phasing combat unit (8.51) and are NOT
+ * consumed by reacting (8.52 unlimited repeats); they are cleared when the
+ * Movement and Combat Phase segment ends.
+ */
+export interface CNAReactionState {
+  pending: readonly CNAReactionTrigger[];
 }
 
 /**
@@ -315,6 +333,7 @@ export function validateCNAState(state: Readonly<CNAState>): void {
   validateWeatherState(state);
   validateMovementCycleState(state);
   validateBreakingOffState(state);
+  validateReactionState(state);
   validateUnits(state);
   validateAttachmentCycles(state);
   validateFormations(state);
@@ -480,6 +499,32 @@ function validateBreakingOffState(state: Readonly<CNAState>): void {
   for (const key of [breakingOff.segmentKey, breakingOff.operationStageKey]) {
     if (key !== null && key.length === 0) {
       throw new StateInvariantError('breaking-off keys must be non-empty when present');
+    }
+  }
+}
+
+function validateReactionState(state: Readonly<CNAState>): void {
+  const reaction = state.reaction;
+  if (reaction === undefined) {
+    return;
+  }
+  const seen = new Set<string>();
+  for (const trigger of reaction.pending) {
+    if (trigger.unitId.length === 0 || trigger.enemyUnitId.length === 0 || trigger.operationStageKey.length === 0) {
+      throw new StateInvariantError('reaction trigger fields must be non-empty');
+    }
+    const key = `${trigger.unitId}:${trigger.enemyUnitId}`;
+    if (seen.has(key)) {
+      throw new StateInvariantError(`duplicate reaction trigger ${key}`);
+    }
+    seen.add(key);
+    const unit = state.units[trigger.unitId];
+    const enemy = state.units[trigger.enemyUnitId];
+    if (!unit || !enemy) {
+      throw new StateInvariantError(`reaction trigger references unknown unit (${trigger.unitId}/${trigger.enemyUnitId})`);
+    }
+    if (unit.side === enemy.side) {
+      throw new StateInvariantError(`reaction trigger units must be on opposite sides: ${key}`);
     }
   }
 }
