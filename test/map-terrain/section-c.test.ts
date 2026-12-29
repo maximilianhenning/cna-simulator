@@ -253,6 +253,49 @@ test('map terrain: columns 36–43 rough/salt-marsh candidate batch 2 matches co
   assert.match(findHexTerrain('C3805')?.notes ?? '', /upgrades classifier-auto-accept/);
 });
 
+test('map terrain: columns 44–46 Tobruk coast batch (issue #15) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    C4409: 'rough',
+    C4514: 'rough',
+    C4609: 'rough',
+    C4423: 'sea',
+    C4429: 'sea',
+    C4430: 'sea',
+    C4431: 'sea',
+    C4432: 'sea',
+    C4433: 'sea',
+    C4434: 'sea',
+    C4521: 'sea',
+    C4523: 'sea',
+    C4526: 'sea',
+    C4527: 'sea',
+    C4533: 'sea',
+    C4623: 'sea',
+    C4625: 'sea',
+    C4628: 'sea',
+    C4629: 'sea',
+    C4633: 'sea',
+  };
+  assert.equal(Object.keys(expected).length, 20);
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 3, hexId);
+  }
+  assert.match(findHexTerrain('C4526')?.notes ?? '', /Holding Box/);
+  assert.match(findHexTerrain('C4527')?.notes ?? '', /Holding Box/);
+  assert.match(findHexTerrain('C4625')?.notes ?? '', /Holding Box/);
+  assert.match(findHexTerrain('C4423')?.notes ?? '', /coast prediction/);
+  assert.match(findHexTerrain('C4623')?.notes ?? '', /coast prediction/);
+  assert.match(findHexTerrain('C4609')?.notes ?? '', /salt-marsh/);
+  assert.match(findHexTerrain('C4409')?.notes ?? '', /salt-marsh/);
+  assert.match(findHexTerrain('C4514')?.notes ?? '', /ratio 0\.382/);
+  assert.match(findHexTerrain('C4514')?.notes ?? '', /confirmed/);
+});
+
 test('map terrain: column 04 transect is complete', () => {
   const expected: string[] = [
     ...Array(21).fill('desert'),

@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,941 hexes total: **508 visually verified** + **2,433 classifier-auto-accept**
+2,983 hexes total: **568 visually verified** + **2,415 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -54,10 +54,10 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
 | B | 1,608 | 587 | 70 | 517 | 1,021 | 10 |
-| C | 1,939 | 1,163 | 357 | 806 | 776 | 1 |
-| D | 1,326 | 264 | 40 | 224 | 1,062 | 0 |
+| C | 1,939 | 1,168 | 377 | 791 | 771 | 1 |
+| D | 1,326 | 281 | 60 | 221 | 1,045 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **2,961** | **508** | **2,453** | **4,860** | **12** |
+| **Total** | **7,821** | **2,983** | **568** | **2,415** | **4,838** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -502,7 +502,7 @@ cells + 12 referenced outside-range hexes); final printed totals remain unknown.
 
 
 <<<<<<< HEAD
-Last updated: 2026-12-29 (issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1; issue #12, Map C columns 26–35 candidate batch 2; issue #13, Map C columns 36–43 candidate batch 1; issue #14, Map C columns 36–43 candidate batch 2/2).
+Last updated: 2026-12-29 (issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1; issue #12, Map C columns 26–35 candidate batch 2; issue #13, Map C columns 36–43 candidate batch 1; issue #14, Map C columns 36–43 candidate batch 2/2; issue #15, Map C columns 44–46 Tobruk coast batch).
 =======
 Last updated: 2026-12-29 (issue #24, Map B rough/salt-marsh candidate batch 2; issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1; issue #12, Map C columns 26–35 candidate batch 2).
 >>>>>>> origin/main
@@ -531,10 +531,10 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
 | B | 1,608 | 587 | 70 | 517 | 1,021 | 10 |
-| C | 1,939 | 1,163 | 357 | 806 | 776 | 1 |
-| D | 1,326 | 264 | 40 | 224 | 1,062 | 0 |
+| C | 1,939 | 1,168 | 377 | 791 | 771 | 1 |
+| D | 1,326 | 281 | 60 | 221 | 1,045 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **2,961** | **508** | **2,453** | **4,860** | **12** |
+| **Total** | **7,821** | **2,983** | **568** | **2,415** | **4,838** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
