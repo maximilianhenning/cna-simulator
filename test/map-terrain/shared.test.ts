@@ -18,7 +18,7 @@ test('map terrain: verified records are well-formed and sourced', () => {
   for (const record of MAP_TERRAIN_VERIFIED) {
     assert.equal(record.source.sourceId, 'S6.10', record.hexId);
     assert.ok(
-      ['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28'].includes(record.verifiedAt),
+      ['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29'].includes(record.verifiedAt),
       record.hexId,
     );
     assert.ok(
