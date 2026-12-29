@@ -37,7 +37,7 @@ import {
   initialCursor,
   nextStageInstanceId,
 } from './phase-graph.js';
-import type { CNAState, CNAUnitState } from './state.js';
+import type { CNAReactionTrigger, CNAState, CNAUnitState } from './state.js';
 import { applyOperationStageEntryRollover, expendCpForRow, expendCpForRowEach } from './cp-economy.js';
 import {
   isEligibleForContinualMovement,
@@ -50,6 +50,7 @@ import {
 } from './movement-cycle.js';
 import {
   BREAKING_OFF_RULE_IDS,
+  breakingOffKeys,
   ensureSegmentBreakingOffState,
   evaluateBreakOffForMove,
   markSegmentBreakOffPaid,
@@ -57,6 +58,11 @@ import {
   truckAttachmentBreakOffCp,
   truckDetachmentBreakOff,
 } from './breaking-off.js';
+import {
+  mergeReactionTriggers,
+  REACTION_RULE_IDS,
+  reactionTriggersForMove,
+} from './reaction-movement.js';
 import {
   CNA_SETUP_BLOCKERS,
   deriveGraphContext,
@@ -76,6 +82,7 @@ export const CNA_MODULE_RULE_IDS = {
   detachUnit: 'cna.6.3.detach-unit',
   passReorganization: 'cna.19.0',
   moveUnit: 'cna.8.11',
+  reactUnit: 'cna.8.5',
   passMovement: 'cna.8.0',
   movementCost: 'cna.8.31',
 } as const;
@@ -155,6 +162,7 @@ export class CnaModule implements RulesModule<CNAState> {
       },
       movementCycle: { phaseStartContact: null },
       breakingOff: { segmentKey: null, operationStageKey: null, nextMarkerId: 0 },
+      reaction: { pending: [] },
       units: {},
       formations: {},
       map: null,
@@ -217,7 +225,9 @@ export class CnaModule implements RulesModule<CNAState> {
       for (const [unitId, unit] of Object.entries(positioned.units)) {
         cleared[unitId] = { ...unit, haltedByZocThisSegment: false, hasMovedThisSegment: false };
       }
-      positioned = { ...positioned, units: cleared };
+      // 8.52: reaction triggers live only within the Movement and Combat
+      // Phase; pending triggers do not survive the segment.
+      positioned = { ...positioned, units: cleared, reaction: { pending: [] } };
     }
     if (phase === 'movement' && activePlayer !== 'system') {
       const movementCycle = ensurePhaseStartContactSnapshot(
@@ -258,6 +268,7 @@ export class CnaModule implements RulesModule<CNAState> {
       flags: state.flags,
       movementCycle: state.movementCycle,
       breakingOff: state.breakingOff,
+      reaction: state.reaction,
       units: state.units,
       formations: state.formations,
       setupBlockers: state.setupBlockers,
@@ -368,7 +379,9 @@ export class CnaModule implements RulesModule<CNAState> {
    * cycleIndex 0, counted once toward the 8.17 cap (movement-cycle.ts).
    * Unit-class terrain prohibitions (8.32/8.44/8.45) and ZOC thresholds
    * (10.15) fail loudly when their counter-characteristics data is missing.
-   * Deferred (documented in docs/mechanics-progress.md): 8.5 reaction, 8.6
+   * S1 8.5 reaction (reaction-movement.ts): pending 8.51 triggers generate
+   * react-unit seeds for the non-Phasing player, actor = other side.
+   * Deferred (documented in docs/mechanics-progress.md): 8.6
    * breaking-off costs, 8.7 rail, 8.9 trucks, 9.33 road space, 9.12 HQ
    * stacking values, 10.21c, 10.3 holding off, 8.19 Marble Arch, weather
    * effects, the 8.23 Reserve Status exception (18.0).
@@ -411,8 +424,187 @@ export class CnaModule implements RulesModule<CNAState> {
         }
       }
     }
+    seeds.push(...this.reactionSeeds(state, map, actor));
     seeds.push({ ruleId: CNA_MODULE_RULE_IDS.passMovement, type: 'pass-movement', actor, payload: {} });
     return seeds;
+  }
+
+  /**
+   * S1 8.5 reaction seeds (S1 PDF 15): for each pending 8.51 trigger (an
+   * enemy combat unit moved adjacent to a non-Phasing combat unit this
+   * Operations Stage), the non-Phasing player may move that unit one hex —
+   * repeatable without limit (8.52), so there is no overall distance limit.
+   * Eligibility (8.53 exceptions) is checked here and fails loudly where it
+   * depends on untranscribed data: missing combat-unit classification
+   * (8.51), missing truck-line classification (8.53a), the 8.53b Close
+   * Assault announcement (not representable in state), and the 8.53c/8.54
+   * pinning size classification. Destinations follow normal movement rules
+   * except 8.55: a reacting unit may NEVER enter an enemy ZOC (raw control
+   * check, no 10.26 negation — conservative project reading), and no
+   * Breaking Contact/Engaged CPs are charged (8.52).
+   */
+  private reactionSeeds(state: Readonly<CNAState>, map: Readonly<CNAMapState>, phasingActor: Side): ActionSeed[] {
+    const reaction = state.reaction;
+    if (!reaction || reaction.pending.length === 0) {
+      return [];
+    }
+    const nonPhasingSide = otherSide(phasingActor);
+    const seeds: ActionSeed[] = [];
+    for (const trigger of reaction.pending) {
+      const unit = state.units[trigger.unitId];
+      if (!unit || unit.side !== nonPhasingSide || unit.status !== 'active') {
+        continue;
+      }
+      if (unit.combatUnit === null) {
+        throw new MissingCanonicalDataError(
+          'counter-characteristics',
+          REACTION_RULE_IDS.definition,
+          `unit ${unit.id} combat-unit classification is required: 8.51 reaction is movement by a Friendly non-Phasing combat unit`,
+        );
+      }
+      if (!unit.combatUnit) {
+        continue;
+      }
+      // 8.53a: non-motorized units may never React.
+      if (!unit.motorized) {
+        continue;
+      }
+      // 8.53a: truck convoys not stacked with a Friendly combat unit may
+      // never React; the truck-line classification itself must be present.
+      if (unit.truckLine === undefined) {
+        throw new MissingCanonicalDataError(
+          'truck-line-classification',
+          REACTION_RULE_IDS.exceptions,
+          `unit ${unit.id} truck-line classification is required to apply the 8.53a truck-convoy reaction exception`,
+        );
+      }
+      if (unit.truckLine !== null) {
+        const fromHexId = effectiveHexId(state, unit.id);
+        if (fromHexId === null || !friendlyCombatUnitPresent(state, fromHexId, unit.side, unit.id)) {
+          continue;
+        }
+      }
+      // 8.53b: no reaction when the adjacent enemy's CPA is 6+ greater AND
+      // the Phasing owner announces Close Assault; the announcement is not
+      // representable in state, so the CPA half fails loudly.
+      const enemy = state.units[trigger.enemyUnitId];
+      if (enemy && enemy.capability.cpa >= unit.capability.cpa + 6) {
+        throw new MissingCanonicalDataError(
+          'close-assault-announcement',
+          REACTION_RULE_IDS.exceptions,
+          `enemy ${enemy.id} CPA ${enemy.capability.cpa} is >= 6 above unit ${unit.id} CPA ${unit.capability.cpa}: ` +
+            '8.53b also depends on a Close Assault announcement, which is not representable; failing loudly',
+        );
+      }
+      const fromHexId = effectiveHexId(state, unit.id);
+      if (fromHexId === null) {
+        continue;
+      }
+      // 8.53c: a unit already in an enemy ZOC may not React (pin); the 8.54
+      // size limits on pinning need unit-size data. The trigger enemy is
+      // excluded — "already" means before it moved adjacent.
+      if (isHexControlledBy(state, fromHexId, phasingActor, trigger.enemyUnitId) &&
+          !friendlyCombatUnitPresent(state, fromHexId, unit.side, unit.id)) {
+        throw new MissingCanonicalDataError(
+          'unit-size-classification',
+          `${REACTION_RULE_IDS.exceptions}/${REACTION_RULE_IDS.pinningLimits}`,
+          `unit ${unit.id} is already in an enemy ZOC at ${fromHexId}: 8.53c forbids reacting and the 8.54 pinning ` +
+            'size limits (battalion cannot pin a division, company cannot pin a brigade+) require unit-size data that is not transcribed',
+        );
+      }
+      // 8.53d: a unit in combat (Engaged marker) may not react. The "in
+      // combat" half of 8.53d has no state representation yet (M4 combat);
+      // the Engaged half is checked here.
+      if ((unit.breakOffMarkers ?? []).some(marker => marker.status === 'engaged')) {
+        continue;
+      }
+      if (unit.capability.cohesionLevel <= DISABLED_COHESION_LEVEL) {
+        continue;
+      }
+      const fromHex = getHex(map, fromHexId);
+      for (const direction of HEX_DIRECTIONS) {
+        const toHexId = fromHex.neighbors[direction];
+        if (toHexId === undefined) {
+          continue;
+        }
+        const seed = this.tryReactionSeed(state, map, unit, trigger, fromHexId, toHexId, direction, nonPhasingSide);
+        if (seed !== null) {
+          seeds.push(seed);
+        }
+      }
+    }
+    return seeds;
+  }
+
+  /**
+   * One reaction destination (8.5): like a normal 8.11 move (enemy
+   * occupancy, TEC cost, 8.17 voluntary cap with no break-off CP per 8.52,
+   * 9.14/9.31 stacking) except 8.55 — a reacting unit may never enter an enemy
+   * ZOC, checked raw (no 10.26 negation; conservative project reading).
+   */
+  private tryReactionSeed(
+    state: Readonly<CNAState>,
+    map: Readonly<CNAMapState>,
+    unit: Readonly<CNAUnitState>,
+    trigger: Readonly<CNAReactionTrigger>,
+    fromHexId: string,
+    toHexId: string,
+    direction: HexDirection,
+    actor: Actor,
+  ): ActionSeed | null {
+    const toHex = getHex(map, toHexId);
+    for (const other of Object.values(state.units)) {
+      if (other.side === unit.side || other.status === 'destroyed' || other.status === 'surrendered') {
+        continue;
+      }
+      if (effectiveHexId(state, other.id) === toHexId) {
+        return null;
+      }
+    }
+    if (unit.motorized && (toHex.baseTerrain === 'salt-marsh' || toHex.baseTerrain === 'desert')) {
+      throw new MissingCanonicalDataError(
+        'counter-characteristics',
+        'cna.8.44/8.45',
+        `vehicle-class data is required to evaluate ${toHex.baseTerrain} entry prohibitions (8.32/8.44/8.45) for motorized unit ${unit.id}`,
+      );
+    }
+    let cost: number;
+    try {
+      cost = evaluateHexEntryCp(map, fromHexId, direction, unit, unit.capability.cpa);
+    } catch (error) {
+      if (error instanceof ProhibitedTerrainError) {
+        return null;
+      }
+      throw error;
+    }
+    // 8.55: never enter an enemy ZOC during reaction (raw, no 10.26 negation).
+    if (isHexControlledBy(state, toHexId, otherSide(unit.side))) {
+      return null;
+    }
+    // 8.17 voluntary cap; 8.52: no Breaking Contact/Engaged CPs on reaction.
+    if (unit.capability.cpa <= 10 && unit.capability.expendedCp + cost > unit.capability.cpa * 1.5) {
+      return null;
+    }
+    const limit = stackingLimitAt(toHex);
+    if (stackingPointsAt(state, toHexId) + unit.stackingPoints > limit) {
+      return null;
+    }
+    if (unit.stackingPoints === 0 && toHex.baseTerrain !== 'major-city') {
+      const zeroSpCount = Object.values(state.units).filter(
+        other => other.stackingPoints === 0 && other.attachedToUnitId === null &&
+          other.status !== 'destroyed' && other.status !== 'surrendered' &&
+          effectiveHexId(state, other.id) === toHexId,
+      ).length;
+      if (zeroSpCount + 1 > 5) {
+        return null;
+      }
+    }
+    return {
+      ruleId: CNA_MODULE_RULE_IDS.reactUnit,
+      type: 'react-unit',
+      actor,
+      payload: { unitId: unit.id, fromHexId, toHexId, direction },
+    };
   }
 
   private tryMoveSeed(
@@ -576,12 +768,154 @@ export class CnaModule implements RulesModule<CNAState> {
         ...clearance,
       });
     }
+    // 8.51: an enemy combat unit moving adjacent to a non-Phasing combat unit
+    // records a reaction trigger for the non-Phasing player.
+    const triggers = reactionTriggersForMove(state, map, unit, fromHexId, toHexId);
     return {
       updates: {
         units,
         ...(paidState.movementCycle !== undefined ? { movementCycle: paidState.movementCycle } : {}),
         ...(paidState.breakingOff !== undefined ? { breakingOff: paidState.breakingOff } : {}),
+        ...(triggers.length > 0 ? { reaction: mergeReactionTriggers(state.reaction, triggers) } : {}),
       },
+      completeNode: false,
+    };
+  }
+
+  /**
+   * S1 8.5 reaction (S1 PDF 15): the non-Phasing player moves a triggered unit
+   * one hex to get out of the way. Only CPs for the move itself are expended —
+   * never Breaking Contact/Engaged CPs (8.52) — and the trigger is NOT
+   * consumed (8.52 unlimited repeats within the Operations Stage). No
+   * halted/hasMovedThisSegment flags: those belong to the phasing player's own
+   * segment (8.14/8.23) and do not apply to reaction.
+   */
+  private mechanicReactUnit(state: Readonly<CNAState>, seed: ActionSeed, context: RulesContext): MechanicResult {
+    const unitId = seed.payload.unitId;
+    const toHexId = seed.payload.toHexId;
+    if (typeof unitId !== 'string' || typeof toHexId !== 'string') {
+      throw new StateInvariantError('react-unit requires string unitId and toHexId');
+    }
+    const unit = state.units[unitId];
+    if (!unit) {
+      throw new StateInvariantError(`react-unit references unknown unit ${unitId}`);
+    }
+    if (state.activePlayer === 'system') {
+      throw new StateInvariantError('react-unit requires a phasing player (non-system activePlayer)');
+    }
+    const nonPhasingSide = otherSide(state.activePlayer);
+    if (unit.side !== nonPhasingSide) {
+      throw new StateInvariantError(`react-unit unit ${unitId} is not the non-Phasing side (${nonPhasingSide})`);
+    }
+    if (unit.status !== 'active') {
+      throw new StateInvariantError(`react-unit unit ${unitId} is not active`);
+    }
+    const map = requireMap(state, CNA_MODULE_RULE_IDS.reactUnit);
+    const fromHexId = effectiveHexId(state, unitId);
+    if (fromHexId === null) {
+      throw new StateInvariantError(`react-unit unit ${unitId} is not on the map`);
+    }
+    const direction = directionBetween(map, fromHexId, toHexId);
+    if (direction === null) {
+      throw new StateInvariantError(`react-unit ${fromHexId} -> ${toHexId} is not adjacent`);
+    }
+    const trigger = state.reaction?.pending.find(entry => entry.unitId === unitId);
+    if (!trigger) {
+      throw new StateInvariantError(`react-unit unit ${unitId} has no pending 8.51 reaction trigger`);
+    }
+    // Re-validate 8.51/8.53 eligibility (defense in depth; seeds were
+    // generated by the same checks in reactionSeeds).
+    if (unit.combatUnit === null) {
+      throw new MissingCanonicalDataError(
+        'counter-characteristics',
+        REACTION_RULE_IDS.definition,
+        `unit ${unitId} combat-unit classification is required: 8.51 reaction is movement by a Friendly non-Phasing combat unit`,
+      );
+    }
+    if (!unit.combatUnit || !unit.motorized) {
+      throw new StateInvariantError(`react-unit unit ${unitId} is not a motorized combat unit (8.51/8.53a)`);
+    }
+    if (unit.truckLine === undefined) {
+      throw new MissingCanonicalDataError(
+        'truck-line-classification',
+        REACTION_RULE_IDS.exceptions,
+        `unit ${unitId} truck-line classification is required to apply the 8.53a truck-convoy reaction exception`,
+      );
+    }
+    if (unit.truckLine !== null && !friendlyCombatUnitPresent(state, fromHexId, unit.side, unit.id)) {
+      throw new StateInvariantError(`react-unit truck convoy ${unitId} is not stacked with a Friendly combat unit (8.53a)`);
+    }
+    const enemy = state.units[trigger.enemyUnitId];
+    if (!enemy) {
+      throw new StateInvariantError(`react-unit trigger enemy ${trigger.enemyUnitId} is unknown`);
+    }
+    if (enemy.capability.cpa >= unit.capability.cpa + 6) {
+      throw new MissingCanonicalDataError(
+        'close-assault-announcement',
+        REACTION_RULE_IDS.exceptions,
+        `enemy ${enemy.id} CPA ${enemy.capability.cpa} is >= 6 above unit ${unitId} CPA ${unit.capability.cpa}: ` +
+          '8.53b also depends on a Close Assault announcement, which is not representable; failing loudly',
+      );
+    }
+    if (isHexControlledBy(state, fromHexId, otherSide(unit.side), trigger.enemyUnitId) &&
+        !friendlyCombatUnitPresent(state, fromHexId, unit.side, unit.id)) {
+      throw new MissingCanonicalDataError(
+        'unit-size-classification',
+        `${REACTION_RULE_IDS.exceptions}/${REACTION_RULE_IDS.pinningLimits}`,
+        `unit ${unitId} is already in an enemy ZOC at ${fromHexId}: 8.53c forbids reacting and the 8.54 pinning size limits require untranscribed unit-size data`,
+      );
+    }
+    if ((unit.breakOffMarkers ?? []).some(marker => marker.status === 'engaged')) {
+      throw new StateInvariantError(`react-unit unit ${unitId} is Engaged and may not react (8.53d)`);
+    }
+    if (unit.capability.cohesionLevel <= DISABLED_COHESION_LEVEL) {
+      throw new StateInvariantError(`react-unit unit ${unitId} is cohesion-disabled`);
+    }
+    // Destination re-validation (mirrors tryReactionSeed).
+    for (const other of Object.values(state.units)) {
+      if (other.side === unit.side || other.status === 'destroyed' || other.status === 'surrendered') {
+        continue;
+      }
+      if (effectiveHexId(state, other.id) === toHexId) {
+        throw new StateInvariantError(`react-unit destination ${toHexId} is enemy-occupied`);
+      }
+    }
+    let cost: number;
+    try {
+      cost = evaluateHexEntryCp(map, fromHexId, direction, unit, unit.capability.cpa);
+    } catch (error) {
+      if (error instanceof ProhibitedTerrainError) {
+        throw new StateInvariantError(`react-unit destination ${toHexId} is prohibited terrain for unit ${unitId}`);
+      }
+      throw error;
+    }
+    if (isHexControlledBy(state, toHexId, otherSide(unit.side))) {
+      throw new StateInvariantError(`react-unit may never enter an enemy ZOC (8.55): ${toHexId}`);
+    }
+    if (unit.capability.cpa <= 10 && unit.capability.expendedCp + cost > unit.capability.cpa * 1.5) {
+      throw new StateInvariantError(`react-unit ${unitId} exceeds the 8.17 voluntary movement cap`);
+    }
+    const toHex = getHex(map, toHexId);
+    const limit = stackingLimitAt(toHex);
+    if (stackingPointsAt(state, toHexId) + unit.stackingPoints > limit) {
+      throw new StateInvariantError(`react-unit destination ${toHexId} exceeds the stacking limit (9.14/9.31)`);
+    }
+    // 8.52: expend CPs for the move only — no Breaking Contact/Engaged CPs.
+    const expenditure = expendCapabilityPoints(unit.capability, cost);
+    const units = {
+      ...state.units,
+      [unitId]: { ...unit, capability: expenditure.state, hexId: toHexId },
+    };
+    context.emit(REACTION_RULE_IDS.reaction, 'movement.reacted', {
+      unitId,
+      fromHexId,
+      toHexId,
+      cp: cost,
+      enemyUnitId: trigger.enemyUnitId,
+      disorganizationPointsEarned: expenditure.disorganizationPointsEarned,
+    });
+    return {
+      updates: { units },
       completeNode: false,
     };
   }
@@ -665,6 +999,8 @@ export class CnaModule implements RulesModule<CNAState> {
         return { updates: {} };
       case CNA_MODULE_RULE_IDS.moveUnit:
         return this.mechanicMoveUnit(state, seed, context);
+      case CNA_MODULE_RULE_IDS.reactUnit:
+        return this.mechanicReactUnit(state, seed, context);
       case CNA_MODULE_RULE_IDS.passMovement:
         return { updates: {} };
       default:
