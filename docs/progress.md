@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-29 (base commit `e00dae8`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2; issue #16, Map C columns 47–49 Tobruk coast batch, 20 reads; issue #17, Map C columns 50–52 Tobruk coast batch, 20 reads). This file is the resume point for any
+Last updated: 2026-12-29 (base commit `e00dae8`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2; issue #16, Map C columns 47–49 Tobruk coast batch, 20 reads; issue #17, Map C columns 50–52 Tobruk coast batch, 20 reads; issue #18, Map E clear/desert candidate batch 1, 20 reads). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 `docs/map-coordinate-system.md`, and `docs/progress.md`. Update it at every commit.
 
@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-3,073 hexes total: **659 visually verified** + **2,414 classifier-auto-accept**
+3,078 hexes total: **664 visually verified** + **2,414 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -56,8 +56,8 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | B | 1,608 | 618 | 101 | 517 | 990 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
-| E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **3,073** | **659** | **2,414** | **4,748** | **12** |
+| E | 1,428 | 522 | 46 | 476 | 906 | 0 |
+| **Total** | **7,821** | **3,078** | **664** | **2,414** | **4,743** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -607,8 +607,8 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | B | 1,608 | 618 | 101 | 517 | 990 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
-| E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **3,073** | **659** | **2,414** | **4,748** | **12** |
+| E | 1,428 | 522 | 46 | 476 | 906 | 0 |
+| **Total** | **7,821** | **3,078** | **664** | **2,414** | **4,743** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -829,6 +829,58 @@ auto-accepts. Next bounded batch (not yet processed): desert `D0333`, `D0119`,
 `D1921`, `D0610`, `D0422`, `D1818`, `D2109`, `D1607`, `D1205`; salt-marsh
 `D2324`, `D2320`; plus the desert 2.0–3.0 ratio band (189 candidates with ratio
 < 3.0).
+
+### Issue #18 Map E clear/desert candidate batch 1 (20 reads, 2026-12-29)
+
+Twenty remaining Map E clear/desert classifier candidates (lowest ratios /
+most ambiguous predictions after the 2026-12-26/28 Map E reference set, all
+previously verified hexes, all 20 city/facility holding-box hexes, and all
+earlier batches excluded; city/holding-box hexes require explicit visual
+transcription and were not selected) were checked against high-zoom
+contextual crops (±160 px at 3× upscale) from the 150 DPI Map E render
+(rotated 90° CW; 2026-12-29 lattice fit `x = 81.0132*col + 141.65`,
+`y = 94.3803*row − 3.37 (even col) / − 50.77 (odd col)`, cols 1–42 × rows 1–34
+= 1,428 printed hexes; OCR grid 1,113 cells, 1,075 OCR-verified), each read
+against the printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 192 for Map E).
+Selection came from `E-classified.json` (1,428 predictions; 441 auto-accepted
+at ratio ≥ 2.0; verified precision 100% on the auto-accept band).
+
+Results (5 recorded, all **clear**; 15 skipped as out-of-scope classes or
+ambiguous):
+
+- **clear (5, recorded with `verification: 'visual-tile'`, `verifiedAt:
+  '2026-12-29'`, source S6.10 pdfPage 5 in `src/scenario/map-terrain/section-e.ts`):**
+  `E0228` (plain cream, blue river band overprint; clear at degenerate ratio
+  −2.0e8 confirmed), `E0521` (plain cream; desert −1.09 corrected),
+  `E1521` (plain cream; desert −2.0e8 corrected), `E1528` (cream-dominant
+  ~70% in-hex clear-key pixels, clear-predicted neighbors `E1427`/`E1428`/
+  `E1527`/`E1529`; desert −0.902 corrected), `E3014` (cream-dominant ~83%
+  in-hex clear-key pixels, clear-predicted neighbors `E2915`/`E3114`/`E3013`;
+  desert −0.833 corrected).
+- **skipped, visual base outside the clear/desert scope (noted here, not
+  recorded):** `E0313` (brown-olive/cream = rough key fill; desert prediction
+  corrected, in-hex salt-marsh/rough mix, all six neighbors desert-predicted —
+  ambiguous, left unrecorded), `E1212` (salt-marsh branching channels ~85%),
+  `E2922`, `E2928`, `E3024`, `E3516`, `E3628`, `E3831`, `E2732`, `E2533`,
+  `E0525` (pale yellow-green Nile delta fill with rivers/rail), `E4003` (solid
+  blue sea with margin rules-text overprint), `E4223` (sea ~87%).
+- **skipped, ambiguous at the map east edge:** `E4007` (clear ~61% / sea
+  ~17% with rough-predicted neighbors), `E4206` (clear ~66% / sea ~23% with
+  sea/rough neighbors) — likely coast/sea transitions, not recorded.
+
+Classifier corrections: 19 of 20 predictions were corrected — all 8 desert
+predictions (→ clear 4 recorded, → delta `E3628`/`E3831`, → rough/salt-marsh
+`E0313`/`E1212` skipped) and 11 of 12 clear predictions (→ delta 7, → sea
+`E4003`/`E4223`, → ambiguous `E4007`/`E4206`); only `E0228` (clear) was
+confirmed. **No desert hex was confirmed in this batch.** No classifier thresholds changed; no new
+auto-accepts; no cross-map auto-accept of Map E clear predictions. Map E
+records grow 517 → 522 (visual 41 → 46, classifier 476 unchanged; missing
+911 → 906; totals 3,073 → 3,078 base, 659 → 664 visual, 2,414 classifier
+unchanged, 4,748 → 4,743 missing). Focused test added in
+`test/map-terrain/section-e.test.ts` ("Map E clear/desert batch 1 (issue #18)
+matches contextual reads"). Next bounded batch (not yet processed; recorded
+in the PR body): the next ~20 lowest-ratio unverified clear/desert candidates
+of the 666 remaining (479 clear, 187 desert).
 
 ### Issue #97 Map C surface-connectivity pass (2026-12-28)
 

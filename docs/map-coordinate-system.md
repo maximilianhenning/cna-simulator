@@ -651,3 +651,47 @@ was resolved with the ±160 px context, not tight label-centered crops. This
 remains a bounded audit, not complete-map coverage or independent review; the
 next bounded queue of 78 remaining candidates in columns 50–52 is recorded in
 the PR body and [progress.md](progress.md).
+
+## Contextual candidate audit — Map E clear/desert batch 1, issue #18 (2026-12-29)
+
+Issue #18 selected up to 20 lowest-ratio / most ambiguous remaining unverified
+**clear and desert** predictions on Map E (the first Map E batch after the Map C
+work), excluding all previously visually verified hexes, all 20
+city/facility holding-box hexes (`E1430`, `E1730`, `E1829`, `E1830`, `E1930`,
+`E1931`, `E1833`, `E2132`, `E2133`, `E2212`, `E3007`, `E3109`, `E3433`,
+`E3512`, `E3613`, `E3614`, `E3714`, `E3815`, `E4019`, `E4033` — these require
+explicit visual transcription, not classifier auto-acceptance), and all earlier
+batches, under the at-most-20 cap. Each candidate was read from S6.10 PDF 5
+contextual crops at ±160 px and 3× upscale (working frame: Map E page rendered
+at 150 DPI, rotated 90° CW, 5293×3347 px; 2026-12-29 lattice fit
+`x = 81.0132*col + 141.65`, `y = 94.3803*row − 3.37 (even col) / − 50.77 (odd col)`,
+cols 1–42 × rows 1–34 = 1,428 printed hexes, median residuals 1.29 px in x and
+1.73 px in y; OCR grid 1,113 cells / 1,075 OCR-verified) against the printed
+TERRAIN KEY on S6.10 PDF 1 (duplicate S1 PDF 192 for Map E). Candidates came
+from `E-classified.json` (1,428 k-NN predictions; 441 auto-accepted at ratio
+≥ 2.0 with 100% verified precision on that band; ratio −1.999e8 is a
+min-distance-0 division artifact marking the lowest/ambiguous end).
+
+| Classifier prediction (ratio) | Visual result | Hex IDs |
+| --- | --- | --- |
+| Clear (−2.0e8) | Clear — recorded | `E0228` (cream, blue river band overprint) |
+| Clear (−2.0e8, −2.411, −1.259, −1.218) | Delta — skipped | `E2922`, `E2928`, `E3024`, `E3516`, `E2732`, `E2533`, `E0525` (pale yellow-green Nile delta fill, rivers/rail) |
+| Clear (−1.312, −1.295, −1.208, −0.76) | Sea / ambiguous coast — skipped | `E4003` (solid blue + margin text), `E4223` (sea ~87%), `E4007`/`E4206` (clear/sea mix at east edge) |
+| Desert (−2.0e8, −1.09…−0.833) | Clear — recorded | `E1521`, `E0521`, `E1528`, `E3014` (plain cream / cream-dominant in-hex fill, clear-predicted neighbors) |
+| Desert (−2.0e8, −0.882) | Rough / salt-marsh — skipped | `E0313` (brown-olive key fill; all 6 neighbors desert-predicted — ambiguous, unrecorded), `E1212` (branching yellow channels) |
+| Desert (−2.0e8) | Delta — skipped | `E3628`, `E3831` |
+
+5 hexes were added with `verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`,
+and the S6.10 PDF 5 source in `src/scenario/map-terrain/section-e.ts` — all
+**clear**: `E0228`, `E0521`, `E1521`, `E1528`, `E3014`. No desert hex was
+confirmed: all 8 selected desert predictions were corrected by the visual reads.
+19 of 20 classifier predictions were corrected overall; only `E0228` (clear)
+was confirmed. Pixel calibration anchors (clear prototype RGB ≈ 253/239/187,
+in-hex clear fractions): `E3014` 0.83, `E1528` 0.70, `E4206` 0.66 + sea
+0.23, `E4007` 0.61 + sea 0.17, `E0521` 0.62, `E1521` 0.89. No thresholds
+changed and no new auto-accepts were added; no Map E clear prediction was
+auto-accepted from cross-map transfer. This remains a bounded audit, not
+complete-map coverage or independent review; the next bounded queue (the next
+~20 lowest-ratio unverified clear/desert candidates of the 666 remaining —
+479 clear, 187 desert) is recorded in the PR body and
+[progress.md](progress.md).
