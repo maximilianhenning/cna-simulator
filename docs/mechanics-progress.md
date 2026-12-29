@@ -1,8 +1,9 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #31
-breaking-off/Contact/Engaged checkpoint in draft PR #84).
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #32
+8.5 reaction movement implemented on top of the #31 contact state; draft PR
+opened by the orchestrator).
 Baseline at session start: 174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
 After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251.
 After M3 movement core: 264/264 tests, typecheck clean.
@@ -12,6 +13,7 @@ After issue #30 review resolution: 299/299 Node tests + 33/33 script tests, type
 After issue #31 checkpoint: 317/317 Node tests + 33/33 script tests, typecheck clean; PR #84 CI passed.
 After issue #31 review checkpoint: 319/319 Node tests + 33/33 script tests, typecheck and build clean; final policy validation remains blocked only by the unapproved test path.
 After issue #31 SI-016/scope cleanup: 318/318 Node tests + 33/33 script tests, typecheck and build clean; final worker validator passed all 9 changed paths; fresh CI is tracked in PR #84.
+After issue #32 (8.5 reaction movement): 418/418 Node tests + 33/33 script tests, typecheck and build clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -23,7 +25,7 @@ comment) before editing, work on the policy branch, open a draft PR with
 URL. Direct pushes to `main` are superseded by this board process; dependency
 chains (`depends/<n>` labels) gate which issues are claimable.
 
-## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (#29) + phase-start Contact (#30) + segment breaking-off/Contact/Engaged state (#31 draft PR #84) engine-integrated
+## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (#29) + phase-start Contact (#30) + segment breaking-off/Contact/Engaged state (#31 draft PR #84) + 8.5 reaction movement (#32) engine-integrated
 
 The simulator is still INCOMPLETE and the official campaign is not playable.
 What is now engine-integrated (code + tests + coverage entries):
@@ -462,14 +464,17 @@ by walking the full canonical path.
    [issue #89](https://github.com/maximilianhenning/cna-simulator/issues/89)
    owns Operations Stage Engaged-marker expiry. Final worker validation passed;
    fresh CI is tracked in PR #84 before the worker requests coordinator review.
-   #31 remains in-flight/blocked until that checkpoint and #32 remains
-   unassigned. After #31 resolves, the recorded queue is **#32 (8.5 reaction)**,
-   **#33 (8.7 rail)**, **#34 (8.9 trucks and 8.18/8.97 timing)**, **#35 (9.33
+   #31 remains in-flight/blocked until that checkpoint. **#32 (8.5 reaction
+   movement)** is implemented on top of the #31 contact state
+   (`src/engine/cna/reaction-movement.ts` + module/state/zoc wiring;
+   18 synthetic tests in `test/mechanics/reaction-movement.test.ts`; pending
+   reaction triggers preserved, reaction actor acts without phasing, break-off
+   CP waived under 8.52, 8.53d Engaged-marker half enforced, with the
+   "in combat" half and 8.53b/8.54 classification paths failing loudly).
+   The recorded queue after #32 is **#33 (8.7 rail)**, **#34 (8.9 trucks and
+   8.18/8.97 timing)**, **#35 (9.33
    road space)**, **#36 (8.19 Marble Arch)**, and **#37 (weather effects)**. Issue #89 remains
-   blocked by #31; follow-ups #72/#73/#74 remain blocked as recorded. For #32,
-   preserve pending-reaction state + non-phasing actor actions, waive break-off
-   CP under 8.52, and enforce the 8.53d prohibition for units in combat or
-   Engaged; 8.53b/8.54 still need classification data.
+   blocked by #31; follow-ups #72/#73/#74 remain blocked as recorded.
 2. **Counter characteristics transcription** (unit-class data) to convert
    the loud 'counter-characteristics' failures (8.32/8.44/8.45 prohibitions,
    10.15 ZOC threshold, 10.26 negation) into evaluable checks, and the
