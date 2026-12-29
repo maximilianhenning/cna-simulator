@@ -40,7 +40,8 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-2,983 hexes total: **568 visually verified** + **2,415 classifier-auto-accept**
+2,998 hexes total: **568 visually verified** (450 `visual-tile` + 118
+`visual-contact-sheet`) + **2,430 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -53,11 +54,11 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 587 | 70 | 517 | 1,021 | 10 |
-| C | 1,939 | 1,168 | 377 | 791 | 771 | 1 |
+| B | 1,608 | 607 | 90 | 517 | 1,001 | 10 |
+| C | 1,939 | 1,163 | 357 | 806 | 776 | 1 |
 | D | 1,326 | 281 | 60 | 221 | 1,045 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **2,983** | **568** | **2,415** | **4,838** | **12** |
+| **Total** | **7,821** | **2,998** | **568** | **2,430** | **4,823** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -502,7 +503,7 @@ cells + 12 referenced outside-range hexes); final printed totals remain unknown.
 
 
 <<<<<<< HEAD
-Last updated: 2026-12-29 (issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1; issue #12, Map C columns 26–35 candidate batch 2; issue #13, Map C columns 36–43 candidate batch 1; issue #14, Map C columns 36–43 candidate batch 2/2; issue #15, Map C columns 44–46 Tobruk coast batch).
+Last updated: 2026-12-29 (issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1; issue #12, Map C columns 26–35 candidate batch 2; issue #13, Map C columns 36–43 candidate batch 1; issue #14, Map C columns 36–43 candidate batch 2/2).
 =======
 Last updated: 2026-12-29 (issue #24, Map B rough/salt-marsh candidate batch 2; issue #95, Map A base-terrain visual batch 2 columns 11–20; issue #97, Map C surface connectivity; issue #9, Map C columns 16–25 candidate batch 1, PR #85; issue #11, Map C columns 26–35 candidate batch 1; issue #12, Map C columns 26–35 candidate batch 2).
 >>>>>>> origin/main
@@ -530,11 +531,11 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 587 | 70 | 517 | 1,021 | 10 |
-| C | 1,939 | 1,168 | 377 | 791 | 771 | 1 |
+| B | 1,608 | 607 | 90 | 517 | 1,001 | 10 |
+| C | 1,939 | 1,163 | 357 | 806 | 776 | 1 |
 | D | 1,326 | 281 | 60 | 221 | 1,045 | 0 |
 | E | 1,428 | 517 | 41 | 476 | 911 | 0 |
-| **Total** | **7,821** | **2,983** | **568** | **2,415** | **4,838** | **12** |
+| **Total** | **7,821** | **2,998** | **568** | **2,430** | **4,823** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -714,6 +715,63 @@ no new auto-accepts. Next bounded batch (20 candidates, not yet processed):
 `B4411` (.854), `B4121` (.855), `B1902` (.858), `B3210` (.877), `B4310`
 (.888), `B4333` (.916), `B2934` salt-marsh (.929), `B2115` (.934), `B6227`
 (.938), `B3629` (.940), `B2033` (.942).
+
+### Issue #25 Map B desert/clear candidate batch (20 reads, 2026-12-29)
+
+Twenty previously unrecorded Map B desert/clear classifier candidates — the
+lowest-ratio unverified predictions in {desert, clear} remaining after the
+#23/#24 rough/salt-marsh batches, classifier thresholds unchanged — were
+verified with high-zoom contextual crops (±160 px at 3× upscale) from the
+S6.10 PDF 2 Map B render (150 DPI, 90° CW rotation; lattice
+`x = 80.89*col + 124.2`, `y = 94.24*row − 11.3 (even col) / −58.7 (odd col)`),
+each read against the printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 189).
+All 20 records are committed in `src/scenario/map-terrain/section-b.ts` with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, source S6.10 pdfPage 2.
+Results:
+
+- **desert (12):** `B6020` (.572), `B5104` (.602), `B6021` (.608), `B5310`
+  (.643), `B5626` (.663, corrected from clear), `B5203` (.696, corrected from
+  clear), `B4906` (.723, corrected from clear), `B5004` (.742), `B5722` (.743),
+  `B6016` (.776), `B5005` (.792), `B5707` (.792) (golden/brown-gold majority
+  fill = TERRAIN KEY Desert; track/coast line overlays do not change base
+  terrain; `B5203`/`B4906` sit inside desert neighbor fields).
+- **clear (4):** `B1233` (.427), `B4233` (.700), `B2320` (.716), `B4026` (.793)
+  (plain cream = TERRAIN KEY Clear; the gold/olive blobs at hex edges belong
+  to neighboring hexes — e.g. the blob at `B1233`'s top edge is `B1232`).
+- **sea (3, classifier desert corrected):** `B6005` (.485), `B5830` (.637),
+  `B5906` (.697) (solid light blue = TERRAIN KEY Sea; `B5906` is a coast hex).
+- **rough (1, classifier clear corrected):** `B1232` (.531) (coherent
+  brown/olive minority patch on cream majority = TERRAIN KEY Rough).
+
+Classifier corrections: 7 of 20 predictions were corrected — desert → sea
+(3: `B6005`, `B5830`, `B5906`), clear → rough (1: `B1232`), clear → desert
+(3: `B5626`, `B5203`, `B4906`); 13 predictions confirmed. Nine candidates were
+**skipped, not recorded**: `B6028` (inside the Derna Holding Box panel),
+`B6027` (coast/holding-box boundary, half sea half cream), `B6332`, `B6334`,
+`B6335`, `B6310`, `B6317`, `B6333` (east margin columns 61–63: off-map/coast
+sea-cream splits), `B4808` (scattered speckle with no coherent blob and mixed
+neighbors — ambiguous after multiple reads). All 20 recorded hexes were
+unrecorded before this batch, so Map B records grow 587 → 607 (visual 70 → 90,
+classifier 517 unchanged; missing 1,021 → 1,001; totals 2,978 → 2,998 base,
+548 → 568 visual, 4,843 → 4,823 missing — the two manifest tables above were
+also realigned to source, the Map D row had drifted from `section-d.ts` at the
+seed commit). Focused test added in `test/map-terrain/section-b.test.ts`
+("Map B desert/clear candidate batch matches contextual reads"). No classifier
+thresholds changed; no new auto-accepts. 1,568 desert/clear candidates remain
+(1,529 inland col ≤ 60, 39 margin col 61–63). Next bounded batch (20 inland
+candidates, not yet processed): `B5723` desert (.793), `B5821` desert (.799),
+`B5911` clear (.804), `B4614` clear (.816), `B5207` desert (.820), `B1616`
+clear (.821), `B2722` clear (.823), `B5314` desert (.828), `B3417` clear
+(.851), `B3216` clear (.853), `B5316` desert (.855), `B4908` clear (.867),
+`B5511` desert (.871), `B5507` desert (.878), `B1717` clear (.879), `B5912`
+desert (.886), `B5811` desert (.889), `B5425` clear (.897), `B3814` clear
+(.900), `B5215` desert (.934). The margin queue (col 61–63, lowest ratios
+`B6323` (.742), `B6326` (.743), `B6320` (.745), `B6307` (.748), `B6311`
+(.749), `B6319` (.749), `B6325` (.750), `B6309` (.751), `B6331` (.752),
+`B6302` (.753), `B6303` (.755), `B6321` (.756), `B6322` (.760), `B6315`
+(.762), `B6305` (.765), `B6324` (.770), `B6306` (.773), `B6316` (.773),
+`B6313` (.774), `B6314` (.774)) is expected to mostly skip as coast/off-map
+splits.
 
 ### Issue #97 Map C surface-connectivity pass (2026-12-28)
 
