@@ -456,3 +456,39 @@ classifier predictions were corrected. This remains a bounded audit, not
 complete-map coverage or independent review; 270 unrecorded rough/salt-marsh
 candidates remain on Map B, with the next bounded 20-candidate queue recorded in
 [progress.md](progress.md).
+
+## Contextual candidate audit — Map D rough/coast batch 2 (2026-12-29)
+
+Issue #27 selected the 20 lowest-ratio remaining unverified rough/coast
+predictions on Map D after issue #26's batch 1, excluding all previously
+visually verified hexes and earlier batches, under the at-most-20 cap. Each
+candidate was read from S6.10 PDF 4 contextual crops at ±160 px and 3× upscale
+(working frame: Map D page rendered at 150 DPI, rotated 90° CW; lattice
+re-extracted 2026-12-29 at columns 1–59 × rows 1–34,
+`x = 81.08*col + 116.8`, `y = 94.05*row − 29.4` even col / `− 76.6` odd col)
+against the printed TERRAIN KEY on S6.10 PDF 1 (duplicate S1 PDF 191).
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Rough | Clear | `D1313`, `D0313`, `D1509` |
+| Coast | Clear | `D2014`, `D5513`, `D5530` |
+| Coast | Sea | `D3923`, `D3924`, `D3925`, `D3926`, `D4027`, `D4028`, `D4130`, `D4123` |
+| Rough | Sea | `D4221`, `D3831` |
+| Coast | Coast | `D4131` |
+| Rough | Rough | `D2809`, `D2928`, `D3516` |
+
+Seventeen hexes were previously unrecorded and were added; three
+(`D3924`, `D3925`, `D3926`) upgrade earlier classifier-auto-accept records in
+place. All 20 carry `verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`,
+and the S6.10 PDF 4 source in `src/scenario/map-terrain/section-d.ts`; no new
+auto-accept records or threshold changes were made. No printed hex border
+lines exist on the map, so every read used the full ±160 px context rather
+than tight label-centered crops. The east margin (columns 44–58) is paper-tinted
+tan with zero blue inside those hexes — not coast, matching the batch-1 clear
+controls `D5825`/`D5808`. `D2809` is a brown/olive rough blob inside the rough
+cluster spanning cols 23–31, rows 6–12; `D3831` is solid sea under a printed
+weather box; `D4131` shows the wavy horizontal sea/land split of the Coast key
+symbol (upper ~40% sea-blue). 16 of 20 classifier predictions were corrected.
+This remains a bounded audit, not complete-map coverage or independent review;
+the next bounded 10-candidate queue is recorded in
+[progress.md](progress.md).
