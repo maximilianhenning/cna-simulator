@@ -425,6 +425,42 @@ post-batch rerank leaves no remaining rough/salt-marsh candidates in columns
 26–35, completing batch 2/2 for this column range. This remains a bounded audit,
 not complete-map coverage or independent review.
 
+## Contextual candidate audit — Map C columns 36–43, batch 2 (2026-12-29)
+
+Issue #14 selected the 20 lowest-ratio remaining unverified rough/salt-marsh
+predictions in columns 36–43 (excluding already visually verified hexes and all
+earlier batches, including the issue #13 columns 36–43 batch 1 selections), under
+the at-most-20 cap. Each candidate was read from S6.10 PDF 3 contextual crops at
+±160 px and 3× upscale against the printed TERRAIN KEY on S6.10 PDF 1, with
+per-hex pixel statistics confirming each fill against the key colors (desert
+solid gold, rough olive mottle, clear cream, salt-marsh cream with yellow
+dendritic channels, wadi green overlay).
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Rough | Rough | `C3908`, `C3702`, `C3729`, `C3627`, `C3907`, `C3731` |
+| Salt Marsh | Rough | `C4320` |
+| Rough | Clear | `C4111`, `C3607`, `C3934`, `C3808`, `C4008`, `C3812`, `C4311`, `C4207`, `C4112`, `C3824`, `C4108`, `C4211` |
+| Salt Marsh | Clear | `C3805` |
+
+No salt-marsh hex was confirmed in this batch. Three classifier-auto-accept
+Clear records were upgraded in place (`C3805`, `C3934`, `C3812`) and seventeen
+previously unrecorded hexes were added, all with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, and the S6.10 PDF 3
+source; no new auto-accept records or threshold changes were made. 14 of the 20
+classifier predictions were corrected. `C4320` was resolved as Rough, not Salt
+Marsh: its band fill (median RGB ≈ (189,162,81)) matches the verified-rough
+olive family (`C4107`, `C3908`) with dark specks and cream above/below, not the
+salt-marsh key symbol (cream with yellow dendritic channels). Five Clear hexes
+(`C3808`, `C3607`, `C4008`, `C4207`, `C4108`) carry a green wadi overlay on a
+cream base; the overlay does not change the base terrain (same resolution as
+the `E3125` precedent). A post-batch rerank leaves the next bounded batch of 12
+remaining candidates in columns 36–43 as `C3623`, `C4004`, `C3903`, `C4305`,
+`C4006`, `C3707`, `C3610`, `C3728`, `C4106`, `C3802`, `C3713`, `C3801`
+(recorded in the PR body; regenerate the post-merge classifier output before
+reading them). This remains a bounded audit, not complete-map coverage or
+independent review.
+
 ## Contextual candidate audit — Map B rough/salt-marsh batch 1 (2026-12-28)
 
 Issue #23 selected the 20 lowest-ratio remaining unverified rough/salt-marsh
