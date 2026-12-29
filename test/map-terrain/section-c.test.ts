@@ -350,6 +350,61 @@ test('map terrain: columns 47–49 Tobruk coast batch (issue #16) matches contex
   assert.match(findHexTerrain('C4921')?.notes ?? '', /ratio -0\.196/);
 });
 
+test('map terrain: columns 50–52 Tobruk coast batch (issue #17) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    C5011: 'sea',
+    C5012: 'sea',
+    C5016: 'sea',
+    C5019: 'sea',
+    C5112: 'sea',
+    C5211: 'sea',
+    C5217: 'sea',
+    C5233: 'sea',
+    C5122: 'coast',
+    C5029: 'coast',
+    C5229: 'coast',
+    C5210: 'clear',
+    C5130: 'clear',
+    C5224: 'clear',
+    C5226: 'clear',
+    C5227: 'clear',
+    C5026: 'clear',
+    C5027: 'clear',
+    C5028: 'clear',
+    C5228: 'clear',
+  };
+  assert.equal(Object.keys(expected).length, 20);
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 3, hexId);
+  }
+  assert.match(findHexTerrain('C5011')?.notes ?? '', /Sea key symbol/);
+  assert.match(findHexTerrain('C5217')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('C5217')?.notes ?? '', /Sea key symbol/);
+  assert.match(findHexTerrain('C5233')?.notes ?? '', /open sea/);
+  assert.match(findHexTerrain('C5122')?.notes ?? '', /Coast key symbol/);
+  assert.match(findHexTerrain('C5029')?.notes ?? '', /Coast key symbol/);
+  assert.match(findHexTerrain('C5229')?.notes ?? '', /Coast key symbol/);
+  assert.match(findHexTerrain('C5122')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('C5029')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('C5229')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('C5210')?.notes ?? '', /Clear key symbol/);
+  assert.match(findHexTerrain('C5130')?.notes ?? '', /Clear key symbol/);
+  assert.match(findHexTerrain('C5224')?.notes ?? '', /holding-box table/);
+  assert.match(findHexTerrain('C5226')?.notes ?? '', /holding-box table/);
+  assert.match(findHexTerrain('C5227')?.notes ?? '', /holding-box table/);
+  assert.match(findHexTerrain('C5026')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('C5027')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('C5228')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('C5224')?.notes ?? '', /Clear key symbol/);
+  assert.match(findHexTerrain('C5028')?.notes ?? '', /confirmed/);
+  assert.match(findHexTerrain('C5112')?.notes ?? '', /ratio 1\.000/);
+});
+
 test('map terrain: column 04 transect is complete', () => {
   const expected: string[] = [
     ...Array(21).fill('desert'),

@@ -604,3 +604,50 @@ not tight label-centered crops. This remains a bounded audit, not complete-map
 coverage or independent review; the next bounded queue of 59 remaining
 candidates in columns 47–49 is recorded in the PR body and
 [progress.md](progress.md).
+
+## Contextual candidate audit — Map C columns 50–52 Tobruk coast, issue #17 (2026-12-29)
+
+Issue #17 selected the 20 lowest-ratio / most ambiguous remaining unverified
+**coast/sea and adjacent non-sea** candidates in Map C columns 50–52, excluding
+all previously visually verified hexes, all earlier batches, and the issue-#16
+columns 47–49 batch, under the at-most-20 cap. Each candidate was read from
+S6.10 PDF 3 contextual crops at ±160 px and 3× upscale (working frame: Map C
+page rendered at 150 DPI, rotated 90° CW; lattice `x = 81.0*col + 140.6`,
+`y = 94.0*row + 31.0` even col / `94.0*row − 16.0` odd col) against the
+printed TERRAIN KEY on S6.10 PDF 1 (duplicate S1 PDF 190), with per-hex
+exact-hexagon pixel fractions (strict sea = `b−r > 40 and b > 180`).
+Holding-box / chart-table inset hexes were transcribed explicitly from the
+contextual crops rather than auto-accepted.
+
+Row-scan evidence for columns 50–52 (x 4138–4458): open sea north of y~890;
+land strip y 896–1018 (sea fraction 0.006); sea band y 1018–2031 carrying the
+printed chart tables (strict sea confirmed in the table gaps at the same scan
+rows, e.g. y 1290–1320 fraction 0.347 and y 2010–2034 fraction 0.491); land
+strip y 2034–2743 carrying the big printed Tobruk holding-box table (solid sea
+only west of x 3928 in the box rows — max sea x 4124 at y 2742 — and visible
+land east of the table x 5060–5135 is plain cream with no coastline); strait
+sea band y 2744–2755 full width; land strip y 2760–3095 with a desert gold
+block y 2848–2976 x 4170–5160; open sea from y 3096.
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Sea | Sea (confirmed, printed chart-table rows over the y 1018–2031 sea band — overlays) | `C5011` (0.97), `C5012` (0.79), `C5016` (0.93), `C5019` (0.84), `C5112` (1.00, sea 1.00), `C5211` (0.92); open sea `C5233` (0.47; sea fraction 0.937, sea spans y 3095–3179) |
+| Clear | Sea (corrected) | `C5217` (0.90) — pale chart-cell blue (b−r ~26) is printed table shading; strict sea at the same scan rows |
+| Sea / Clear | Coast (corrected) | `C5122` (sea 0.77; sea band y 2016–2028 crosses the hex top, sea 0.111), `C5029` (clear 0.58; strait y 2743–2778 crosses, sea 0.179), `C5229` (clear 0.55; strait y 2743–2754 crosses, sea 0.150) |
+| Clear | Clear (confirmed) | `C5210` (0.82; north land strip, no sea inside the hex), `C5130` (0.68; south land strip), `C5028` (0.81; table text over cream 0.646) |
+| Coast / Sea | Clear (corrected) | `C5224` (coast 1.00), `C5226` (coast 1.02), `C5227` (coast 1.02), `C5026` (sea 0.99), `C5027` (coast 1.01), `C5228` (sea 0.98) — all inside the printed Tobruk holding-box table over the y 2034–2743 land strip; visible land east of the table is plain cream, so the insets are overlays over clear land, not coast |
+
+All 20 hexes were previously unrecorded and were added with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, and the S6.10 PDF 3
+source in `src/scenario/map-terrain/section-c.ts`; no thresholds changed and no
+new auto-accepts were added. 10 of the 20 classifier predictions were corrected
+(1 clear → sea: `C5217`; 3 sea/clear → coast: `C5122`, `C5029`, `C5229`; 6
+coast/sea → clear: `C5224`, `C5226`, `C5227`, `C5026`, `C5027`, `C5228`).
+Visual evidence notes: the loose `~` class in ASCII crops also matches pale
+chart-cell blue (b−r 20–40), so sea was confirmed only with the strict threshold
+`b−r > 40 and b > 180`; coast hexes show a full-width sea band crossing the hex
+between land strips. Edge contamination from the neighboring table insets
+was resolved with the ±160 px context, not tight label-centered crops. This
+remains a bounded audit, not complete-map coverage or independent review; the
+next bounded queue of 78 remaining candidates in columns 50–52 is recorded in
+the PR body and [progress.md](progress.md).
