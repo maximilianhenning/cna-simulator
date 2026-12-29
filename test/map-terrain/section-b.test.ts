@@ -93,3 +93,47 @@ test('map terrain: Map B rough/salt-marsh candidate batch 2 matches contextual r
   assert.match(findHexTerrain('B3632')?.notes ?? '', /corrected/);
   assert.match(findHexTerrain('B2109')?.notes ?? '', /corrected/);
 });
+
+test('map terrain: Map B desert/clear candidate batch matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    B1233: 'clear',
+    B6005: 'sea',
+    B1232: 'rough',
+    B6020: 'desert',
+    B5104: 'desert',
+    B6021: 'desert',
+    B5830: 'sea',
+    B5310: 'desert',
+    B5626: 'desert',
+    B5203: 'desert',
+    B5906: 'sea',
+    B4233: 'clear',
+    B2320: 'clear',
+    B4906: 'desert',
+    B5004: 'desert',
+    B5722: 'desert',
+    B6016: 'desert',
+    B5005: 'desert',
+    B5707: 'desert',
+    B4026: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 2, hexId);
+  }
+  assert.match(findHexTerrain('B1232')?.notes ?? '', /TERRAIN KEY Rough/);
+  assert.match(findHexTerrain('B6020')?.notes ?? '', /TERRAIN KEY Desert/);
+  assert.match(findHexTerrain('B5626')?.notes ?? '', /TERRAIN KEY Desert/);
+  assert.match(findHexTerrain('B6005')?.notes ?? '', /TERRAIN KEY Sea/);
+  assert.match(findHexTerrain('B5830')?.notes ?? '', /TERRAIN KEY Sea/);
+  assert.match(findHexTerrain('B5906')?.notes ?? '', /TERRAIN KEY Sea/);
+  assert.match(findHexTerrain('B1233')?.notes ?? '', /TERRAIN KEY Clear/);
+  assert.match(findHexTerrain('B4026')?.notes ?? '', /TERRAIN KEY Clear/);
+  assert.match(findHexTerrain('B5203')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('B4906')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('B5626')?.notes ?? '', /corrected/);
+});
