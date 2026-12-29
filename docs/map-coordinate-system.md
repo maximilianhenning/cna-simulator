@@ -461,6 +461,47 @@ remaining candidates in columns 36–43 as `C3623`, `C4004`, `C3903`, `C4305`,
 reading them). This remains a bounded audit, not complete-map coverage or
 independent review.
 
+## Contextual candidate audit — Map C columns 44–46 Tobruk coast (2026-12-29)
+
+Issue #15 selected the 20 lowest-ratio remaining unverified coast/sea and
+adjacent non-sea candidates in columns 44–46 around Tobruk (excluding already
+visually verified hexes and the issue #13/#14 columns 36–43 batches), under the
+at-most-20 cap. Each candidate was read from S6.10 PDF 3 contextual crops at
+±160 px and 3× upscale against the printed TERRAIN KEY on S6.10 PDF 1 (duplicate
+S1 PDF 190), with per-hex pixel statistics confirming each fill against the key
+colors (sea solid blue, coast cream land with wavy shoreline, clear cream, rough
+olive mottle, salt-marsh cream with yellow dendritic channels).
+
+| Classifier prediction | Visual result | Hex IDs |
+| --- | --- | --- |
+| Coast | Sea | `C4423`, `C4623`, `C4628`, `C4629`, `C4633` |
+| Sea | Sea | `C4429`, `C4430`, `C4431`, `C4432`, `C4433`, `C4434`, `C4521`, `C4523`, `C4533`, `C4625` |
+| Rough | Sea (Holding Box inset over sea) | `C4526`, `C4527` |
+| Rough | Rough | `C4514` |
+| Salt Marsh | Rough | `C4409`, `C4609` |
+
+Five classifier Coast predictions (`C4423`, `C4623`, `C4628`, `C4629`, `C4633`)
+are actually Sea: their interiors are solid blue with no cream land fill or wavy
+shoreline, matching the Sea key symbol. `C4526` and `C4527` have 100% cream
+interiors but sit fully inside the unbordered cream "Bardia Holding Box" inset
+(printed over solid blue sea on the rotated 150-DPI page at roughly x≈3595–3835,
+y≈2200–2540); the holding-box overlay is not terrain, so both are Sea.
+`C4625`'s left tip overlaps the holding-box corner but its hex is solid blue
+(Sea). `C4409` and `C4609` show the rough olive-mottle fill (mixed brown/cream
+pixel shares with no yellow dendritic channels), matching the verified-rough
+family, not the salt-marsh key symbol; `C4514` confirms the classifier's Rough
+call at ratio 0.382. Fifteen classifier-auto-accept Sea records were upgraded in
+place and five previously unrecorded hexes were added (`C4409`, `C4514`, `C4526`,
+`C4527`, `C4609`), all with `verification: 'visual-tile'`, `verifiedAt:
+'2026-12-29'`, and the S6.10 PDF 3 source; no new auto-accept records or threshold
+changes were made. 9 of the 20 classifier predictions were corrected. A
+post-batch rerank leaves the next bounded batch of 20 remaining candidates in
+columns 44–46 as `C4619`, `C4417`, `C4519`, `C4618`, `C4425`, `C4426`, `C4505`,
+`C4612`, `C4412`, `C4416`, `C4518`, `C4605`, `C4410`, `C4510`, `C4620`, `C4415`,
+`C4509`, `C4610`, `C4414`, `C4525` (56 candidates remain; recorded in the PR
+body; regenerate the post-merge classifier output before reading them). This
+remains a bounded audit, not complete-map coverage or independent review.
+
 ## Contextual candidate audit — Map B rough/salt-marsh batch 1 (2026-12-28)
 
 Issue #23 selected the 20 lowest-ratio remaining unverified rough/salt-marsh
