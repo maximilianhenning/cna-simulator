@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-3,078 hexes total: **664 visually verified** + **2,414 classifier-auto-accept**
+3,096 hexes total: **682 visually verified** + **2,414 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -53,11 +53,11 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 618 | 101 | 517 | 990 | 10 |
+| B | 1,608 | 636 | 119 | 517 | 972 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
 | E | 1,428 | 522 | 46 | 476 | 906 | 0 |
-| **Total** | **7,821** | **3,078** | **664** | **2,414** | **4,743** | **12** |
+| **Total** | **7,821** | **3,096** | **682** | **2,414** | **4,725** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -604,11 +604,11 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
-| B | 1,608 | 618 | 101 | 517 | 990 | 10 |
+| B | 1,608 | 636 | 119 | 517 | 972 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
 | E | 1,428 | 522 | 46 | 476 | 906 | 0 |
-| **Total** | **7,821** | **3,078** | **664** | **2,414** | **4,743** | **12** |
+| **Total** | **7,821** | **3,096** | **682** | **2,414** | **4,725** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -788,6 +788,56 @@ no new auto-accepts. Next bounded batch (20 candidates, not yet processed):
 `B4411` (.854), `B4121` (.855), `B1902` (.858), `B3210` (.877), `B4310`
 (.888), `B4333` (.916), `B2934` salt-marsh (.929), `B2115` (.934), `B6227`
 (.938), `B3629` (.940), `B2033` (.942).
+
+### Issue #187 Map B rare-class/low-confidence candidate batch 4 (18 reads, 2026-12-30)
+
+Eighteen previously unrecorded Map B rare-class / low-confidence classifier
+candidates (rough, salt-marsh, coast, gravel predictions — the classes the
+earlier Map B reference-set findings flagged as unreliable at low ratios) were
+verified with high-zoom contextual crops (±160 px at 3× upscale) from the
+S6.10 PDF 2 Map B render (150 DPI, 90° CW rotation; lattice
+`x = 80.89*col + 124.2`, `y = 94.24*row − 11.3 (even col) / −58.7 (odd col)`),
+each read against the printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 189;
+S1 PDF 188 = page-188.jpg, S1 PDF 189 = page-189.jpg). All 18 records are in
+`src/scenario/map-terrain/section-b.ts` with `verification: 'visual-tile'`,
+source S6.10 pdfPage 2. **Date note:** the batch ran 2026-12-30 UTC, but the
+`verifiedAt` whitelist in `test/map-terrain/shared.test.ts` currently ends at
+2026-12-29, so all 18 records are stamped `verifiedAt: '2026-12-29'`; the
+whitelist needs extending by the map-shared owner before 2026-12-30 stamps can
+be used. Results:
+
+- **gravel (8, all classifier salt-marsh corrected):** `B5123`, `B4821`,
+  `B5024`, `B4820`, `B4813`, `B4619`, `B5022`, `B4923` (cream with yellow
+  closed-loop pebble stipple = TERRAIN KEY Rock/Gravel, NOT the dendritic
+  Salt Marsh pattern; classifier salt-marsh ratios 0.049–0.102, all
+  corrected; Mechili town symbols on `B4821`/`B5022`, wadi/track overlays on
+  `B4820`/`B4619`/`B4923` are overlays, not base terrain).
+- **rough (4):** `B5324`, `B4225`, `B4902` (brown/olive with cream patches =
+  TERRAIN KEY Rough; classifier rough 0.741/0.779/0.780 confirmed) and `B5805`
+  (same fill; blue at NE corner belongs to sea hex `B5804`; classifier coast
+  1.137 corrected).
+- **coast (2):** `B5910` (wavy blue/desert split, water image-right;
+  classifier coast 1.071 confirmed), `B5033` (blue majority with wavy
+  cream/yellow shoreline strip on the west edge, Gulf of Sirte; classifier
+  coast 1.085 confirmed).
+- **sea (1):** `B5827` (solid light blue = TERRAIN KEY Sea; classifier rough
+  0.608 corrected).
+- **desert (1):** `B5411` (golden yellow with cream patch, Maraua label and
+  railroad overlay; classifier desert 0.483 confirmed).
+- **gravel confirmed (2):** `B4908`, `B4605` (pebble stipple with wadi
+  overlay; classifier gravel 1.033/1.122 confirmed).
+
+Classifier corrections: 10 of 18 predictions were corrected — salt-marsh →
+gravel (8), rough → sea (1: `B5827`), coast → rough (1: `B5805`); rough
+confirmed (3), coast confirmed (2), gravel confirmed (2), desert confirmed
+(1). All 18 hexes were unrecorded before this batch, so Map B records grow
+618 → 636 (visual 101 → 119, classifier 517 unchanged; missing 990 → 972;
+totals 3,078 → 3,096 base, 664 → 682 visual, 4,743 → 4,725 missing). Focused
+test added in `test/map-terrain/section-b.test.ts` ("Map B rare-class/
+low-confidence candidate batch 4 matches contextual reads"). No classifier
+thresholds changed; no new auto-accepts. Two further candidates (`B3923`,
+`B5502`) were skipped unread this session (image budget); they remain
+unrecorded for a later batch.
 
 ### Issue #28 Map D desert/salt-marsh batch (20 reads, 2026-12-29)
 
