@@ -49,3 +49,36 @@ test('map terrain: Map A columns 11–20 visual batch 2 matches contextual reads
     assert.equal(record?.source.pdfPage, 1, hexId);
   }
 });
+
+test('map terrain: Map A columns 01–05 visual batch 1 matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    A0101: 'gravel',
+    A0103: 'gravel',
+    A0104: 'gravel',
+    A0106: 'gravel',
+    A0111: 'gravel',
+    A0112: 'gravel',
+    A0113: 'gravel',
+    A0116: 'salt-marsh',
+    A0122: 'clear',
+    A0134: 'desert',
+    A0228: 'clear',
+    A0229: 'desert',
+    A0230: 'desert',
+    A0231: 'desert',
+    A0232: 'desert',
+    A0233: 'desert',
+    A0234: 'desert',
+    A0313: 'gravel',
+    A0426: 'clear',
+    A0427: 'clear',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 1, hexId);
+  }
+});
