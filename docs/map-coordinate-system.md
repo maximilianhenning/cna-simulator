@@ -804,3 +804,45 @@ audit, not complete-map coverage or independent review; the next bounded queue
 `E1816` 1.0, `E1912` 1.0, `E2011` 1.0, `E2032` 1.0, `E2102` 1.0, `E2112` 1.0,
 `E2113` 1.0, `E2302` 1.0) is recorded in the PR body and
 [progress.md](progress.md).
+
+## Contextual candidate audit — Map E rough/salt-marsh/coast batch 2, issue #21 (2026-12-30)
+
+Issue #21 selected the next bounded batch of up to 20 lowest-ratio / most
+ambiguous remaining unverified **rough, salt-marsh, and coast** predictions on
+Map E after issue #20 merged, excluding all previously visually verified hexes,
+all 20 city/facility holding-box hexes (`E1430`, `E1730`, `E1829`, `E1830`,
+`E1930`, `E1931`, `E1833`, `E2132`, `E2133`, `E2212`, `E3007`, `E3109`,
+`E3433`, `E3512`, `E3613`, `E3614`, `E3714`, `E3815`, `E4019`, `E4033` — these
+require explicit visual transcription, not classifier auto-acceptance), and
+all #18/#19/#20 candidates including their skips, under the at-most-20 cap.
+Each of the 20 candidates was read from S6.10 PDF 5 contextual crops at ±160 px
+and 3× upscale (same working frame as issues #18/#19/#20: Map E page rendered
+at 150 DPI, rotated 90° CW, 5293×3347 px; lattice fit
+`x = 81.0132*col + 141.65`, `y = 94.3803*row − 3.37 (even col) / − 50.77 (odd col)`,
+cols 1–42 × rows 1–34 = 1,428 printed hexes) against the printed TERRAIN KEY on
+S6.10 PDF 1 (duplicate S1 PDF 192 for Map E). Candidates came from
+`E-classified.json` ranked by ascending classifier ratio.
+
+| Classifier prediction (ratio) | Visual result | Hex IDs |
+| --- | --- | --- |
+| Coast (0.029, 0.032, 0.035, 0.038, 0.042, 0.044, 0.049, 0.057, 0.072, 0.075, 0.078, 0.079, 0.102, 0.119, 0.129, 0.145, 0.162, 0.287) | Sea — recorded (corrected) | `E3703`, `E3604`, `E3704`, `E3505`, `E3504`, `E3804`, `E3503`, `E3603`, `E3404`, `E3605`, `E3803`, `E3602`, `E3403`, `E3405`, `E3802`, `E3402`, `E3805`, `E3612` — full-hexagon (R=44) blue fraction 0.995–1.0, cream 0.0, all 8 directional wedges ≥ 0.99, identical to verified sea exemplars `E3705`/`E4220`/`E4221`; verified coast exemplars `E4026`/`E4122`/`E4132`/`E4225` always show a land wedge. `E3612` carries the "3612"/"Dekheila" overprint; the coastline lies in neighboring `E3512` to the west, not in-hex |
+| Rough (0.355) | Desert — recorded (corrected) | `E3329` — median RGB ~[187,188,107], gradient 10.7, matching verified desert `E3624` (median ~[191,189,105], gradient 10.4) |
+| Salt-marsh (0.365) | Rough — recorded (corrected) | `E0817` — median RGB ~[185,160,85], channel-pixel fraction ~0.0087, identical to adjacent verified rough `E0716`; verified salt-marsh exemplars `E0715`/`E0918`/`E2219`/`E2416` all show dendritic yellow channels (channel fraction 0.029–0.316), `E0817` has none |
+
+20 hexes were added with `verification: 'visual-tile'`, `verifiedAt:
+'2026-12-29'`, and the S6.10 PDF 5 source in
+`src/scenario/map-terrain/section-e.ts` — **18 sea**: `E3703`, `E3604`, `E3704`,
+`E3505`, `E3504`, `E3804`, `E3503`, `E3603`, `E3404`, `E3605`, `E3803`, `E3602`,
+`E3403`, `E3405`, `E3802`, `E3402`, `E3805`, `E3612`; **1 desert**: `E3329`;
+**1 rough**: `E0817`. All 20 recorded predictions were classifier corrections
+(18 coast→sea, 1 rough→desert, 1 salt-marsh→rough). **Date stamp:** the batch
+ran 2026-12-30 UTC but the `verifiedAt` whitelist in
+`test/map-terrain/shared.test.ts` ends at 2026-12-29, so per the issue-#187
+convention all 20 records are stamped `verifiedAt: '2026-12-29'`. No
+thresholds changed and no new auto-accepts were added; no Map E rare-class
+prediction was auto-accepted from cross-map transfer. This remains a bounded
+audit, not complete-map coverage or independent review; the next bounded queue
+(`E3916` coast 0.395, `E3305` coast 0.403, `E3128` rough 0.451, `E0816`
+salt-marsh 0.466, `E3418` rough 0.466, `E3310` coast 0.474, `E3517` rough 0.483,
+`E0126` rough 0.52, `E2630` rough 0.521, `E3230` rough 0.546) is recorded in
+the PR body and [progress.md](progress.md).

@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-29 (base commit `e00dae8`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2; issue #16, Map C columns 47–49 Tobruk coast batch, 20 reads; issue #17, Map C columns 50–52 Tobruk coast batch, 20 reads; issue #18, Map E clear/desert candidate batch 1, 20 reads; issue #19, Map E clear/desert candidate batch 2, 20 reads). This file is the resume point for any
+Last updated: 2026-12-30 (base commit `9f120b6`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2; issue #16, Map C columns 47–49 Tobruk coast batch, 20 reads; issue #17, Map C columns 50–52 Tobruk coast batch, 20 reads; issue #18, Map E clear/desert candidate batch 1, 20 reads; issue #19, Map E clear/desert candidate batch 2, 20 reads; issue #21, Map E rough/salt-marsh/coast candidate batch 2, 20 reads). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 `docs/map-coordinate-system.md`, and `docs/progress.md`. Update it at every commit.
 
@@ -40,11 +40,11 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-3,108 hexes total: **694 visually verified** + **2,414 classifier-auto-accept**
+3,166 hexes total: **752 visually verified** + **2,414 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
-### Authoritative working manifest (2026-12-29)
+### Authoritative working manifest (2026-12-30)
 
 `npm run map:manifest` deterministically generates `.cache/cna-sources/grid/manifest.json`.
 The current working inventory is **7,821 hex IDs**: 7,809 provisional OCR-lattice
@@ -52,12 +52,12 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
+| A | 1,520 | 456 | 46 | 410 | 1,064 | 1 |
 | B | 1,608 | 636 | 119 | 517 | 972 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
-| E | 1,428 | 534 | 58 | 476 | 894 | 0 |
-| **Total** | **7,821** | **3,108** | **694** | **2,414** | **4,713** | **12** |
+| E | 1,428 | 566 | 90 | 476 | 862 | 0 |
+| **Total** | **7,821** | **3,166** | **752** | **2,414** | **4,655** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -603,12 +603,12 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1,520 | 430 | 20 | 410 | 1,090 | 1 |
+| A | 1,520 | 456 | 46 | 410 | 1,064 | 1 |
 | B | 1,608 | 636 | 119 | 517 | 972 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
-| E | 1,428 | 534 | 58 | 476 | 894 | 0 |
-| **Total** | **7,821** | **3,108** | **694** | **2,414** | **4,713** | **12** |
+| E | 1,428 | 566 | 90 | 476 | 862 | 0 |
+| **Total** | **7,821** | **3,166** | **752** | **2,414** | **4,655** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -1036,6 +1036,66 @@ the PR body only): `E2933` (clear 0.535), `E2033` (desert 0.538), `E2925`
 0.646), `E1405` (desert 0.667), `E1024` (desert 0.682), `E3331` (clear 0.686),
 `E2831` (clear 0.691) of the 653 remaining unverified clear/desert candidates
 (477 clear, 176 desert).
+
+### Issue #21 Map E rough/salt-marsh/coast candidate batch 2 (20 reads, 2026-12-30)
+
+Twenty remaining Map E rough/salt-marsh/coast classifier candidates (lowest
+ratios / most ambiguous predictions after issue #20 merged; all previously
+verified hexes, all 20 city/facility holding-box hexes — `E1430`, `E1730`,
+`E1829`, `E1830`, `E1930`, `E1931`, `E1833`, `E2132`, `E2133`, `E2212`,
+`E3007`, `E3109`, `E3433`, `E3512`, `E3613`, `E3614`, `E3714`, `E3815`,
+`E4019`, `E4033` — and all #18/#19/#20 candidates and skips excluded;
+city/holding-box hexes require explicit visual transcription and were not
+selected) were checked against high-zoom contextual crops (±160 px at 3×
+upscale) from the 150 DPI Map E render (rotated 90° CW; same lattice fit as
+issues #18/#19: `x = 81.0132*col + 141.65`, `y = 94.3803*row − 3.37 (even
+col) / − 50.77 (odd col)`, cols 1–42 × rows 1–34 = 1,428 printed hexes), each
+read against the printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 192 for
+Map E). Selection came from `E-classified.json` ranked by ascending
+classifier ratio.
+
+Results (all 20 recorded with `verification: 'visual-tile'`, source S6.10
+pdfPage 5 in `src/scenario/map-terrain/section-e.ts`):
+
+- **sea (18; classifier predicted coast, corrected):** `E3703` (0.029),
+  `E3604` (0.032), `E3704` (0.035), `E3505` (0.038), `E3504` (0.042),
+  `E3804` (0.044), `E3503` (0.049), `E3603` (0.057), `E3404` (0.072),
+  `E3605` (0.075), `E3803` (0.078), `E3602` (0.079), `E3403` (0.102),
+  `E3405` (0.119), `E3802` (0.129), `E3402` (0.145), `E3805` (0.162),
+  `E3612` (0.287). Pixel evidence: full-hexagon (R=44) blue fraction
+  0.995–1.0, cream 0.0, all 8 directional wedges ≥ 0.99 — identical to
+  verified sea exemplars (`E3705`, `E4220`, `E4221`); verified coast
+  exemplars (`E4026`, `E4122`, `E4132`, `E4225`) always show a land wedge.
+  `E3612` carries the "3612"/"Dekheila" overprint; the coastline lies in
+  neighboring `E3512` to the west, not in-hex.
+- **desert (1; classifier predicted rough 0.355, corrected):** `E3329` —
+  median RGB ~[187,188,107], gradient 10.7, matching verified desert `E3624`
+  (median ~[191,189,105], gradient 10.4).
+- **rough (1; classifier predicted salt-marsh 0.365, corrected):** `E0817` —
+  median RGB ~[185,160,85], channel-pixel fraction ~0.0087, identical to
+  adjacent verified rough `E0716`; verified salt-marsh exemplars (`E0715`,
+  `E0918`, `E2219`, `E2416`) all show dendritic yellow channels (channel
+  fraction 0.029–0.316); `E0817` has none.
+
+Classifier corrections: 20 of 20 recorded predictions were corrected — 18
+coast→sea, 1 rough→desert (`E3329`), 1 salt-marsh→rough (`E0817`). **No
+classifier thresholds changed; no new auto-accepts; no cross-map auto-accept.**
+Map E records grow 546 → 566 (visual 70 → 90, classifier 476 unchanged;
+missing 882 → 862; totals 3,146 → 3,166 base, 732 → 752 visual, 2,414
+classifier unchanged, 4,675 → 4,655 missing). The Section-A row of the
+working manifest was also refreshed to actuals (456 base / 46 visual / 410
+classifier / 1,064 missing; stale since issue #95). Focused test added in
+`test/map-terrain/section-e.test.ts` ("Map E rough/salt-marsh/coast batch 2
+(issue #21, 2026-12-30) matches contextual reads"). **Date stamp:** the batch
+ran 2026-12-30 UTC but the `verifiedAt` whitelist in
+`test/map-terrain/shared.test.ts` ends at 2026-12-29, so per the issue-#187
+convention all 20 records are stamped `verifiedAt: '2026-12-29'`; the
+whitelist needs extending by the map-shared owner before 2026-12-30 stamps
+can be used. Next bounded batch (not yet processed; recorded in the PR body
+only): `E3916` (coast 0.395), `E3305` (coast 0.403), `E3128` (rough 0.451),
+`E0816` (salt-marsh 0.466), `E3418` (rough 0.466), `E3310` (coast 0.474),
+`E3517` (rough 0.483), `E0126` (rough 0.52), `E2630` (rough 0.521), `E3230`
+(rough 0.546).
 
 ### Issue #97 Map C surface-connectivity pass (2026-12-28)
 
