@@ -678,6 +678,47 @@ Classifier corrections: salt-marsh predictions corrected to rough (`A1212`,
 `A1217` replace earlier clear classifier-auto-accept records in place, so the
 net record count grows by 18 (412 → 430 Map A records; 2,804 → 2,822 total).
 
+### Issue #94 Map A base-terrain visual batch 1, columns 01–05 (2026-12-29)
+
+Twenty Map A hexes in columns 01–05 were verified with high-zoom contextual
+crops (±160 px, 3× upscale) from the S6.10 PDF 1 Map A render (150 DPI, 90° CW
+rotation of the original page image; lattice
+`cell_position(col,row) = (81.4*col+51, 93.75*row + (-69 if col even else -22.125))`),
+each read against the printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 188).
+Colors were classified on the ORIGINAL image (contrast enhancement was used
+only for grid extraction, since it shifts color distributions). Holding-box
+inset cream label areas were excluded as Coast mimics. All 20 records are
+committed in `src/scenario/map-terrain/section-a.ts` with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`, source S6.10
+pdfPage 1. Results:
+
+- **gravel (8):** `A0101`, `A0103`, `A0104`, `A0106`, `A0111`, `A0112`,
+  `A0113`, `A0313` (gold fill with orange pebble stipple = Rock/Gravel per
+  TERRAIN KEY; wadi strokes and dashed tracks crossing these hexes are
+  overlays, not base terrain; for `A0313` the olive blob sits in the
+  neighboring hex).
+- **salt-marsh (1):** `A0116` (cream with branching yellow channels = Salt
+  Marsh per TERRAIN KEY).
+- **clear (3):** `A0122`, `A0228`, `A0426` (plain cream = Clear; `A0427` also
+  plain cream — its gold blob lies in the eastern column-05 neighbor, not in
+  `A0427` itself).
+- **clear (4th):** `A0427`.
+- **desert (7):** `A0134`, `A0229`, `A0230`, `A0231`, `A0232`, `A0233`,
+  `A0234` (solid gold fill = Desert per TERRAIN KEY; `A0229` gold blob on
+  cream).
+
+Classifier cross-check (`python3 scripts/hash-hex-tiles.py --section A
+--classify-all` on the original image, k=3): **4 agreements** (`A0228` clear,
+`A0229` desert, `A0230` desert, `A0426` clear) and **16 corrections** —
+rough→gravel (`A0101`, `A0103`, `A0104`, `A0106`, `A0111`, `A0113`),
+rough→salt-marsh (`A0116`), rough→clear (`A0122`), rough→desert (`A0134`),
+desert→gravel (`A0112`), salt-marsh→desert (`A0231`–`A0234`), desert→gravel
+(`A0313`), desert→clear (`A0427`). Large-magnitude ratios (e.g. ±1e8) are
+degenerate k-NN artifacts and were quoted in the record notes anyway. No new
+records replaced existing ones (none of the 20 hexIds had prior entries), so
+the Map A record count grows 430 → 450 and `MAP_TERRAIN_VERIFIED` grows
+3,108 → 3,128 (Section A now 40 visual-tile records).
+
 ### Issue #96 Map C location-symbol pass (2026-12-28)
 
 Full transcription of the Map C location layer from S6.10 PDF 3 at 150 DPI,
