@@ -4,14 +4,15 @@ This file contains the binding engineering rules and essential project context
 for any session (human or agent). Last updated 2026-12-27.
 
 For task board operations, role responsibilities, and the coordination contract,
-see [`AUTOMATION.md`](AUTOMATION.md) and [`automation/roles.md`](automation/roles.md).
+see [`AUTOMATION.md`](AUTOMATION.md). (The former `automation/roles.md` described
+the retired manual-worker model and is deprecated.)
 For a complete documentation index, see [`README.md`](README.md).
 
 ## 0. Repository, workflow, stack
 
 - GitHub repo: `maximilianhenning/cna-simulator` (gh CLI authenticated).
-- Integration branch: `main`. Workers derive short-lived task branches at runtime
-  from the discovered issue and matching policy, and use draft PRs.
+- Integration branch: `main`. The orchestrator derives short-lived task branches
+  (`cna/<issue>-<slug>`) from the claimed issue and opens PRs.
 - The orchestrator (`cna-orchestrator` on Mistral Studio) runs autonomously on a
   30-minute schedule, claiming ready issues, spawning sandboxed workers, and
   auto-merging PRs that pass CI and ownership checks.

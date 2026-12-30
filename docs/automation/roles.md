@@ -1,5 +1,12 @@
 # Worker role prompts
 
+> **Deprecated (2026-12-29):** This file describes the former manual/coordinator
+> worker model. The project now runs on the autonomous **cna-orchestrator**
+> (Mistral Studio), which spawns sandboxed workers with prompts defined in the
+> `cna-simulator-orchestrator` repo (`worker/cna/prompts.py`). Workers no longer
+> self-claim issues. See [`../AUTOMATION.md`](../AUTOMATION.md) for the current
+> workflow. This file is retained for historical reference only.
+
 All roles share the same discovery, verification, and delivery protocol. Only
 the scope and ownership sections differ per role. This file replaces the former
 `prompts/coordinator.md`, `prompts/map.md`, `prompts/data.md`, and
