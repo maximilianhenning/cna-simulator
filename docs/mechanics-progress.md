@@ -1,9 +1,10 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #32
-8.5 reaction movement implemented on top of the #31 contact state; draft PR
-opened by the orchestrator).
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #33
+8.7 rail movement rules module implemented on top of the #32 reaction
+movement; engine wiring deferred to a follow-up issue; draft PR opened by the
+orchestrator).
 Baseline at session start: 174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
 After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251.
 After M3 movement core: 264/264 tests, typecheck clean.
@@ -14,6 +15,7 @@ After issue #31 checkpoint: 317/317 Node tests + 33/33 script tests, typecheck c
 After issue #31 review checkpoint: 319/319 Node tests + 33/33 script tests, typecheck and build clean; final policy validation remains blocked only by the unapproved test path.
 After issue #31 SI-016/scope cleanup: 318/318 Node tests + 33/33 script tests, typecheck and build clean; final worker validator passed all 9 changed paths; fresh CI is tracked in PR #84.
 After issue #32 (8.5 reaction movement): 418/418 Node tests + 33/33 script tests, typecheck and build clean.
+After issue #33 (8.7 rail movement rules module): 463/463 Node tests + 33/33 script tests, typecheck and build clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -267,6 +269,30 @@ What is now engine-integrated (code + tests + coverage entries):
     Final worker validation passed all 9 changed paths; fresh CI is tracked in
     PR #84. Reaction (#32), Retreat Before Assault, and Assault CRT integration
     were not expanded.
+- **M3 increment — rail movement rules module, issue #33**
+  (`src/engine/cna/rail-movement.ts`, `src/engine/cna/state.ts`,
+  `src/engine/cna/module.ts`, `test/mechanics/rail-movement.test.ts`,
+  2026-12-27): S1 case 8.7 (PDF 15 cases 8.7/8.71–8.73, PDF 16 cases
+  8.74–8.78; S6.1 PDF 15–16 duplicate printing visually checked identical)
+  is implemented as a rules module only — engine/movement-cycle wiring is
+  deliberately deferred to a follow-up issue. `legalRailEndpoints` does a
+  deterministic BFS over usable rail adjacency (surface 'railroad' hexes)
+  pruned by 8.73 path ZOC/Enemy-occupied hexes, 8.76 destroyed/unconstructed
+  rail hexes, and the 8.78 no-use-west-of-Axis-combat-unit cutoff;
+  `checkRailMovementEligibility` enforces 8.71 Commonwealth-only, 8.72 once
+  per Operations Stage, 8.73 start-on-rail-hex + zero expended CP + no Enemy
+  ZOC, and the 8.75 two-stacking-point cap; serializable `move-unit-rail`
+  seeds validate against the endpoint set, path, direction, and used-direction
+  state (8.74 once in each direction), and apply purely at 0 CP (8.77) with no
+  RNG or events. `CNARailMovementState` (operationStageKey, per-unit start-hex
+  snapshot, used directions) is validated in `validateCNAState` with a loud
+  duplicate-direction invariant. The printed 8.72 golden example (west from
+  Alexandria as far as Tobruk and reverse) is a test vector on a labeled
+  synthetic rail line; 20 tests cover positive/golden, negative
+  malformed-seed, boundary (8.74/8.75), and loud missing-data failures.
+  Supplies (8.75 maxes 49.3) are not transcribed, so only land units are
+  eligible — loud, no invented values; the destroyed-rail flag is a pending
+  map-track data handoff.
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 
@@ -471,7 +497,8 @@ by walking the full canonical path.
    reaction triggers preserved, reaction actor acts without phasing, break-off
    CP waived under 8.52, 8.53d Engaged-marker half enforced, with the
    "in combat" half and 8.53b/8.54 classification paths failing loudly).
-   The recorded queue after #32 is **#33 (8.7 rail)**, **#34 (8.9 trucks and
+   The recorded queue after #33 (8.7 rail rules module implemented; wiring
+   deferred) is **#34 (8.9 trucks and
    8.18/8.97 timing)**, **#35 (9.33
    road space)**, **#36 (8.19 Marble Arch)**, and **#37 (weather effects)**. Issue #89 remains
    blocked by #31; follow-ups #72/#73/#74 remain blocked as recorded.

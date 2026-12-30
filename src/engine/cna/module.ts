@@ -63,6 +63,7 @@ import {
   REACTION_RULE_IDS,
   reactionTriggersForMove,
 } from './reaction-movement.js';
+import { RAIL_RULE_IDS } from './rail-movement.js';
 import {
   CNA_SETUP_BLOCKERS,
   deriveGraphContext,
@@ -83,6 +84,7 @@ export const CNA_MODULE_RULE_IDS = {
   passReorganization: 'cna.19.0',
   moveUnit: 'cna.8.11',
   reactUnit: 'cna.8.5',
+  moveUnitRail: RAIL_RULE_IDS.railMovement,
   passMovement: 'cna.8.0',
   movementCost: 'cna.8.31',
 } as const;
@@ -382,9 +384,11 @@ export class CnaModule implements RulesModule<CNAState> {
    * S1 8.5 reaction (reaction-movement.ts): pending 8.51 triggers generate
    * react-unit seeds for the non-Phasing player, actor = other side.
    * Deferred (documented in docs/mechanics-progress.md): 8.6
-   * breaking-off costs, 8.7 rail, 8.9 trucks, 9.33 road space, 9.12 HQ
-   * stacking values, 10.21c, 10.3 holding off, 8.19 Marble Arch, weather
-   * effects, the 8.23 Reserve Status exception (18.0).
+   * breaking-off costs, 8.7 rail engine wiring (the 8.7 rules module lives
+   * in rail-movement.ts and exposes moveUnitRail seeds; wiring them into
+   * movementSeeds/applyMechanic is a follow-up issue), 8.9 trucks, 9.33 road
+   * space, 9.12 HQ stacking values, 10.21c, 10.3 holding off, 8.19 Marble
+   * Arch, weather effects, the 8.23 Reserve Status exception (18.0).
    */
   private movementSeeds(state: Readonly<CNAState>, actionable: ActionableNode): readonly ActionSeed[] {
     const actor = actionable.actor;
