@@ -40,43 +40,14 @@ export const ITALIAN_CHARACTERISTICS_SOURCES = {
   parenthesizedClarification: { sourceId: 'S4', pdfPage: 1, reference: '3.4 clarification' },
 } as const satisfies Record<string, SourceReference>;
 
-const value = (numericValue: number, parenthesized = false): PrintedNumericValue => ({ value: numericValue, parenthesized });
-const NA: CharacteristicRating = null;
-
-function characteristics(
-  idCode: string,
-  unitType: string,
-  cpa: number,
-  closeAssaultOffensive: CharacteristicRating,
-  closeAssaultDefensive: CharacteristicRating,
-  maximumToe: PrintedNumericValue,
-  source: SourceReference,
-): ItalianUnitCharacteristics {
-  return {
-    idCode,
-    unitType,
-    cpa,
-    cpaQualifier: 'none',
-    antiAir: NA,
-    barrage: NA,
-    antiArmor: NA,
-    vulnerability: NA,
-    armorProtection: NA,
-    closeAssaultOffensive,
-    closeAssaultDefensive,
-    maximumToe,
-    source,
-    corroboratingSource: ITALIAN_CHARACTERISTICS_SOURCES.duplicateChart,
-  };
-}
-
-// Issue #40 reconciliation: rows b, u, and bb are first-page (S1 PDF 169) rows of chart 4.46b,
-// transcribed in full in ./charts/unit-characteristics-italian.ts. The legacy rows are derived
-// from that single source of truth instead of duplicated literals; the verified values are
-// unchanged (asserted equal by test/charts/unit-characteristics-italian.test.ts). The legacy
-// module keeps its original primary source (S1 PDF 169), its corroborating duplicate printing
-// (S1 PDF 136), and cpaQualifier 'none' exactly as before.
-function fromChartRow(idCode: string): ItalianUnitCharacteristics {
+// Issues #40/#41 reconciliation: all five legacy rows are rows of chart 4.46b, transcribed in
+// full in ./charts/unit-characteristics-italian.ts — b, u, and bb on the first page (S1 PDF 169)
+// and aaa, bbb on the continuation page (S1 PDF 170). The legacy rows are derived from that
+// single source of truth instead of duplicated literals; the verified values are unchanged
+// (asserted equal by test/charts/unit-characteristics-italian.test.ts). The legacy module keeps
+// its original primary sources (S1 PDF 169 / S1 PDF 170 per row), its corroborating duplicate
+// printing (S1 PDF 136), and cpaQualifier 'none' exactly as before.
+function fromChartRow(idCode: string, source: SourceReference): ItalianUnitCharacteristics {
   const chartRow = getItalianChartUnitCharacteristics(idCode);
   if (chartRow.maximumToe === null) {
     throw new TypeError(`chart 4.46b row ${idCode} has no numeric maximum TOE`);
@@ -94,33 +65,17 @@ function fromChartRow(idCode: string): ItalianUnitCharacteristics {
     closeAssaultOffensive: chartRow.closeAssaultOffensive,
     closeAssaultDefensive: chartRow.closeAssaultDefensive,
     maximumToe: chartRow.maximumToe,
-    source: ITALIAN_CHARACTERISTICS_SOURCES.headquartersAndInfantry,
+    source,
     corroboratingSource: ITALIAN_CHARACTERISTICS_SOURCES.duplicateChart,
   };
 }
 
 export const ITALIAN_UNIT_CHARACTERISTICS: readonly ItalianUnitCharacteristics[] = deepFreeze([
-  fromChartRow('b'),
-  fromChartRow('u'),
-  fromChartRow('bb'),
-  characteristics(
-    'aaa',
-    'Reconnaissance Company-Eq',
-    25,
-    value(4),
-    value(3),
-    value(1),
-    ITALIAN_CHARACTERISTICS_SOURCES.supportUnits,
-  ),
-  characteristics(
-    'bbb',
-    'Engineer Battalion-Eq',
-    25,
-    value(0),
-    value(1, true),
-    value(1, true),
-    ITALIAN_CHARACTERISTICS_SOURCES.supportUnits,
-  ),
+  fromChartRow('b', ITALIAN_CHARACTERISTICS_SOURCES.headquartersAndInfantry),
+  fromChartRow('u', ITALIAN_CHARACTERISTICS_SOURCES.headquartersAndInfantry),
+  fromChartRow('bb', ITALIAN_CHARACTERISTICS_SOURCES.headquartersAndInfantry),
+  fromChartRow('aaa', ITALIAN_CHARACTERISTICS_SOURCES.supportUnits),
+  fromChartRow('bbb', ITALIAN_CHARACTERISTICS_SOURCES.supportUnits),
 ]);
 
 export function getItalianUnitCharacteristics(idCode: string): ItalianUnitCharacteristics {
