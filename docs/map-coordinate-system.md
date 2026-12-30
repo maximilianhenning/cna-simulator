@@ -695,3 +695,51 @@ complete-map coverage or independent review; the next bounded queue (the next
 ~20 lowest-ratio unverified clear/desert candidates of the 666 remaining —
 479 clear, 187 desert) is recorded in the PR body and
 [progress.md](progress.md).
+
+## Contextual candidate audit — Map E clear/desert batch 2, issue #19 (2026-12-29)
+
+Issue #19 selected the next 20 lowest-ratio / most ambiguous remaining
+unverified **clear and desert** predictions on Map E after batch 1 (issue #18)
+merged, excluding all previously visually verified hexes (including all 5
+batch-1 records), all 20 city/facility holding-box hexes (`E1430`, `E1730`,
+`E1829`, `E1830`, `E1930`, `E1931`, `E1833`, `E2132`, `E2133`, `E2212`, `E3007`,
+`E3109`, `E3433`, `E3512`, `E3613`, `E3614`, `E3714`, `E3815`, `E4019`,
+`E4033` — explicit visual transcription required, not classifier
+auto-acceptance), and all 20 batch-1 candidates including its skips, under
+the at-most-20 cap. Each candidate was read from S6.10 PDF 5 contextual
+crops at ±160 px and 3× upscale (same working frame as issue #18: Map E page
+rendered at 150 DPI, rotated 90° CW, 5293×3347 px; 2026-12-29 lattice fit
+`x = 81.0132*col + 141.65`, `y = 94.3803*row − 3.37 (even col) / − 50.77 (odd col)`,
+cols 1–42 × rows 1–34 = 1,428 printed hexes) against the printed TERRAIN KEY
+on S6.10 PDF 1 (duplicate S1 PDF 192 for Map E). Candidates came from
+`E-classified.json` (665 unverified clear/desert candidates remaining after
+batch 1: 484 clear, 181 desert).
+
+| Classifier prediction (ratio) | Visual result | Hex IDs |
+| --- | --- | --- |
+| Clear (−1.09, −0.647) | Clear — recorded | `E0421` (plain cream), `E1328` (plain cream, ~85% in-hex clear-key pixels) |
+| Desert (−0.614, −0.596, −0.468, −0.413, +0.465) | Clear — recorded (corrected) | `E1607` (~86% cream), `E1213` (tan rough only in neighbors `E1212`/`E1112`/`E1113`), `E1016` (~66% cream, tan blob + dashed track at left edge), `E1232` (~62% cream, mountain strip belongs to `E1132` side), `E0712` (~56% cream, tan blob from `E0611`/`E0612` side) |
+| Clear (−0.633, −0.564, −0.389) | Desert — recorded (corrected) | `E0425` (orange blob, desert-key ~43% vs clear ~33% in-hex), `E3519` (solid orange fill), `E3624` (solid orange, wadi + rail cross) |
+| Desert (−0.305, −0.222) | Desert — recorded | `E2003` (orange ~70%), `E2004` (orange ~60%) |
+| Clear (−0.597, −0.559, −0.345, +0.476, +0.517, +0.526) | Delta / rough-gravel / mountain / not re-readable — skipped | `E0426` (clear ~47% + delta ~40%, ambiguous), `E3216` (light-green delta + blue wadi), `E0632` (tan + pebble stipple, rough/gravel), `E3526` (delta ~68%), `E0923` (mountain ~45% / sea ~28%, ambiguous), `E4204` (clear ~73% but not visually re-readable this session — skipped per quality bar, next-batch candidate) |
+| Clear (−0.594) | Rough/gravel — skipped | `E1017` (tan fill + pebble stipple) |
+| Clear (+0.516) | Mountain — skipped | `E2304` (mountain-key ~74%) |
+
+12 hexes were added with `verification: 'visual-tile'`, `verifiedAt:
+'2026-12-29'`, and the S6.10 PDF 5 source in
+`src/scenario/map-terrain/section-e.ts` — **7 clear**: `E0421`, `E1328`,
+`E1607`, `E1213`, `E1016`, `E1232`, `E0712`; **5 desert**: `E0425`, `E3519`,
+`E3624`, `E2003`, `E2004`. Pixel calibration anchors (clear prototype RGB ≈
+254/239/189, desert prototype ≈ 222/177/28 solid orange, in-hex fractions):
+`E1328` clear 0.85, `E1607` clear 0.86, `E1016` clear 0.66, `E1232` clear 0.62,
+`E0712` clear 0.56, `E0425` desert 0.43 / clear 0.33, `E2003` desert ~0.70,
+`E2004` desert ~0.60. 8 of the 12 recorded predictions were classifier
+corrections (5 desert→clear, 3 clear→desert); 4 confirmed the classifier
+(`E0421`, `E1328`, `E2003`, `E2004`). No thresholds changed and no new
+auto-accepts were added; no Map E clear prediction was auto-accepted from
+cross-map transfer. This remains a bounded audit, not complete-map coverage or
+independent review; the next bounded queue (`E2933` clear 0.535, `E2033`
+desert 0.538, `E2925` clear 0.567, `E3317` clear 0.626, `E4004` clear 0.630,
+`E0719` clear 0.646, `E1405` desert 0.667, `E1024` desert 0.682, `E3331` clear
+0.686, `E2831` clear 0.691, of the 653 remaining — 477 clear, 176 desert) is
+recorded in the PR body and [progress.md](progress.md).
