@@ -1,14 +1,18 @@
 {
   "shared": [
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/workflows/ci.yml",
+    "README.md",
+    "docs/AUTOMATION.md",
+    "docs/NEXT-SESSION-PROMPT.md",
     "docs/README.md",
+    "docs/automation/ownership.json",
+    "docs/automation/progress-log.md",
+    "docs/automation/roles.md",
     "docs/rules-coverage.md",
     "docs/source-issues.md",
-    "README.md",
     "package.json",
-    "tsconfig.json",
-    ".github/workflows/ci.yml",
-    ".github/PULL_REQUEST_TEMPLATE.md",
-    "docs/automation/progress-log.md"
+    "tsconfig.json"
   ],
   "map-shared": [
     "src/scenario/map-terrain.ts",
