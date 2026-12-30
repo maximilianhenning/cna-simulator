@@ -43,7 +43,8 @@
     "test/map-terrain/section-b.test.ts",
     "test/map-terrain/section-c.test.ts",
     "test/map-terrain/section-d.test.ts",
-    "test/map-terrain/section-e.test.ts"
+    "test/map-terrain/section-e.test.ts",
+    "docs/automation/ownership.json"
   ],
   "map-section-a": [
     "src/scenario/map-terrain/section-a.ts",
