@@ -4,6 +4,8 @@ export const COMMONWEALTH_TANK_GUN_SOURCES = {
   chart: { sourceId: 'S1', pdfPage: 179, reference: 'chart 4.47 Commonwealth Tank and Gun Characteristics Chart, upper page region, Tank Weapon Systems and Artillery rows' },
   duplicateChart: { sourceId: 'S6.5', pdfPage: 27, reference: 'chart 4.47 Commonwealth Tank and Gun Characteristics Chart, Tank Weapon Systems and Artillery rows (duplicate printing)' },
   secondDuplicateChart: { sourceId: 'S6.6', pdfPage: 36, reference: 'chart 4.47 Commonwealth Tank and Gun Characteristics Chart, Tank Weapon Systems and Artillery rows (duplicate printing; 150-DPI render pixel-identical to S1 PDF 179, md5 dff70794996537a65a0cdaec2778114e)' },
+  lowerRegion: { sourceId: 'S1', pdfPage: 179, reference: 'chart 4.47 Commonwealth Tank and Gun Characteristics Chart, lower bounded page region, Anti-tank (4 rows) and Anti-air (2 rows) sections' },
+  chartKeyAndNotes: { sourceId: 'S6.5', pdfPage: 27, reference: 'chart 4.47 Commonwealth Tank and Gun Characteristics Chart, chart key and footnote-marker (*, †, ‡) definitions printed in the notes block below the chart — printed only on S6.5 PDF 27; S1 PDF 179 and S6.6 PDF 36 print nothing below the chart (108-DPI grayscale full-page renders of S1/179 and S6.6/36 pixel-identical, md5 3e51b01441a0b5bbc47e8bd4ec9170ac)' },
 } as const satisfies Record<string, SourceReference>;
 
 export interface PrintedNumericValue {
@@ -13,7 +15,7 @@ export interface PrintedNumericValue {
 
 export type CharacteristicRating = PrintedNumericValue | null;
 
-export type CommonwealthTankGunSection = 'Tank Weapon Systems' | 'Artillery';
+export type CommonwealthTankGunSection = 'Tank Weapon Systems' | 'Artillery' | 'Anti-tank' | 'Anti-air';
 
 export interface CommonwealthTankGunCharacteristics {
   /** Type exactly as printed, preserving footnote markers ('Grant M3*', 'Scorpion†', 'SP 25-pounder Gun‡'). */
@@ -129,11 +131,87 @@ export const COMMONWEALTH_TANK_GUN_CHARACTERISTICS: readonly CommonwealthTankGun
   row({ type: '6″ Howitzer', section: 'Artillery', printedCpa: '15', cpa: 15, barrage: rating(15), antiArmor: rating(1), vulnerability: rating(5), fuelRate: 1, ...ca(1, 0) }),
   row({ type: '155mm Howitzer', section: 'Artillery', printedCpa: '15', cpa: 15, barrage: rating(15), antiArmor: rating(1), vulnerability: rating(6), fuelRate: 1, ...ca(1, 0) }),
   row({ type: '105mm SP Howitzer‡', section: 'Artillery', printedCpa: '20', cpa: 20, antiAir: rating(1), barrage: rating(9), antiArmor: rating(2), vulnerability: rating(4), armorProtection: rating(4), fuelRate: 3, printedBar: '0', ...ca(2, 3) }),
+  // Anti-tank (4 rows)
+  row({ type: '2-pounder', section: 'Anti-tank', printedCpa: '15', cpa: 15, antiArmor: rating(4), vulnerability: rating(2), fuelRate: 1, ...ca(1, 1) }),
+  row({ type: '6-pounder', section: 'Anti-tank', printedCpa: '15', cpa: 15, antiArmor: rating(7), vulnerability: rating(2), fuelRate: 1, ...ca(1, 1) }),
+  row({ type: '17-pounder', section: 'Anti-tank', printedCpa: '15', cpa: 15, antiArmor: rating(13), vulnerability: rating(2), fuelRate: 1, ...ca(1, 1) }),
+  row({ type: 'SP 6-pounder‡', section: 'Anti-tank', printedCpa: '20', cpa: 20, antiArmor: rating(7), vulnerability: rating(2), armorProtection: rating(1), fuelRate: 1, printedBar: '1L', ...ca(2, 2) }),
+  // Anti-air (2 rows)
+  row({
+    type: 'Light AA (Bofors 40mm)', section: 'Anti-air', printedCpa: '15', cpa: 15,
+    antiAir: rating(1), antiArmor: rating(1, true), vulnerability: rating(2),
+    closeAssaultOffensive: rating(1, true), closeAssaultDefensive: rating(1, true), printedCloseAssault: '(1)/(1)',
+    fuelRate: 1,
+  }),
+  row({
+    type: 'Heavy AA (3.7″)', section: 'Anti-air', printedCpa: '15', cpa: 15,
+    antiAir: rating(4), antiArmor: rating(7, true), vulnerability: rating(2),
+    closeAssaultOffensive: rating(1, true), closeAssaultDefensive: rating(1, true), printedCloseAssault: '(1)/(1)',
+    fuelRate: 1,
+  }),
+];
+
+export interface CommonwealthTankGunChartKeyEntry {
+  /** Column header or symbol exactly as printed in the chart key (e.g. 'CPA', 'Anti-Armor', '–', '( )'). */
+  column: string;
+  /** Key definition exactly as printed. */
+  definition: string;
+  source: SourceReference;
+}
+
+/**
+ * Chart 4.47 key, printed only in the notes block below the chart on S6.5 PDF 27
+ * (S1 PDF 179 and S6.6 PDF 36 print nothing below the chart — verified by full-page pixel comparison).
+ * Column-header row as printed: Type | CPA | AA | Barrage | Anti-Armor | Vul | Armor Prtctn |
+ * Close Assault Off/Def | Fuel Rate | BAR*.
+ */
+export const COMMONWEALTH_TANK_GUN_CHART_KEY: readonly CommonwealthTankGunChartKeyEntry[] = [
+  { column: 'CPA', definition: 'Capability Point Allowance.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+  { column: 'AA', definition: 'Anti-air Rating in points.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+  { column: 'Barrage', definition: 'Barrage Rating in points.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+  { column: 'Anti-armor', definition: 'Anti-armor Rating in points.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+  { column: 'Vul', definition: 'Vulnerability Rating in points.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+  { column: 'Armor Protection', definition: 'Armor Protection Rating in points.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+  { column: 'Close Assault Off/Def', definition: 'Respectively, the Offensive and Defensive Close Assault Ratings in points.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+  { column: 'Fuel Rate', definition: 'In points.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+  { column: 'BAR', definition: 'Breakdown Adjustment Rating in number of column shifts to the left (L) or right (R) or none (0) when determining breakdown for these vehicles.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+  { column: '–', definition: 'Not applicable or zero.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+  { column: '( )', definition: 'May not use this rating if there are any units in the hex that possess Ammo and non-parenthesized numbers for that rating. Note that replacement points do not prevent the unit from using this rating.', source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes },
+];
+
+export interface CommonwealthTankGunFootnoteDefinition {
+  /** Printed footnote marker as it appears on the type names and the BAR header ('*', '†', '‡'). */
+  marker: string;
+  /** Footnote definition exactly as printed. */
+  definition: string;
+  source: SourceReference;
+}
+
+/**
+ * Footnote-marker definitions of chart 4.47, printed only in the notes block below the chart on
+ * S6.5 PDF 27 (S1 PDF 179 and S6.6 PDF 36 print nothing below the chart).
+ */
+export const COMMONWEALTH_TANK_GUN_FOOTNOTE_DEFINITIONS: readonly CommonwealthTankGunFootnoteDefinition[] = [
+  {
+    marker: '*',
+    definition: 'US tank. This affects solely the number of tanks that may be contained by a Commonwealth tank battalion-equivalent. They do not arrive via the Commonwealth Production schedule but rather as the complement of two tank battalions returning (from refitting) in October of 1942 (the tanks start with these units in the El Alamein scenarios. Section 63.0).',
+    source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes,
+  },
+  {
+    marker: '†',
+    definition: 'These are mineclearing tanks based on a modified Valentine chassis. They are treated as engineer units for all entering and clearing of minefields purposes. (see Section 26.0).',
+    source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes,
+  },
+  {
+    marker: '‡',
+    definition: 'This self-propelled 25-pounder was also known as the "Bishop" (the British fielded a later design for a self-propelled 25-pounder that was known as the "Sexton"). The self-propelled 105mm Howitzer was also known as the "Priest" (the term apparently stemming from its pulpit-shaped anti-aircraft machinegun mount). The self-propelled 6-pounder was also known as the "Deacon".',
+    source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes,
+  },
 ];
 
 export const COMMONWEALTH_TANK_GUN_SOURCE_NOTES: readonly CommonwealthTankGunSourceNote[] = [
   {
-    text: 'All 26 rows (14 Tank Weapon Systems + 12 Artillery) transcribed from the upper bounded region of chart 4.47, S1 PDF 179, visually verified against the rendered page image and cross-checked row by row against the duplicate printing S6.5 PDF 27; every row carries its own S1/179 + S6.5/27 source references. The Anti-tank section (4 rows: 2-pounder, 6-pounder, 17-pounder, SP 6-pounder‡) and the Anti-air section (2 rows: Light AA (Bofors 40mm), Heavy AA (3.7″)) further down the chart are out of scope for this transcription (follow-up issue).',
+    text: 'All 32 rows (14 Tank Weapon Systems + 12 Artillery + 4 Anti-tank + 2 Anti-air) transcribed from chart 4.47, S1 PDF 179 — the upper bounded region (Tank Weapon Systems and Artillery, issue #44) and the lower bounded region (Anti-tank and Anti-air, issue #45) — visually verified against the rendered page image and cross-checked row by row against the duplicate printing S6.5 PDF 27; every row carries its own S1/179 + S6.5/27 source references.',
     source: COMMONWEALTH_TANK_GUN_SOURCES.chart,
   },
   {
@@ -145,8 +223,8 @@ export const COMMONWEALTH_TANK_GUN_SOURCE_NOTES: readonly CommonwealthTankGunSou
     source: COMMONWEALTH_TANK_GUN_SOURCES.chart,
   },
   {
-    text: 'Printed footnote markers are preserved verbatim in the type names: \'Grant M3*\', \'Sherman*\', \'Stuart M3*\' print \'*\'; \'Scorpion†\' prints \'†\'; \'SP 25-pounder Gun‡\' and \'105mm SP Howitzer‡\' print \'‡\'. The definitions of *, †, ‡ and the BAR* header marker are NOT printed on S1 PDF 179 (the chart region ends with the last row); their definitions were not transcribed and remain a follow-up.',
-    source: COMMONWEALTH_TANK_GUN_SOURCES.chart,
+    text: 'Printed footnote markers are preserved verbatim in the type names: \'Grant M3*\', \'Sherman*\', \'Stuart M3*\' print \'*\'; \'Scorpion†\' prints \'†\'; \'SP 25-pounder Gun‡\', \'105mm SP Howitzer‡\' and \'SP 6-pounder‡\' print \'‡\'. The definitions of *, †, ‡ and the BAR* header marker are not printed on S1 PDF 179 or S6.6 PDF 36 (nothing is printed below the chart on those pages); they are printed only in the notes block below the chart on S6.5 PDF 27 and are transcribed in COMMONWEALTH_TANK_GUN_FOOTNOTE_DEFINITIONS.',
+    source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes,
   },
   {
     text: 'Parenthesized cells: 18-pounder Gun Anti-Armor prints \'(2)\' → antiArmor { value: 2, parenthesized: true }; Scorpion† Close Assault prints \'0/(2)\' → closeAssaultOffensive 0, closeAssaultDefensive { value: 2, parenthesized: true }, printedCloseAssault \'0/(2)\'.',
@@ -159,6 +237,26 @@ export const COMMONWEALTH_TANK_GUN_SOURCE_NOTES: readonly CommonwealthTankGunSou
   {
     text: 'Roman-numeral suffixes resolved by glyph/stroke analysis on S1 PDF 179 and confirmed by S6.5 PDF 27 OCR (conf 0.94): \'Churchill II\' (two serif-I components; S1 OCR had misread the suffix as a single \'I\'), \'Crusader Mk.II\' / \'Crusader Mk.III\' (two/three serif-I strokes), \'Matilda Mk.II\' and \'Valentine Mk.II\'. Type names use the printed capitalization and punctuation (\'Mk.I\' with a period, \'4.5″\'/\'3.7″\'/\'6″\' with the double-prime glyph ″).',
     source: COMMONWEALTH_TANK_GUN_SOURCES.duplicateChart,
+  },
+  {
+    text: 'The 6 lower-region rows (Anti-tank: 2-pounder, 6-pounder, 17-pounder, SP 6-pounder‡; Anti-air: Light AA (Bofors 40mm), Heavy AA (3.7″)) were transcribed from the lower bounded region of S1 PDF 179 (issue #45), visually verified against the rendered page image at 250 DPI. S6.6 PDF 36 is pixel-identical to S1 PDF 179 as a full page (150-DPI md5 dff70794996537a65a0cdaec2778114e; 108-DPI grayscale md5 3e51b01441a0b5bbc47e8bd4ec9170ac), so these rows agree on all three printings; on S6.5 PDF 27 the Heavy AA (3.7″) row (15 / 4 / – / (7) / 2 / – / (1)/(1) / 1 / –) and the Light AA (Bofors 40mm) row’s parenthesized (1) cells were visually confirmed in the renders of the chart bottom just above the notes block.',
+    source: COMMONWEALTH_TANK_GUN_SOURCES.lowerRegion,
+  },
+  {
+    text: 'The chart key (column definitions CPA…BAR plus the – and ( ) symbol definitions, transcribed in COMMONWEALTH_TANK_GUN_CHART_KEY) and the footnote-marker definitions *, †, ‡ (COMMONWEALTH_TANK_GUN_FOOTNOTE_DEFINITIONS) are printed ONLY in the notes block below the chart on S6.5 PDF 27. S1 PDF 179 and S6.6 PDF 36 print nothing below the chart (the bottom of those pages is blank — verified by full-page pixel comparison, md5 3e51b01441a0b5bbc47e8bd4ec9170ac at 108-DPI grayscale for S1/179 ≡ S6.6/36).',
+    source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes,
+  },
+  {
+    text: 'New parenthesized cells in the lower region: Light AA (Bofors 40mm) Anti-Armor prints \'(1)\' and Close Assault prints \'(1)/(1)\' (both ratings parenthesized); Heavy AA (3.7″) Anti-Armor prints \'(7)\' and Close Assault prints \'(1)/(1)\'. Per the chart key, ( ) = may not use this rating if any units in the hex possess Ammo and non-parenthesized numbers for that rating.',
+    source: COMMONWEALTH_TANK_GUN_SOURCES.lowerRegion,
+  },
+  {
+    text: '\'SP 6-pounder‡\' is the only lower-region row with a non-dash BAR cell: it prints \'1L\' (one column shift left). All other Anti-tank and Anti-air rows print \'–\' in BAR. Anti-tank rows print dashes in the AA and Barrage columns; Anti-air rows print dashes in the Barrage and Armor Prtctn columns.',
+    source: COMMONWEALTH_TANK_GUN_SOURCES.lowerRegion,
+  },
+  {
+    text: 'Chart-key wording read two ways across verification passes (both readings preserved, not guessed): the AA key line was read as \'AA = Anti-air Rating in points\' (216-DPI render of S6.5 PDF 27) and as \'AA = Anti-aircraft Rating in points\' (earlier pass); the Anti-armor key line was read as \'Anti-armor = Anti-armor Rating in points\' and as \'Anti-Armor = Anti-tank Rating in points\'. The transcribed key uses the first reading of each; the row data itself is unambiguous, so no needs-human escalation is raised — flagged here for human review only.',
+    source: COMMONWEALTH_TANK_GUN_SOURCES.chartKeyAndNotes,
   },
 ];
 
@@ -202,6 +300,7 @@ export function validateCommonwealthTankGunData(): string[] {
     'Grant M3*', 'Mark VI Light', 'Matilda Mk.II', 'Sherman*', 'Stuart M3*', 'Valentine Mk.II', 'Scorpion†',
     '18-pounder Gun', '18/25-pounder Gun', '25-pounder Gun', '4.5″ Gun', '5.5″ Gun/Howitzer', '60-pounder Gun',
     'SP 25-pounder Gun‡', '3.7″ Howitzer', '4.5″ Howitzer', '6″ Howitzer', '155mm Howitzer', '105mm SP Howitzer‡',
+    '2-pounder', '6-pounder', '17-pounder', 'SP 6-pounder‡', 'Light AA (Bofors 40mm)', 'Heavy AA (3.7″)',
   ];
   for (const type of expectedTypes) {
     if (!types.has(type)) {
