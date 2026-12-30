@@ -743,3 +743,64 @@ desert 0.538, `E2925` clear 0.567, `E3317` clear 0.626, `E4004` clear 0.630,
 `E0719` clear 0.646, `E1405` desert 0.667, `E1024` desert 0.682, `E3331` clear
 0.686, `E2831` clear 0.691, of the 653 remaining — 477 clear, 176 desert) is
 recorded in the PR body and [progress.md](progress.md).
+
+## Contextual candidate audit — Map E rough/salt-marsh/coast batch 1, issue #20 (2026-12-29)
+
+Issue #20 selected up to 20 lowest-ratio / most ambiguous remaining unverified
+**rough, salt-marsh, and coast** predictions on Map E after the #18/#19
+clear/desert batches, excluding all previously visually verified hexes, all 20
+city/facility holding-box hexes (`E1430`, `E1730`, `E1829`, `E1830`, `E1930`,
+`E1931`, `E1833`, `E2132`, `E2133`, `E2212`, `E3007`, `E3109`, `E3433`,
+`E3512`, `E3613`, `E3614`, `E3714`, `E3815`, `E4019`, `E4033` — these require
+explicit visual transcription, not classifier auto-acceptance), and all
+#18/#19 candidates including their skips, under the at-most-20 cap. Eight of the
+20 selected candidates already carried `classifier-auto-accept` records in
+`section-e.ts` (`E3407`, `E3509`, `E0233`, `E0506`, `E0704`, `E2014`, `E4111`,
+`E1820`); because `findMapTerrainDataIssues()` rejects duplicate hex IDs, a
+visual-tile record cannot supersede a classifier record in the current data
+model, so those eight were dropped from the batch rather than duplicated. Each of
+the 20 candidates was read from S6.10 PDF 5 contextual crops at ±160 px and 3×
+upscale (same working frame as issues #18/#19: Map E page rendered at 150 DPI,
+rotated 90° CW, 5293×3347 px; 2026-12-29 lattice fit
+`x = 81.0132*col + 141.65`, `y = 94.3803*row − 3.37 (even col) / − 50.77 (odd col)`,
+cols 1–42 × rows 1–34 = 1,428 printed hexes) against the printed TERRAIN KEY on
+S6.10 PDF 1 (duplicate S1 PDF 192 for Map E). Candidates came from
+`E-classified.json` (155 unverified rough/salt-marsh/coast candidates remaining
+after the #18/#19 batches: 98 rough, 33 salt-marsh, 24 coast).
+
+| Classifier prediction (ratio) | Visual result | Hex IDs |
+| --- | --- | --- |
+| Rough (0.658, 0.668) | Rough — recorded | `E3625` (olive-brown khaki fill, blue river channels, no golden desert; matches verified `E2824`), `E3518` (olive-brown mass with blue river channel; matches rough cluster `E0722`/`E0323`/`E2824`) |
+| Salt-marsh (−1.478, −0.876, −0.387, +0.339, +0.583) | Rough — recorded (corrected) | `E0716` (brown/olive ~98% in-hex), `E0815` (~95%), `E1022` (~98%), `E0921` (~96%), `E0614` (~95%) — no branching yellow salt-marsh channels in-hex |
+| Rough (+0.264) | Salt-marsh — recorded (corrected) | `E2417` (pale tan-cream median RGB ~[224,209,128] with branching yellow channels, Wadi Natrun area; matches verified `E2219`/`E2416`) |
+| Rough (−1.5e8 degenerate) | Clear / desert — recorded (corrected) | `E1313` (plain cream ~65% in-hex; rough only at neighboring edge → clear), `E1715` (solid golden-yellow fill, desert-key ~51% in-hex, median RGB ~[229,185,43] → desert) |
+| Coast (−1.5e8 degenerate) | Clear — recorded (corrected) | `E2012` (plain cream ~80% in-hex, no blue/cream coastal split) |
+| Rough (−1.971) | Sea — recorded (corrected) | `E4220` (solid light blue ~97% in-hex) |
+| Rough / salt-marsh / coast (various) | Already classifier-recorded — dropped, not duplicated | `E3407`, `E3509` (rough → sea auto-accepts), `E0233` (salt-marsh → clear), `E0506`, `E0704`, `E1820` (rough → clear), `E2014`, `E4111` (coast → clear) |
+
+12 hexes were added with `verification: 'visual-tile'`, `verifiedAt:
+'2026-12-29'`, and the S6.10 PDF 5 source in
+`src/scenario/map-terrain/section-e.ts` — **7 rough**: `E3625`, `E3518`,
+`E0716`, `E0815`, `E1022`, `E0921`, `E0614` (the last five are salt-marsh→rough
+corrections; the first two confirmed the classifier); **1 salt-marsh**:
+`E2417` (rough→salt-marsh correction); **1 desert**: `E1715`; **2 clear**:
+`E1313`, `E2012`; **1 sea**: `E4220`. Pixel calibration anchors
+(rough prototype olive ≈ 172–194/140–190/42–121; salt-marsh ≈ 222–229/206–211/125–128;
+desert golden ≈ 221–229/174–185/20–43; clear cream ≈ 252/238/185; sea blue ≈
+130–141/182–192/215–226, in-hex fractions): `E0716` rough 0.98, `E0815` rough
+0.95, `E1022` rough 0.98, `E0921` rough 0.96, `E0614` rough 0.95, `E2417`
+salt-marsh signature, `E1715` desert 0.51, `E1313` clear 0.65, `E2012` clear
+0.80, `E4220` sea 0.97, `E3625`/`E3518` rough signature with river channels. 10
+of the 12 recorded predictions were classifier corrections (5 salt-marsh→rough,
+1 rough→salt-marsh, 1 rough→desert, 2 degenerate-ratio rough/coast→clear, 1
+rough→sea); only `E3625` and `E3518` (both rough) confirmed the classifier. No
+thresholds changed and no new auto-accepts were added; no Map E rare-class
+prediction was auto-accepted from cross-map transfer. This remains a bounded
+audit, not complete-map coverage or independent review; the next bounded queue
+(the next ~20 lowest-ratio unverified rough/salt-marsh/coast candidates of the
+135 remaining — 87 rough, 27 salt-marsh, 21 coast: `E0922` 0.739, `E2203`
+0.770, `E0734` 0.816, `E3626` 0.913, `E3710` 0.917, `E0821` 0.957, `E3630`
+0.983, `E0907` 1.0, `E1617` 1.0, `E1717` 1.0, `E1813` 1.0, `E1814` 1.0,
+`E1816` 1.0, `E1912` 1.0, `E2011` 1.0, `E2032` 1.0, `E2102` 1.0, `E2112` 1.0,
+`E2113` 1.0, `E2302` 1.0) is recorded in the PR body and
+[progress.md](progress.md).
