@@ -292,6 +292,43 @@ What is now engine-integrated (code + tests + coverage entries):
   Supplies (8.75 maxes 49.3) are not transcribed, so only land units are
   eligible — loud, no invented values; the destroyed-rail flag is a pending
   map-track data handoff.
+- **M3 increment — truck movement, issue #34**
+  (`src/engine/cna/truck-movement.ts`, `src/engine/cna/state.ts`,
+  `src/engine/cna/module.ts`, `test/mechanics/truck-movement.test.ts`,
+  2026-12-27): S1 case 8.18 (S1 PDF 14) and cases 8.91–8.99 (S1 PDF 16,
+  visually verified 2026-12-27), with the Medium Trucks CPA = 20 value
+  taken from the printed 6.17 example (S1 PDF 12), are implemented and
+  engine-integrated at the Truck Convoy Movement Phase.
+  `truckConvoyUnitEligibility` restricts convoys to Second/Third Line Trucks
+  (8.18/8.91) and fails loudly on unclassified motorized non-combat units;
+  `truckRatingCpa`/`motorizedUnitCpa` resolve the 8.92/8.94 CPA (Medium 20
+  golden; Light/Heavy loud `MissingCanonicalDataError`; basic CPA > 10
+  RangeError); `TRUCK_895_OFFICIAL_EXAMPLE` is the 8.95 printed-example test
+  vector. `truckConvoyMoveSeeds` generates one serializable
+  `move-truck-convoy` action per legal adjacent-hex leg (8.98 offers every
+  adjacent legal hex, including back along the path) plus a terminal
+  `pass-truck-convoy`; `validateTruckMovementSeed` rejects malformed seeds
+  with `IllegalActionError`; `applyTruckMovementSeed` is pure, records the
+  per-unit hex path, and spends CP per leg via the motorized TEC
+  (`evaluateHexEntryCp`), enforcing the 8.98 CPA cap (SI-015 half-CP
+  granularity works). `evaluateTruckConvoyLeg` rejects enemy-occupied,
+  prohibited-hexside, 9.14 over-stacking, and over-CPA destinations, with
+  desert/salt-marsh characteristics failing loudly (8.44/8.45).
+  `CNATruckMovementState` (operationStageKey, startHexIdByUnitId,
+  pathsByUnitId) + `CNAUnitState.truckLine` are validated in
+  `validateCNAState`. `module.ts` wires `moveTruckConvoy`/`passTruckConvoy`
+  at the truck-convoy-movement node (deterministic `truck-convoy.moved`
+  events, pass swaps players via repeat metadata, 8.18 exclusion from
+  Movement Segment seeds, conditional player-view key). 19 tests in
+  `test/mechanics/truck-movement.test.ts` cover golden/official examples,
+  positive/negative/boundary cases, and loud missing-data failures on
+  labeled synthetic fixtures; `npm test` 503+6 pass / fail 0, typecheck
+  and build clean. Not implemented (recorded, not invented): Light/Heavy
+  truck-rating CPA chart, 8.93 '+' symbols, 8.99 Truck-marker/TP-count
+  representation, 8.98 involuntary-movement capture (needs M4), TP-per-SP
+  motorization beyond the printed 8.95 example, case 8.8 (8.88), ZOC/halt
+  interaction with convoys, 8.98 same-path group restriction (recorded via
+  paths, not enforced).
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 
@@ -498,7 +535,8 @@ by walking the full canonical path.
    "in combat" half and 8.53b/8.54 classification paths failing loudly).
    The recorded queue after #33 (8.7 rail rules module implemented; wiring
    deferred) is **#34 (8.9 trucks and
-   8.18/8.97 timing)**, **#35 (9.33
+   8.18/8.97 timing) — implemented this session, see the M3 increment above**,
+   **#35 (9.33
    road space)**, **#36 (8.19 Marble Arch)**, and **#37 (weather effects)**. Issue #89 remains
    blocked by #31; follow-ups #72/#73/#74 remain blocked as recorded.
 2. **Counter characteristics transcription** (unit-class data) to convert

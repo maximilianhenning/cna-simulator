@@ -37,6 +37,7 @@ export interface CNAState extends EngineState {
   breakingOff?: CNABreakingOffState;
   reaction?: CNAReactionState;
   railMovement?: CNARailMovementState;
+  truckMovement?: CNATruckMovementState;
   units: Readonly<Record<string, CNAUnitState>>;
   formations: Readonly<Record<string, CNAFormationState>>;
   /** Serializable map datum; null = canonical map data missing (M3 mechanics fail loudly). */
@@ -133,6 +134,21 @@ export interface CNARailMovementState {
   operationStageKey: string;
   startHexIdByUnitId: Readonly<Record<string, string>>;
   usedDirections: readonly CNARailDirection[];
+}
+
+/**
+ * S1 8.9 Truck Convoy Movement stage state (8.98), keyed to one Operations
+ * Stage like breaking-off keys. startHexIdByUnitId snapshots the hex each
+ * active, unattached Second/Third Line Truck unit (8.18) started the
+ * Operations Stage in; pathsByUnitId records the hex path each convoy unit
+ * has travelled this Operations Stage (8.98: any order, stops and starts,
+ * same-start-same-end-same-path group bookkeeping). Assembled by
+ * ensureTruckMovementState in truck-movement.ts.
+ */
+export interface CNATruckMovementState {
+  operationStageKey: string;
+  startHexIdByUnitId: Readonly<Record<string, string>>;
+  pathsByUnitId: Readonly<Record<string, readonly string[]>>;
 }
 
 /**
@@ -354,6 +370,7 @@ export function validateCNAState(state: Readonly<CNAState>): void {
   validateBreakingOffState(state);
   validateReactionState(state);
   validateRailMovementState(state);
+  validateTruckMovementState(state);
   validateUnits(state);
   validateAttachmentCycles(state);
   validateFormations(state);
@@ -574,6 +591,39 @@ function validateRailMovementState(state: Readonly<CNAState>): void {
       throw new StateInvariantError(`rail movement direction '${direction}' recorded twice in one Operations Stage (8.74 allows each direction once)`);
     }
     seen.add(direction);
+  }
+}
+
+function validateTruckMovementState(state: Readonly<CNAState>): void {
+  const truck = state.truckMovement;
+  if (truck === undefined) {
+    return;
+  }
+  if (truck.operationStageKey.length === 0) {
+    throw new StateInvariantError('truck movement operationStageKey must be non-empty when present (cna.8.9)');
+  }
+  for (const [unitId, hexId] of Object.entries(truck.startHexIdByUnitId)) {
+    if (state.units[unitId] === undefined) {
+      throw new StateInvariantError(`truck movement start-hex snapshot references unknown unit ${unitId}`);
+    }
+    if (!isValidHexId(hexId)) {
+      throw new StateInvariantError(`truck movement start-hex snapshot for ${unitId} is not a valid hex ID: ${hexId}`);
+    }
+  }
+  for (const [unitId, path] of Object.entries(truck.pathsByUnitId)) {
+    if (state.units[unitId] === undefined) {
+      throw new StateInvariantError(`truck movement path references unknown unit ${unitId}`);
+    }
+    if (path.length < 2) {
+      throw new StateInvariantError(`truck movement path for ${unitId} must have at least a start hex and one destination hex`);
+    }
+    if (!path.every(hexId => isValidHexId(hexId))) {
+      throw new StateInvariantError(`truck movement path for ${unitId} contains an invalid hex ID`);
+    }
+    const start = truck.startHexIdByUnitId[unitId];
+    if (start !== undefined && path[0] !== start) {
+      throw new StateInvariantError(`truck movement path for ${unitId} must begin at its Operations-Stage start hex (8.98)`);
+    }
   }
 }
 
