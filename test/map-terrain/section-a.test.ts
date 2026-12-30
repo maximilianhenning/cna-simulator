@@ -50,6 +50,25 @@ test('map terrain: Map A columns 11–20 visual batch 2 matches contextual reads
   }
 });
 
+test('map terrain: Map A columns 06–10 visual batch 3 matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    A0612: 'rough',
+    A0824: 'rough',
+    A0825: 'clear',
+    A0922: 'rough',
+    A0923: 'salt-marsh',
+    A0927: 'desert',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 1, hexId);
+  }
+});
+
 test('map terrain: Map A columns 01–05 visual batch 1 matches contextual reads', () => {
   const expected: Record<string, string> = {
     A0101: 'gravel',
