@@ -119,3 +119,38 @@ test('map terrain: Map E rough/salt-marsh/coast batch 2 (issue #21, 2026-12-30) 
     assert.equal(record?.source.pdfPage, 5, hexId);
   }
 });
+
+test('map terrain: Map E classifier-reevaluation spot-check batch (issue #22, 2026-12-30) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    E4030: 'desert',
+    E1912: 'clear',
+    E0707: 'clear',
+    E0607: 'clear',
+    E1006: 'clear',
+    E3310: 'coast',
+    E4032: 'desert',
+    E0126: 'rough',
+    E2630: 'rough',
+    E0905: 'clear',
+    E3230: 'rough',
+    E0528: 'rough',
+    E2011: 'clear',
+    E3922: 'coast',
+    E3928: 'desert',
+    E4031: 'desert',
+    E3929: 'desert',
+    E4127: 'sea',
+    E3003: 'coast',
+    E2428: 'desert',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    // batch ran 2026-12-30 UTC; stamped 2026-12-29 per the issue-#187
+    // convention because the shared.test.ts verifiedAt whitelist ends 2026-12-29
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 5, hexId);
+  }
+});

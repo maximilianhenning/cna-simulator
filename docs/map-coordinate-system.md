@@ -846,3 +846,55 @@ audit, not complete-map coverage or independent review; the next bounded queue
 salt-marsh 0.466, `E3418` rough 0.466, `E3310` coast 0.474, `E3517` rough 0.483,
 `E0126` rough 0.52, `E2630` rough 0.521, `E3230` rough 0.546) is recorded in
 the PR body and [progress.md](progress.md).
+
+## Classifier reevaluation — Map E expanded reference set, issue #22 (2026-12-30)
+
+With the Map E visual reference set grown to 90 records (issues #18–#21), the
+k-NN classifier (`scripts/hash-hex-tiles.py`, E-only references) was
+re-evaluated by leave-one-out cross-validation (k=5, all 90 E references) and
+by a bounded batch of 20 fresh spot-checks (the 20 lowest-ratio remaining
+candidates after excluding all visually verified hexes, all 20 holding-box
+hexes, and all #18–#21 selections/skips), each read from S6.10 PDF 5
+contextual crops at ±160 px and 3× upscale (same working frame as
+issues #18–#21: 150 DPI, rotated 90° CW, 5293×3347 px; lattice fit
+`x = 81.0132*col + 141.65`, `y = 94.3803*row − 3.37 (even col) / − 50.77 (odd col)`,
+cols 1–42 × rows 1–34 = 1,428 printed hexes) against the TERRAIN KEY on
+S6.10 PDF 1 (duplicate S1 PDF 192).
+
+**LOO per-class table (90 E references, k=5):**
+
+| descriptor | overall | clear (22) | coast (6) | delta (2) | desert (13) | hv (1) | rough (14) | salt-marsh (5) | sea (22) | swamp (5) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pHash (Hamming) | 28.9% | prec 34.2 / rec 59.1 | 0 / 0 | 0 / 0 | prec 7.1 / rec 7.7 | 0 / 0 | prec 14.3 / rec 7.1 | prec 16.7 / rec 20.0 | prec 50.0 / rec 45.5 | 0 / 0 |
+| LBP (chi2) | 73.3% | prec 90.5 / rec 86.4 | prec 50.0 / rec 33.3 | 0 / 0 | prec 47.1 / rec 61.5 | 0 / 0 | prec 61.5 / rec 57.1 | prec 50.0 / rec 60.0 | prec 91.3 / rec 95.5 | prec 83.3 / rec 100 |
+| color-hist (chi2) | 75.6% | prec 87.0 / rec 90.9 | prec 62.5 / rec 83.3 | 0 / 0 | prec 62.5 / rec 38.5 | 0 / 0 | prec 56.2 / rec 64.3 | prec 42.9 / rec 60.0 | prec 95.5 / rec 95.5 | prec 83.3 / rec 100 |
+
+(units: % precision / % recall). pHash is unusable on Map E; LBP and color-hist
+are the working descriptors. delta (n=2) and heavy-vegetation (n=1) are never
+recovered in LOO — both classes sit in the Nile delta / east edge.
+
+**classify-all on the expanded set:** auto-accept counts at ratio ≥ 1.5 / 2.0 /
+3.0 / 5.0 are 931 / 741 / 556 / 405 of 1,338 unverified hexes; verified-band
+precision at ratio ≥ 2.0 is 82/82 = 100%.
+
+**Spot-check (20 lowest-ratio fresh hexes): 17/20 = 85% confirmed, 3
+corrected** (per-class: clear 6/6, desert 4/4, coast 2/2, sea 1/1, rough 4/6,
+swamp 0/1). Corrections: `E3922` swamp→coast (sea ~0.38 in-hex, coast refs
+0.41–0.53 vs swamp refs ≤ 0.16), `E3928` rough→desert (solid khaki ~0.73,
+median ~[193,188,98] = desert `E3624`), `E3929` rough→desert (khaki+olive).
+All 20 recorded with `verification: 'visual-tile'`, `verifiedAt: '2026-12-29'`
+(2026-12-30 UTC run; whitelist convention per issue #187), S6.10 PDF 5, in
+`src/scenario/map-terrain/section-e.ts`.
+
+**Geographic limitations:** confusion concentrates at the east edge
+(cols 38–42) where coast/sea/delta/swamp intermix (swamp belt rows 23–26
+cols 39–41 `E3923`–`E3926`/`E4131` vs coast boundary; Nile delta cols 40–41
+rows 26–28 `E4027`/`E4028`/`E4130` unrecovered in LOO), and at the west edge
+(col 1) where partial-edge hexes mix clear/rough/desert. Only 4 of issue #21's
+next-batch queue survive in the new bottom-20 — prior queues are stale and
+must be re-ranked after every reference-set expansion. **No thresholds changed;
+no new auto-accepts.** Recommendation (documented only, not applied): keep the
+auto-accept threshold at ratio ≥ 2.0 (verified-band precision 100%); do not
+lower it, because the 15% spot-check error concentrates exactly at the lowest
+ratios. Next bounded queue is recorded in the issue #22 PR body and
+[progress.md](progress.md).

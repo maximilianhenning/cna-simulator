@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-3,166 hexes total: **752 visually verified** + **2,414 classifier-auto-accept**
+3,186 hexes total: **772 visually verified** + **2,414 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -56,8 +56,8 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | B | 1,608 | 636 | 119 | 517 | 972 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
-| E | 1,428 | 566 | 90 | 476 | 862 | 0 |
-| **Total** | **7,821** | **3,166** | **752** | **2,414** | **4,655** | **12** |
+| E | 1,428 | 586 | 110 | 476 | 842 | 0 |
+| **Total** | **7,821** | **3,186** | **772** | **2,414** | **4,635** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -607,8 +607,8 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | B | 1,608 | 636 | 119 | 517 | 972 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
-| E | 1,428 | 566 | 90 | 476 | 862 | 0 |
-| **Total** | **7,821** | **3,166** | **752** | **2,414** | **4,655** | **12** |
+| E | 1,428 | 586 | 110 | 476 | 842 | 0 |
+| **Total** | **7,821** | **3,186** | **772** | **2,414** | **4,635** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -1096,6 +1096,100 @@ only): `E3916` (coast 0.395), `E3305` (coast 0.403), `E3128` (rough 0.451),
 `E0816` (salt-marsh 0.466), `E3418` (rough 0.466), `E3310` (coast 0.474),
 `E3517` (rough 0.483), `E0126` (rough 0.52), `E2630` (rough 0.521), `E3230`
 (rough 0.546).
+
+### Issue #22 Map E classifier reevaluation with expanded reference set (20 reads + LOO, 2026-12-30)
+
+The Map E visual reference set had grown to 90 records (issues #18–#21), so the
+k-NN classifier (`scripts/hash-hex-tiles.py`, E-only reference set) was
+re-evaluated two ways: (a) leave-one-out cross-validation over all 90 E
+reference hexes (k=5), and (b) a bounded batch of 20 fresh real-world
+spot-checks — the 20 lowest-ratio / most ambiguous remaining candidates after
+excluding all 110 visually verified hexes, all 20 city/facility holding-box
+hexes (`E1430`…`E4033` list in issue #21), and all #18/#19/#20/#21 selections
+and skips. Each spot-check was read against high-zoom contextual crops
+(±160 px at 3× upscale) from the 150 DPI Map E render (rotated 90° CW; lattice
+fit `x = 81.0132*col + 141.65`, `y = 94.3803*row − 3.37 (even col) / − 50.77
+(odd col)`, cols 1–42 × rows 1–34 = 1,428 printed hexes), each read against the
+printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 192 for Map E). Selection
+came from `E-classified.json` re-run against the expanded 90-record reference
+set (1,428 predictions, k=3, ratio = top-1/second-1 vote margin).
+
+**(a) Leave-one-out (90 E reference hexes, k=5):**
+
+| descriptor | overall | clear (n=22) | coast (6) | delta (2) | desert (13) | hv (1) | rough (14) | salt-marsh (5) | sea (22) | swamp (5) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pHash (Hamming) | 26/90 = 28.9% | prec 34.2% rec 59.1% | 0/0 | 0/0 | prec 7.1% rec 7.7% | 0/0 | prec 14.3% rec 7.1% | prec 16.7% rec 20.0% | prec 50.0% rec 45.5% | 0/0 |
+| LBP (chi2) | 66/90 = 73.3% | prec 90.5% rec 86.4% | prec 50.0% rec 33.3% | 0/0 | prec 47.1% rec 61.5% | 0/0 | prec 61.5% rec 57.1% | prec 50.0% rec 60.0% | prec 91.3% rec 95.5% | prec 83.3% rec 100% |
+| color-hist (chi2) | 68/90 = 75.6% | prec 87.0% rec 90.9% | prec 62.5% rec 83.3% | 0/0 | prec 62.5% rec 38.5% | 0/0 | prec 56.2% rec 64.3% | prec 42.9% rec 60.0% | prec 95.5% rec 95.5% | prec 83.3% rec 100% |
+
+(pHash is effectively unusable on this map; LBP and color-hist are the working
+descriptors. delta (n=2) and heavy-vegetation (n=1) are never recovered by any
+descriptor — too few references; both classes live in the Nile delta / east
+edge, see limitations below.)
+
+**(b) classify-all on the expanded reference set:** auto-accept counts at
+ratio ≥ 1.5 / 2.0 / 3.0 / 5.0 are 931 / 741 / 556 / 405 of the 1,338
+unverified hexes; precision on the already visually verified band at ratio
+≥ 2.0 is 82/82 = 100% (the 8 verified hexes below 2.0 are the known
+corrections from #18–#21).
+
+**(c) Bounded spot-check (20 fresh hexes, lowest ratios):** 17/20 = **85%
+confirmed**, 3 corrected, all 20 recorded with `verification: 'visual-tile'`,
+`verifiedAt: '2026-12-29'` (2026-12-30 UTC run; shared.test.ts whitelist ends
+2026-12-29 per the issue-#187 convention), source S6.10 pdfPage 5 in
+`src/scenario/map-terrain/section-e.ts`:
+
+- **clear 6/6 confirmed:** `E1912` (0.239), `E0707` (0.390), `E0607` (0.397),
+  `E1006` (0.466), `E0905` (0.538), `E2011` (0.555) — plain cream fill with
+  gold road/rail overprint, matching verified clear `E2012`.
+- **desert 4/4 confirmed:** `E4030` (0.162, khaki/gold fill, no in-hex sea),
+  `E4032` (0.503, solid gold, no in-hex sea — earlier speckle was bleed from
+  coast `E4132`), `E4031` (0.588, solid gold), `E2428` (0.613, khaki+olive
+  ≈ verified desert `E3329`).
+- **coast 2/2 confirmed:** `E3310` (0.474, sea ~0.50 right half + cream2
+  land), `E3003` (0.606, water right half) — wavy vertical split matching
+  verified coast `E4026`/`E4132`.
+- **sea 1/1 confirmed:** `E4127` (0.596, sea fill ~0.70 ≈ verified sea `E3705`).
+- **rough 4/6:** confirmed `E0126` (0.520, west-edge cream patches + khaki
+  fill), `E2630` (0.521, green/khaki + sea speckle ≈ rough `E2824`),
+  `E3230` (0.546), `E0528` (0.554); **corrected** `E3928` (0.585 → **desert**,
+  solid khaki ~0.73, median ~[193,188,98] = desert `E3624` profile),
+  `E3929` (0.589 → **desert**, khaki+olive, less green/sea than rough `E2824`).
+- **swamp 0/1:** **corrected** `E3922` (0.556 → **coast**; sea ~0.38 in-hex
+  with cream/reed land left — coast refs show sea 0.41–0.53, swamp refs
+  `E3923`/`E4131` show sea ≤ 0.16).
+
+Per-class spot-check precision at the 20 lowest-ratio hexes: clear 6/6,
+desert 4/4, coast 2/2, sea 1/1, rough 4/6, swamp 0/1.
+
+**Geographic limitations (measured):** confusion concentrates at the map's
+east edge (cols 38–42): coast/sea/delta/swamp intermix — `E3922` swamp→coast
+at the swamp-belt boundary (rows 23–26, cols 39–41: `E3923`–`E3926`,
+`E4131`), and the Nile delta (cols 40–41, rows 26–28: `E4027`/`E4028` delta,
+`E4130` heavy-vegetation) is unrecovered in LOO (delta 0%, hv 0%). The west
+edge (col 1) mixes clear/rough/desert in partial-edge hexes (`E0126` rough
+with cream patches). Only 4 of issue #21's recorded next-batch queue survive
+in this batch's bottom-20 (`E3310`, `E0126`, `E2630`, `E3230`), confirming the
+queue shifted after the reference-set expansion — earlier queues are stale and
+must be re-ranked each batch. **No classifier thresholds were changed and no
+additional hexes were auto-accepted in this task.** Recommendation (documented
+only, not applied): the measured verified-band precision at ratio ≥ 2.0 is
+100% (82/82) and spot-check precision at the lowest ratios is 85%, so the
+auto-accept threshold could remain at 2.0; do not lower it — the bottom of
+the ratio ranking is where the 15% error concentrates, and lowering the
+threshold would auto-accept exactly those hexes. 799 unverified Map E hexes
+remain. Map E records grow 566 → 586 (visual 90 → 110, classifier 476
+unchanged; missing 862 → 842; totals 3,166 → 3,186 base, 752 → 772 visual,
+2,414 classifier unchanged, 4,655 → 4,635 missing). Focused test added in
+`test/map-terrain/section-e.test.ts` ("Map E classifier-reevaluation
+spot-check batch (issue #22, 2026-12-30) matches contextual reads"). Next
+bounded batch (not yet processed; recorded in the PR body only): `E1105`
+(clear 0.643), `E3330` (rough 0.645), `E2627` (rough 0.648), `E0419` (desert
+0.650), `E3525` (desert 0.652), `E1803` (clear 0.655), `E2226` (desert 0.656),
+`E1033` (rough 0.661), `E4029` (rough 0.665), `E2330` (desert 0.667), `E2102`
+(clear 0.686), `E1404` (clear 0.690), `E3417` (desert 0.699), `E2730` (rough
+0.705), `E4231` (sea 0.706), `E3930` (rough 0.707), `E2230` (desert 0.728),
+`E1204` (clear 0.730), `E0902` (clear 0.740), `E2229` (desert 0.742).
 
 ### Issue #97 Map C surface-connectivity pass (2026-12-28)
 
