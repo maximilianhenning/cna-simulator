@@ -37,7 +37,7 @@ import {
   initialCursor,
   nextStageInstanceId,
 } from './phase-graph.js';
-import type { CNAReactionTrigger, CNAState, CNAUnitState } from './state.js';
+import type { CNAReactionTrigger, CNAState, CNATruckMovementState, CNAUnitState } from './state.js';
 import { applyOperationStageEntryRollover, expendCpForRow, expendCpForRowEach } from './cp-economy.js';
 import {
   isEligibleForContinualMovement,
@@ -65,6 +65,14 @@ import {
 } from './reaction-movement.js';
 import { RAIL_RULE_IDS } from './rail-movement.js';
 import {
+  applyTruckMovementSeed,
+  ensureTruckMovementState,
+  TRUCK_RULE_IDS,
+  truckConvoyMoveCpCost,
+  truckConvoyMoveSeeds,
+  validateTruckMovementSeed,
+} from './truck-movement.js';
+import {
   CNA_SETUP_BLOCKERS,
   deriveGraphContext,
   effectiveHexId,
@@ -85,6 +93,8 @@ export const CNA_MODULE_RULE_IDS = {
   moveUnit: 'cna.8.11',
   reactUnit: 'cna.8.5',
   moveUnitRail: RAIL_RULE_IDS.railMovement,
+  moveTruckConvoy: TRUCK_RULE_IDS.convoyMovement,
+  passTruckConvoy: TRUCK_RULE_IDS.passTruckConvoy,
   passMovement: 'cna.8.0',
   movementCost: 'cna.8.31',
 } as const;
@@ -239,6 +249,11 @@ export class CnaModule implements RulesModule<CNAState> {
       );
       positioned = ensureSegmentBreakingOffState({ ...positioned, movementCycle }, activePlayer);
     }
+    if (phase === 'truck-convoy-movement' && activePlayer !== 'system') {
+      // S1 8.9 (8.18/8.98, S1 PDF 14 / PDF 16): snapshot truck-convoy start
+      // hexes and paths when the Truck Convoy Movement Phase is entered.
+      positioned = ensureTruckMovementState(positioned);
+    }
     const nextState: CNAState = {
       ...positioned,
       pendingDecisions: this.syncPendingDecisions(positioned, phase, graphContext),
@@ -257,7 +272,7 @@ export class CnaModule implements RulesModule<CNAState> {
     }
     // No hidden-information mechanics are implemented yet; player views
     // currently mirror referee state minus internal cursor frames.
-    return {
+    const view: Record<string, unknown> = {
       turn: state.turn,
       operationStage: state.operationStage,
       phase: state.phase,
@@ -275,6 +290,12 @@ export class CnaModule implements RulesModule<CNAState> {
       formations: state.formations,
       setupBlockers: state.setupBlockers,
     };
+    // Optional stage state is only present once its phase has run; an explicit
+    // `undefined` value would not survive the JSON view clone.
+    if (state.truckMovement !== undefined) {
+      view.truckMovement = state.truckMovement;
+    }
+    return view;
   }
 
   private legalGroups(state: Readonly<CNAState>): LegalGroup[] {
@@ -364,9 +385,28 @@ export class CnaModule implements RulesModule<CNAState> {
         return this.reorganizationSeeds(state, actionable);
       case 'movement':
         return this.movementSeeds(state, actionable);
+      case 'truck-convoy-movement':
+        return this.truckConvoySeeds(state, actionable);
       default:
         return null;
     }
+  }
+
+  /**
+   * S1 8.9 (8.18, 8.98; S1 PDF 14 and S1 PDF 16): Truck Convoy Movement Phase
+   * seeds. Unattached Second/Third Line Trucks of the acting side move
+   * here — one hex per action, any order, stops and starts allowed (8.98),
+   * each leg capped by the 8.98 rule that trucks moved in the Truck Convoy
+   * Phase may NOT exceed their CPA — plus a pass action (flow convention)
+   * ending the phase.
+   */
+  private truckConvoySeeds(state: Readonly<CNAState>, actionable: ActionableNode): readonly ActionSeed[] {
+    const actor = actionable.actor;
+    if (actor === 'system') {
+      throw new StateInvariantError('truck convoy movement phase requires a player actor');
+    }
+    const positioned = ensureTruckMovementState(state);
+    return truckConvoyMoveSeeds(positioned, actor);
   }
 
   /**
@@ -386,9 +426,12 @@ export class CnaModule implements RulesModule<CNAState> {
    * Deferred (documented in docs/mechanics-progress.md): 8.6
    * breaking-off costs, 8.7 rail engine wiring (the 8.7 rules module lives
    * in rail-movement.ts and exposes moveUnitRail seeds; wiring them into
-   * movementSeeds/applyMechanic is a follow-up issue), 8.9 trucks, 9.33 road
+   * movementSeeds/applyMechanic is a follow-up issue), 9.33 road
    * space, 9.12 HQ stacking values, 10.21c, 10.3 holding off, 8.19 Marble
    * Arch, weather effects, the 8.23 Reserve Status exception (18.0).
+   * 8.9 trucks are wired separately: 8.18 excludes second/third-line
+   * trucks from these seeds, and the Truck Convoy Movement Phase is served
+   * by truckConvoySeeds (case 8.9, truck-movement.ts).
    */
   private movementSeeds(state: Readonly<CNAState>, actionable: ActionableNode): readonly ActionSeed[] {
     const actor = actionable.actor;
@@ -404,6 +447,19 @@ export class CnaModule implements RulesModule<CNAState> {
       }
       if (unit.attachedToUnitId !== null || unit.haltedByZocThisSegment) {
         continue;
+      }
+      // 8.18 (S1 PDF 14): Second and Third Line Trucks may NOT move
+      // voluntarily in normal Movement Segments; they move in their own Truck
+      // Convoy Movement Phase (truckConvoySeeds, case 8.9).
+      if (unit.truckLine === 'second' || unit.truckLine === 'third') {
+        continue;
+      }
+      if (unit.truckLine === undefined && unit.motorized && unit.combatUnit === false) {
+        throw new MissingCanonicalDataError(
+          'truck-line-classification',
+          TRUCK_RULE_IDS.truckConvoyPhase,
+          `motorized non-combat unit ${unit.id} has no truck-line classification (8.18); cannot tell whether it moves in the Movement Segment or the Truck Convoy Phase`,
+        );
       }
       if (unit.capability.cohesionLevel <= DISABLED_COHESION_LEVEL) {
         continue;
@@ -1007,9 +1063,40 @@ export class CnaModule implements RulesModule<CNAState> {
         return this.mechanicReactUnit(state, seed, context);
       case CNA_MODULE_RULE_IDS.passMovement:
         return { updates: {} };
+      case CNA_MODULE_RULE_IDS.moveTruckConvoy:
+        return this.mechanicMoveTruckConvoy(state, seed, context);
+      case CNA_MODULE_RULE_IDS.passTruckConvoy:
+        return { updates: {} };
       default:
         throw new StateInvariantError(`no mechanic registered for rule ${seed.ruleId} at node '${actionable.node.id}'`);
     }
+  }
+
+  /**
+   * S1 8.98 (S1 PDF 16): one Truck Convoy Movement leg — move the truck
+   * unit one hex, expend the leg's CP (8.98 CPA cap enforced by the leg
+   * evaluation), record the path. Pure state transition + one event.
+   */
+  private mechanicMoveTruckConvoy(state: Readonly<CNAState>, seed: ActionSeed, context: RulesContext): MechanicResult {
+    const positioned = ensureTruckMovementState(state);
+    validateTruckMovementSeed(positioned, seed);
+    const cp = truckConvoyMoveCpCost(positioned, seed);
+    const next = applyTruckMovementSeed(positioned, seed);
+    const payload = seed.payload as { unitId: string; fromHexId: string; toHexId: string };
+    // validateTruckMovementSeed guarantees the unit exists.
+    const before = (positioned.units[payload.unitId] as CNAUnitState).capability;
+    const after = (next.units[payload.unitId] as CNAUnitState).capability;
+    context.emit(TRUCK_RULE_IDS.convoyMovement, 'truck-convoy.moved', {
+      unitId: payload.unitId,
+      fromHexId: payload.fromHexId,
+      toHexId: payload.toHexId,
+      cp,
+      disorganizationPointsEarned: before.cohesionLevel - after.cohesionLevel,
+    });
+    return {
+      updates: { units: next.units, truckMovement: next.truckMovement as CNATruckMovementState },
+      completeNode: false,
+    };
   }
 
   private mechanicAttachAssigned(
