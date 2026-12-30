@@ -36,6 +36,7 @@ export interface CNAState extends EngineState {
   movementCycle?: CNAMovementCycleState;
   breakingOff?: CNABreakingOffState;
   reaction?: CNAReactionState;
+  railMovement?: CNARailMovementState;
   units: Readonly<Record<string, CNAUnitState>>;
   formations: Readonly<Record<string, CNAFormationState>>;
   /** Serializable map datum; null = canonical map data missing (M3 mechanics fail loudly). */
@@ -114,6 +115,24 @@ export interface CNAReactionTrigger {
  */
 export interface CNAReactionState {
   pending: readonly CNAReactionTrigger[];
+}
+
+/** S1 8.74: the two directions a railroad line may be used in per Operations Stage. */
+export type CNARailDirection = 'east' | 'west';
+
+/**
+ * S1 8.7 Rail Movement stage state, keyed to one Operations Stage
+ * (operationStageKey, same format as breaking-off keys). 8.73: a unit must
+ * start the Operations Stage on a rail hex, so the start hex of every
+ * active non-attached unit is snapshotted when the stage begins;
+ * usedDirections records the directions already used (8.74: each direction
+ * once per Operations Stage). Assembled by ensureRailMovementState in
+ * rail-movement.ts (engine wiring deferred to a follow-up issue).
+ */
+export interface CNARailMovementState {
+  operationStageKey: string;
+  startHexIdByUnitId: Readonly<Record<string, string>>;
+  usedDirections: readonly CNARailDirection[];
 }
 
 /**
@@ -334,6 +353,7 @@ export function validateCNAState(state: Readonly<CNAState>): void {
   validateMovementCycleState(state);
   validateBreakingOffState(state);
   validateReactionState(state);
+  validateRailMovementState(state);
   validateUnits(state);
   validateAttachmentCycles(state);
   validateFormations(state);
@@ -526,6 +546,34 @@ function validateReactionState(state: Readonly<CNAState>): void {
     if (unit.side === enemy.side) {
       throw new StateInvariantError(`reaction trigger units must be on opposite sides: ${key}`);
     }
+  }
+}
+
+function validateRailMovementState(state: Readonly<CNAState>): void {
+  const rail = state.railMovement;
+  if (rail === undefined) {
+    return;
+  }
+  if (rail.operationStageKey.length === 0) {
+    throw new StateInvariantError('rail movement operationStageKey must be non-empty when present (cna.8.7)');
+  }
+  for (const [unitId, hexId] of Object.entries(rail.startHexIdByUnitId)) {
+    if (state.units[unitId] === undefined) {
+      throw new StateInvariantError(`rail movement start-hex snapshot references unknown unit ${unitId}`);
+    }
+    if (!isValidHexId(hexId)) {
+      throw new StateInvariantError(`rail movement start-hex snapshot for ${unitId} is not a valid hex ID: ${hexId}`);
+    }
+  }
+  const seen = new Set<string>();
+  for (const direction of rail.usedDirections) {
+    if (direction !== 'east' && direction !== 'west') {
+      throw new StateInvariantError(`rail movement used direction must be 'east' or 'west', got ${direction}`);
+    }
+    if (seen.has(direction)) {
+      throw new StateInvariantError(`rail movement direction '${direction}' recorded twice in one Operations Stage (8.74 allows each direction once)`);
+    }
+    seen.add(direction);
   }
 }
 
