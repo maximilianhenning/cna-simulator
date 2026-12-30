@@ -3,7 +3,9 @@ import type { SourceReference } from '../campaign.js';
 export const COMMONWEALTH_CHARACTERISTICS_SOURCES = {
   chart: { sourceId: 'S1', pdfPage: 167, reference: 'chart 4.46a Commonwealth Unit Characteristics Chart, first page, rows a–bb' },
   duplicateChart: { sourceId: 'S6.5', pdfPage: 22, reference: 'chart 4.46a Commonwealth Unit Characteristics Chart, first page, rows a–bb (duplicate printing)' },
-  key: { sourceId: 'S1', pdfPage: 168, reference: 'chart 4.46a continuation page with Key defining footnote markers (out of scope for this transcription)' },
+  continuationChart: { sourceId: 'S1', pdfPage: 168, reference: 'chart 4.46a Commonwealth Unit Characteristics Chart, continuation page, rows cc–ll' },
+  duplicateContinuationChart: { sourceId: 'S6.5', pdfPage: 23, reference: 'chart 4.46a Commonwealth Unit Characteristics Chart, continuation page, rows cc–ll (duplicate printing)' },
+  key: { sourceId: 'S1', pdfPage: 168, reference: 'chart 4.46a continuation page (S1 PDF 168) chart Key defining footnote markers — Key itself remains out of scope for this transcription' },
 } as const satisfies Record<string, SourceReference>;
 
 export interface PrintedNumericValue {
@@ -19,7 +21,11 @@ export type CommonwealthUnitGroup =
   | 'Infantry Bn-Equivalents'
   | 'Infantry Company-Equivalents'
   | 'Artillery Battalion-Equivalents'
-  | 'Anti-tank Battalion-Equivalents';
+  | 'Anti-tank Battalion-Equivalents'
+  | 'Anti-tank Company-Equivalents'
+  | 'Light Anti-air'
+  | 'Heavy Anti-air Battalion-Eq'
+  | 'Reconnaissance Battalion-Eq';
 
 export interface CommonwealthUnitCharacteristics {
   idCode: string;
@@ -60,28 +66,37 @@ interface RowInput {
   unitType: CommonwealthUnitGroup;
   printedCpa: string;
   cpa: number;
+  antiAir?: CharacteristicRating;
+  barrage?: CharacteristicRating;
   antiArmor?: CharacteristicRating;
   vulnerability?: CharacteristicRating;
+  armorProtection?: CharacteristicRating;
   closeAssaultOffensive?: CharacteristicRating;
   closeAssaultDefensive?: CharacteristicRating;
   printedMaximumToe?: string;
   maximumToe?: PrintedNumericValue | null;
   corroboratingPrintedMaximumToe?: string;
   assignedToeNote?: string | null;
+  /** Which chart page the row prints on: 'first' = S1 PDF 167 / S6.5 PDF 22, 'continuation' = S1 PDF 168 / S6.5 PDF 23. */
+  page?: 'first' | 'continuation';
 }
 
 function row(input: RowInput): CommonwealthUnitCharacteristics {
   const { idCode } = input;
+  const continuation = input.page === 'continuation';
+  const sourcePage = continuation ? 168 : 167;
+  const corroboratingPage = continuation ? 23 : 22;
+  const pageLabel = continuation ? 'continuation page' : 'first page';
   return {
     idCode,
     unitType: input.unitType,
     cpa: input.cpa,
     printedCpa: input.printedCpa,
-    antiAir: NA,
-    barrage: NA,
+    antiAir: input.antiAir ?? NA,
+    barrage: input.barrage ?? NA,
     antiArmor: input.antiArmor ?? NA,
     vulnerability: input.vulnerability ?? NA,
-    armorProtection: NA,
+    armorProtection: input.armorProtection ?? NA,
     closeAssaultOffensive: input.closeAssaultOffensive ?? NA,
     closeAssaultDefensive: input.closeAssaultDefensive ?? NA,
     maximumToe: input.maximumToe ?? null,
@@ -90,13 +105,13 @@ function row(input: RowInput): CommonwealthUnitCharacteristics {
     assignedToeNote: input.assignedToeNote ?? null,
     source: {
       sourceId: 'S1',
-      pdfPage: 167,
-      reference: `chart 4.46a Commonwealth Unit Characteristics Chart, first page, row ${idCode}`,
+      pdfPage: sourcePage,
+      reference: `chart 4.46a Commonwealth Unit Characteristics Chart, ${pageLabel}, row ${idCode}`,
     },
     corroboratingSource: {
       sourceId: 'S6.5',
-      pdfPage: 22,
-      reference: `chart 4.46a Commonwealth Unit Characteristics Chart, first page, row ${idCode} (duplicate printing)`,
+      pdfPage: corroboratingPage,
+      reference: `chart 4.46a Commonwealth Unit Characteristics Chart, ${pageLabel}, row ${idCode} (duplicate printing)`,
     },
   };
 }
@@ -128,6 +143,15 @@ export const COMMONWEALTH_UNIT_CHARACTERISTICS: readonly CommonwealthUnitCharact
   row({ idCode: 'z', unitType: 'Anti-tank Battalion-Equivalents', printedCpa: '15', cpa: 15, printedMaximumToe: '11', maximumToe: { value: 11, parenthesized: false }, assignedToeNote: 'may assign up to eight anti-tank TOE Strength Points and three artillery TOE Strength Points' }),
   row({ idCode: 'aa', unitType: 'Anti-tank Battalion-Equivalents', printedCpa: '15', cpa: 15, printedMaximumToe: '8', maximumToe: { value: 8, parenthesized: false }, assignedToeNote: 'may assign up to eight anti-tank TOE Strength Points' }),
   row({ idCode: 'bb', unitType: 'Anti-tank Battalion-Equivalents', printedCpa: '15', cpa: 15, printedMaximumToe: '6', maximumToe: { value: 6, parenthesized: false }, assignedToeNote: 'may assign up to four anti-tank TOE Strength Points and two Light Anti-Aircraft TOE Strength Points' }),
+  row({ idCode: 'cc', unitType: 'Anti-tank Company-Equivalents', printedCpa: '15', cpa: 15, printedMaximumToe: '4', maximumToe: { value: 4, parenthesized: false }, assignedToeNote: 'may assign up to four anti-tank TOE Strength Points', page: 'continuation' }),
+  row({ idCode: 'dd', unitType: 'Anti-tank Company-Equivalents', printedCpa: '15', cpa: 15, printedMaximumToe: '2', maximumToe: { value: 2, parenthesized: false }, assignedToeNote: 'may assign up to two anti-tank TOE Strength Points', page: 'continuation' }),
+  row({ idCode: 'ee', unitType: 'Light Anti-air', printedCpa: '15', cpa: 15, printedMaximumToe: '6', maximumToe: { value: 6, parenthesized: false }, assignedToeNote: 'may assign up to six Light AA TOE Strength Points', page: 'continuation' }),
+  row({ idCode: 'ff', unitType: 'Light Anti-air', printedCpa: '15', cpa: 15, printedMaximumToe: '4', maximumToe: { value: 4, parenthesized: false }, assignedToeNote: 'may assign up to four Light AA TOE Strength Point s', page: 'continuation' }),
+  row({ idCode: 'gg', unitType: 'Heavy Anti-air Battalion-Eq', printedCpa: '15', cpa: 15, printedMaximumToe: '2', maximumToe: { value: 2, parenthesized: false }, assignedToeNote: 'may assign up to two Heavy AA TOE Strength Points', page: 'continuation' }),
+  row({ idCode: 'hh', unitType: 'Reconnaissance Battalion-Eq', printedCpa: '45', cpa: 45, antiArmor: rating(1), armorProtection: rating(2), closeAssaultOffensive: rating(3), closeAssaultDefensive: rating(3), printedMaximumToe: '8', maximumToe: { value: 8, parenthesized: false }, page: 'continuation' }),
+  row({ idCode: 'jj', unitType: 'Reconnaissance Battalion-Eq', printedCpa: '45', cpa: 45, armorProtection: rating(2), closeAssaultOffensive: rating(3), closeAssaultDefensive: rating(3), printedMaximumToe: '8', maximumToe: { value: 8, parenthesized: false }, page: 'continuation' }),
+  row({ idCode: 'kk', unitType: 'Reconnaissance Battalion-Eq', printedCpa: '45', cpa: 45, armorProtection: rating(2), closeAssaultOffensive: rating(2), closeAssaultDefensive: rating(3), printedMaximumToe: '8', maximumToe: { value: 8, parenthesized: false }, page: 'continuation' }),
+  row({ idCode: 'll', unitType: 'Reconnaissance Battalion-Eq', printedCpa: '45', cpa: 45, armorProtection: rating(1), closeAssaultOffensive: rating(2), closeAssaultDefensive: rating(3), printedMaximumToe: '8', maximumToe: { value: 8, parenthesized: false }, page: 'continuation' }),
 ];
 
 export const COMMONWEALTH_CHARACTERISTICS_SOURCE_NOTES: readonly CommonwealthCharacteristicsSourceNote[] = [
@@ -150,6 +174,22 @@ export const COMMONWEALTH_CHARACTERISTICS_SOURCE_NOTES: readonly CommonwealthCha
   {
     text: 'Assigned-TOE notes are transcribed verbatim from the note lines of rows b, c, d, g, x, y, z, aa, bb; the two-line notes of z and bb are joined with a single space. Dash cells (–) are recorded as null ratings / null maximumToe.',
     source: COMMONWEALTH_CHARACTERISTICS_SOURCES.chart,
+  },
+  {
+    text: 'Rows cc–ll (9 ID codes: cc, dd, ee, ff, gg, hh, jj, kk, ll) transcribed from the continuation page of chart 4.46a, S1 PDF 168, and cross-checked row by row against the duplicate printing S6.5 PDF 23; the two printings agree on every cell and note line of these rows. Rows mm–uu and the chart Key further down S1 PDF 168 remain out of scope for this transcription (follow-up issue).',
+    source: COMMONWEALTH_CHARACTERISTICS_SOURCES.continuationChart,
+  },
+  {
+    text: 'Continuation-page unit-type labels are transcribed from the primary S1 printing: "Anti-tank Company-Equivalents" (cc–dd), "Light Anti-air" (ee–ff), "Heavy Anti-air Battalion-Eq" (gg), "Reconnaissance Battalion-Eq" (hh–ll). The S6.5 duplicate abbreviates the group labels ("Anti-tank Company-Eq", "Light Anti-air Bn-Eq") and its column headers ("Maximum TOE" for "Close Maximum TOE"); headers and group-label abbreviation are not data cells and the S1 labels are used.',
+    source: COMMONWEALTH_CHARACTERISTICS_SOURCES.duplicateContinuationChart,
+  },
+  {
+    text: 'Rows cc–gg print a dash on the data line of the Close Maximum TOE column and carry the assigned TOE as a plain (unparenthesized) number on the note line at the right of the note text, the same note-line convention as rows b/d but without parentheses; recorded as maximumToe { value: 4/2/6/4/2, parenthesized: false } with printedMaximumToe the printed digits (\'4\', \'2\', \'6\', \'4\', \'2\').',
+    source: COMMONWEALTH_CHARACTERISTICS_SOURCES.continuationChart,
+  },
+  {
+    text: 'Row ff note line prints "may assign up to four Light AA TOE Strength Point s" with a space between "Point" and the final "s" in BOTH printings (S1 PDF 168 and S6.5 PDF 23, glyph-verified at 600 DPI); transcribed verbatim with the printed spacing. Print specks: S6.5 PDF 23 shows a small dot just below the Armor Prtctn dash of row dd, and S1 PDF 168 shows a small mark just right of the Vulnerability dash of row ll; in both printings the affected cells are otherwise plain dashes (– = not applicable), so both cells are recorded as null and the specks are treated as print artifacts, not data.',
+    source: COMMONWEALTH_CHARACTERISTICS_SOURCES.duplicateContinuationChart,
   },
 ];
 
@@ -179,14 +219,13 @@ export function validateCommonwealthCharacteristicsData(): string[] {
     if (entry.maximumToe !== null && (!Number.isSafeInteger(entry.maximumToe.value) || entry.maximumToe.value <= 0)) {
       issues.push(`${entry.idCode}: invalid maximum TOE`);
     }
-    if (entry.source.sourceId !== 'S1' || entry.source.pdfPage !== 167) {
-      issues.push(`${entry.idCode}: missing S1 PDF 167 source reference`);
-    }
-    if (entry.corroboratingSource.sourceId !== 'S6.5' || entry.corroboratingSource.pdfPage !== 22) {
-      issues.push(`${entry.idCode}: missing S6.5 PDF 22 corroborating source reference`);
+    const firstPage = entry.source.sourceId === 'S1' && entry.source.pdfPage === 167 && entry.corroboratingSource.sourceId === 'S6.5' && entry.corroboratingSource.pdfPage === 22;
+    const continuationPage = entry.source.sourceId === 'S1' && entry.source.pdfPage === 168 && entry.corroboratingSource.sourceId === 'S6.5' && entry.corroboratingSource.pdfPage === 23;
+    if (!firstPage && !continuationPage) {
+      issues.push(`${entry.idCode}: missing S1/S6.5 source reference pair (PDF 167/22 first page or 168/23 continuation page)`);
     }
   }
-  const expectedIds = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', 'aa', 'bb'];
+  const expectedIds = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', 'aa', 'bb', 'cc', 'dd', 'ee', 'ff', 'gg', 'hh', 'jj', 'kk', 'll'];
   for (const id of expectedIds) {
     if (!ids.has(id)) {
       issues.push(`missing required Commonwealth characteristics ID code ${id}`);
