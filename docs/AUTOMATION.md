@@ -9,14 +9,14 @@ session startup required.
 | Workflow | Schedule | Purpose |
 | --- | --- | --- |
 | `cna-orchestrator` | Every 30 min | Claims ready issues, spawns sandboxed agents, creates PRs, pre-merge review, auto-merges on green CI |
-| `cna-decompose` | Daily 06:00 UTC | Reads progress docs, detects gaps, files new issues |
+| `cna-issuer` | Daily 06:00 UTC | Reads progress docs, detects gaps, files new issues; checks board hygiene |
 
 **Deployment:** `cna-orchestrator-worker` on Mistral Studio, built from
 [`maximilianhenning/cna-simulator-orchestrator`](https://github.com/maximilianhenning/cna-simulator-orchestrator).
 Secrets: `CNA_GITHUB_TOKEN` (fine-grained PAT, scoped to this repo only) and
 `MISTRAL_CLIENT_API_KEY`. The PAT never enters the agent sandbox — the sandbox
-receives a repo tarball and returns changed file contents; the host publishes
-them via the GitHub API.
+clones the public repo directly and returns changed file contents; the host
+publishes them via the GitHub API.
 
 **Studio URL:** https://console.mistral.ai/build/workflows/deployments/cna-orchestrator-worker
 
@@ -26,7 +26,7 @@ them via the GitHub API.
    and the ownership map (`docs/automation/ownership.json`).
 2. `claim_tasks` selects claimable tasks: `status/ready`, no `status/in-flight`,
    `status/blocked` or `needs-human`, all `depends/<n>` dependencies closed,
-   ordered by `priority/*` then issue number, capped at `max_workers` (currently 3).
+   ordered by `priority/*` then issue number, capped at `max_workers` (currently 2).
 3. Claimed issues are labeled `status/in-flight`.
 4. Per task, in parallel: a worker agent session runs in a Mistral sandbox seeded
    with the repo. Changed files are published on branch `cna/<issue>-<slug>` and
@@ -43,7 +43,7 @@ them via the GitHub API.
   repository.
 - Merge policy is deterministic code (`worker/cna/policy.py`), not model judgment.
 - Pre-merge review catches structural issues CI misses.
-- Worker sessions cap at 512 iterations, 90-minute timeout, compact at 50K tokens.
+- Worker sessions cap at 512 iterations, 120-minute timeout, compact at 50K tokens.
 - `worker/cna/memory.py` rejects direct PDF reads and binary-shell shortcuts,
   truncates large tool results, and bounds image payloads (24 images / 16MB per session).
 - Dry-run mode available for manual triggers: `{"dry_run": true}`.
@@ -69,7 +69,7 @@ Tasks are GitHub issues in this repository. Labels have these meanings:
 - `priority/high`, `priority/normal`, `priority/low`: claim ordering.
 - `depends/<issue-number>` or `depends-on: #n` in the body: every dependency must
   be closed before claiming.
-- `auto-decomposed`: issue was auto-filed by the `cna-decompose` workflow.
+- `auto-decomposed`: issue was auto-filed by the `cna-issuer` workflow.
 
 ## File ownership and parallelism
 
@@ -106,15 +106,15 @@ Each worker appends only to their own track's log. Do not edit other tracks' log
 
 ```sh
 npm ci
-npm test          # build + 326 Node tests + 33 script tests
+npm test          # build + full Node test suite + script tests
 npm run typecheck
 npm run build
 npm run map:manifest   # deterministic map coverage report
 ```
 
-Task policies in `docs/automation/tasks/<issue-number>.json` are binding when
-present. The orchestrator's pre-merge review additionally checks issue references,
-source attribution, and test coverage.
+The orchestrator's pre-merge review checks issue references, source attribution,
+and test coverage for source changes. (Legacy per-issue policy files under
+`docs/automation/tasks/` are no longer read by the orchestrator.)
 
 ## Escalation and human involvement
 

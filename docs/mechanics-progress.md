@@ -19,11 +19,10 @@ After issue #33 (8.7 rail movement rules module): 463/463 Node tests + 33/33 scr
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
-`status/ready` + `track/mechanics` with reviewed policies in
-`docs/automation/tasks/<issue>.json` (branch, allowed paths, commit message,
-required source patterns). Claim the issue (`status/in-flight` label +
+`status/ready` + `track/mechanics`, claimed by the cna-orchestrator which
+spawns sandboxed workers. Claim the issue (`status/in-flight` label +
 comment) before editing, work on the policy branch, open a draft PR with
-`Closes #<issue>`, then append `docs/automation/progress-log.md` with the PR
+`Closes #<issue>`, then append `docs/automation/progress-log-mechanics.md` with the PR
 URL. Direct pushes to `main` are superseded by this board process; dependency
 chains (`depends/<n>` labels) gate which issues are claimable.
 
@@ -520,9 +519,8 @@ by walking the full canonical path.
 ## Session workflow reminders
 
 - Mechanics work goes through the issue board (see the workflow-change note
-  at the top): claim the issue, use the policy branch/allowed paths/commit
-  message from `docs/automation/tasks/<n>.json`, open a draft PR with
-  `Closes #<n>`, then append `docs/automation/progress-log.md`.
+  at the top): claim the issue, open a draft PR with
+  `Closes #<n>`, then append `docs/automation/progress-log-mechanics.md`.
 - `git pull --rebase origin main` before every push; never force-push; stage
   by explicit path (no .gitignore).
 - Do not edit map-session files (see §7 of the goal prompt).

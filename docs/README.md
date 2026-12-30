@@ -17,7 +17,7 @@ in `maximilianhenning/cna-simulator-orchestrator`.
 |-----|---------|-------|
 | [`AUTOMATION.md`](AUTOMATION.md) | Coordination contract: roles, task board, labels, merge authority, engineering rules | Shared |
 | [`automation/ownership.json`](automation/ownership.json) | Machine-readable file ownership map | Shared |
-| [`automation/roles.md`](automation/roles.md) | Role prompts for coordinator, map, data, and rules workers | Shared |
+| [`automation/roles.md`](automation/roles.md) | Legacy manual-worker role prompts (superseded by the orchestrator) | Shared |
 
 ## Progress and resume state
 
@@ -25,7 +25,10 @@ in `maximilianhenning/cna-simulator-orchestrator`.
 |-----|---------|-------|
 | [`progress.md`](progress.md) | Map terrain progress, classifier findings, next actions, open questions | Map |
 | [`mechanics-progress.md`](mechanics-progress.md) | Mechanics implementation log and current state | Mechanics |
-| [`automation/progress-log.md`](automation/progress-log.md) | Append-only cross-track session log | Shared |
+| [`automation/progress-log-map.md`](automation/progress-log-map.md) | Append-only map track session log | Map |
+| [`automation/progress-log-data.md`](automation/progress-log-data.md) | Append-only data track session log | Data |
+| [`automation/progress-log-mechanics.md`](automation/progress-log-mechanics.md) | Append-only mechanics track session log | Mechanics |
+| [`automation/progress-log.md`](automation/progress-log.md) | Coordinator/setup entries only (not for track workers) | Shared |
 
 ## Technical reference
 
@@ -55,5 +58,5 @@ in `maximilianhenning/cna-simulator-orchestrator`.
 | Path | Purpose |
 |------|---------|
 | [`automation/ownership.json`](automation/ownership.json) | File ownership by track |
-| [`automation/tasks/<issue>.json`](automation/tasks/) | Per-issue task policies (scope, paths, validation) |
-| [`automation/progress-log.md`](automation/progress-log.md) | Append-only session log |
+| [`automation/tasks/<issue>.json`](automation/tasks/) | Legacy per-issue task policies (no longer read by the orchestrator) |
+| [`automation/progress-log.md`](automation/progress-log.md) | Coordinator/setup log entries only |
