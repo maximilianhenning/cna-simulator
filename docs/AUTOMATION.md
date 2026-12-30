@@ -113,8 +113,8 @@ npm run map:manifest   # deterministic map coverage report
 ```
 
 The orchestrator's pre-merge review checks issue references, source attribution,
-and test coverage for source changes. (Legacy per-issue policy files under
-`docs/automation/tasks/` are no longer read by the orchestrator.)
+test coverage for source changes, and file safety (no binary artifacts, forbidden
+directories, or committed source page images).
 
 ## Escalation and human involvement
 

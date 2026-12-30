@@ -58,5 +58,4 @@ in `maximilianhenning/cna-simulator-orchestrator`.
 | Path | Purpose |
 |------|---------|
 | [`automation/ownership.json`](automation/ownership.json) | File ownership by track |
-| [`automation/tasks/<issue>.json`](automation/tasks/) | Legacy per-issue task policies (no longer read by the orchestrator) |
 | [`automation/progress-log.md`](automation/progress-log.md) | Coordinator/setup log entries only |
