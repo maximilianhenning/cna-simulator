@@ -16,6 +16,7 @@ import {
   isHexControlledBy,
   stackingPointsAt,
 } from './zoc.js';
+import { evaluateRoadSpaceForEntry } from './road-space.js';
 import type { SourceReference } from '../../scenario/campaign.js';
 import { CNA_RULES_VERSION, CNA_SCENARIO_ID } from '../../scenario/campaign.js';
 import type { DieRoller } from '../random.js';
@@ -412,7 +413,9 @@ export class CnaModule implements RulesModule<CNAState> {
   /**
    * S1 8.11/8.13/8.14/8.17/8.31 movement-segment actions: single-hex moves
    * with TEC cost payment, enemy-occupancy and ZOC restrictions, the 8.17
-   * voluntary cap, and destination stacking checks (9.14/9.31), plus a pass
+   * voluntary cap, and destination stacking checks (9.14/9.31 plus the 9.33
+   * Road/Track Stacking Limit for motorized units entering a Road/Track hex,
+   * road-space.ts), plus a pass
    * action (flow convention) ending the segment. 8.2/8.21/8.23
    * continual-movement eligibility filters which units may move at all:
    * unrestricted in the phasing player's first segment of the Movement and
@@ -426,8 +429,8 @@ export class CnaModule implements RulesModule<CNAState> {
    * Deferred (documented in docs/mechanics-progress.md): 8.6
    * breaking-off costs, 8.7 rail engine wiring (the 8.7 rules module lives
    * in rail-movement.ts and exposes moveUnitRail seeds; wiring them into
-   * movementSeeds/applyMechanic is a follow-up issue), 9.33 road
-   * space, 9.12 HQ stacking values, 10.21c, 10.3 holding off, 8.19 Marble
+   * movementSeeds/applyMechanic is a follow-up issue), 9.12 HQ stacking
+   * values, 10.21c, 10.3 holding off, 8.19 Marble
    * Arch, weather effects, the 8.23 Reserve Status exception (18.0).
    * 8.9 trucks are wired separately: 8.18 excludes second/third-line
    * trucks from these seeds, and the Truck Convoy Movement Phase is served
@@ -599,7 +602,7 @@ export class CnaModule implements RulesModule<CNAState> {
   /**
    * One reaction destination (8.5): like a normal 8.11 move (enemy
    * occupancy, TEC cost, 8.17 voluntary cap with no break-off CP per 8.52,
-   * 9.14/9.31 stacking) except 8.55 — a reacting unit may never enter an enemy
+   * 9.14/9.31 stacking, 9.33 Road/Track Stacking Limit) except 8.55 — a reacting unit may never enter an enemy
    * ZOC, checked raw (no 10.26 negation; conservative project reading).
    */
   private tryReactionSeed(
@@ -647,6 +650,11 @@ export class CnaModule implements RulesModule<CNAState> {
     }
     const limit = stackingLimitAt(toHex);
     if (stackingPointsAt(state, toHexId) + unit.stackingPoints > limit) {
+      return null;
+    }
+    // 9.33: five-point Road/Track Stacking Limit for a motorized unit entering a Road/Track hex.
+    const roadSpace = evaluateRoadSpaceForEntry(state, map, unit, toHexId);
+    if (!roadSpace.legal) {
       return null;
     }
     if (unit.stackingPoints === 0 && toHex.baseTerrain !== 'major-city') {
@@ -724,6 +732,11 @@ export class CnaModule implements RulesModule<CNAState> {
     }
     const limit = stackingLimitAt(toHex);
     if (stackingPointsAt(state, toHexId) + unit.stackingPoints > limit) {
+      return null;
+    }
+    // 9.33: five-point Road/Track Stacking Limit for a motorized unit entering a Road/Track hex.
+    const roadSpace = evaluateRoadSpaceForEntry(state, map, unit, toHexId);
+    if (!roadSpace.legal) {
       return null;
     }
     if (unit.stackingPoints === 0 && toHex.baseTerrain !== 'major-city') {
@@ -959,6 +972,10 @@ export class CnaModule implements RulesModule<CNAState> {
     const limit = stackingLimitAt(toHex);
     if (stackingPointsAt(state, toHexId) + unit.stackingPoints > limit) {
       throw new StateInvariantError(`react-unit destination ${toHexId} exceeds the stacking limit (9.14/9.31)`);
+    }
+    const roadSpace = evaluateRoadSpaceForEntry(state, map, unit, toHexId);
+    if (!roadSpace.legal) {
+      throw new StateInvariantError(`react-unit destination ${toHexId} exceeds the Road/Track Stacking Limit (9.33): ${roadSpace.reason ?? 'illegal'}`);
     }
     // 8.52: expend CPs for the move only — no Breaking Contact/Engaged CPs.
     const expenditure = expendCapabilityPoints(unit.capability, cost);
