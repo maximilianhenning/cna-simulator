@@ -174,3 +174,57 @@ test('map terrain: Map B rare-class/low-confidence candidate batch 3 matches con
   assert.match(findHexTerrain('B6129')?.notes ?? '', /TERRAIN KEY Clear/);
   assert.match(findHexTerrain('B6129')?.notes ?? '', /corrected/);
 });
+
+test('map terrain: Map B rare-class/low-confidence candidate batch 4 matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    B5827: 'sea',
+    B5123: 'gravel',
+    B4821: 'gravel',
+    B5024: 'gravel',
+    B4820: 'gravel',
+    B4813: 'gravel',
+    B4619: 'gravel',
+    B5022: 'gravel',
+    B4923: 'gravel',
+    B5324: 'rough',
+    B4225: 'rough',
+    B4902: 'rough',
+    B5910: 'coast',
+    B5033: 'coast',
+    B5805: 'rough',
+    B4908: 'gravel',
+    B4605: 'gravel',
+    B5411: 'desert',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 2, hexId);
+  }
+  assert.match(findHexTerrain('B5827')?.notes ?? '', /TERRAIN KEY Sea/);
+  assert.match(findHexTerrain('B5827')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('B5123')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B4821')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B5024')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B4820')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B4813')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B4619')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B5022')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B4923')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B4908')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B4605')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B5324')?.notes ?? '', /TERRAIN KEY Rough/);
+  assert.match(findHexTerrain('B4225')?.notes ?? '', /TERRAIN KEY Rough/);
+  assert.match(findHexTerrain('B4902')?.notes ?? '', /TERRAIN KEY Rough/);
+  assert.match(findHexTerrain('B5805')?.notes ?? '', /TERRAIN KEY Rough/);
+  assert.match(findHexTerrain('B5805')?.notes ?? '', /corrected/);
+  assert.match(findHexTerrain('B5910')?.notes ?? '', /TERRAIN KEY Coast/);
+  assert.match(findHexTerrain('B5033')?.notes ?? '', /TERRAIN KEY Coast/);
+  assert.match(findHexTerrain('B5411')?.notes ?? '', /TERRAIN KEY Desert/);
+  for (const hexId of ['B5123', 'B4821', 'B5024', 'B4820', 'B4813', 'B4619', 'B5022', 'B4923']) {
+    assert.match(findHexTerrain(hexId)?.notes ?? '', /corrected/, hexId);
+  }
+});
