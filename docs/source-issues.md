@@ -135,6 +135,13 @@ Under the user's standing direction, unclear primary data is first checked again
 - **Alternatives preserved:** additive charging (2 + 4 = 6 CP) was not selected. Deferring the decision after the completed research was also not selected.
 - **Implementation handoff:** PR #84 contains the higher-cost evaluation and the cycle-0 regression (4 CP break-off + 2 CP terrain = 6 CP total, not 8 CP). The worker must cite SI-016 in the PR, coverage, and progress documentation; remove provisional wording; merge the updated policy #31; and rerun final validation and clean checks. Policy #31 now allows `test/mechanics/movement-cycle.test.ts` and adds S1 PDF 96 (chart 6.3). PDF 24 is deliberately not added because 15.81 expiry is split into issue #89.
 
+## SI-017 — Parenthesized formation-chart quantities — RESOLVED BY USER-DIRECTED PROJECT DECISION
+
+- **Issue:** chart 19.33 uses parenthesized quantity notation such as `(2)`, but the rule text does not explicitly define whether parentheses change how those quantities count toward a parent formation's 19.3 capacity.
+- **Duplicate printings check:** the original worker recorded S1 PDF 29 / S6.1 PDF 29 for cases 19.21/19.28 and chart 19.33 on S6.6 PDF 32 / S1 PDF 175 as visually checked; neither supplies an additional parenthesized-quantity formula.
+- **Project ruling, 2026-12-31:** the user selected the **literal-sum reading**. Capacity is the sum of the printed `quantity.value` for every matching composition symbol. The `parenthesized` flag remains recorded for audit, but it does not apply a multiplier, exclusion, or other transformation. This is an explicit project decision, **not official errata**.
+- **Current handling:** `formationCapacityForSymbol()` implements that literal sum and `FORMATION_ASSIGNMENT_PROJECT_RULINGS` records SI-017. A composition entry with no printed quantity at all, such as the row-01 tick mark, still fails loudly with `MissingCanonicalDataError`; SI-017 does not invent a value for it.
+
 ## Sequence printing resolutions
 
 These are not independent rule changes:

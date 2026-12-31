@@ -4,13 +4,19 @@ import test from 'node:test';
 import {
   ATTACH_ASSIGNED_RULE,
   ATTACH_UNASSIGNED_RULE,
+  CNA_MODULE_RULE_IDS,
   CnaModule,
+  CP_COST_ROWS,
   DETACH_ASSIGNED_RULE,
   DETACH_UNASSIGNED_RULE,
   effectiveHexId,
   expendCpForRowEach,
+  FORMATION_ASSIGNMENT_RULE_IDS,
+  FORMATION_ASSIGNMENT_SOURCES,
+  MissingCanonicalDataError,
+  validateFormationAssignment,
 } from '../src/index.js';
-import type { CNAState, CNAUnitState } from '../src/index.js';
+import type { CNAState, CNAUnitState, PhaseCursor } from '../src/index.js';
 import { StateInvariantError } from '../src/index.js';
 import {
   cursorAt,
@@ -21,10 +27,12 @@ import {
 } from './cna-fixtures.js';
 
 /**
- * S1 19.41/19.43/19.44 reorganization-segment tests. Units are explicitly
- * synthetic fixtures (canonical counter/OA data is blocked); all mechanics,
- * costs, and timings are canonical values verified against S1 PDF 29-30 and
- * the S6.1 duplicate printing on 2026-12-26.
+ * S1 19.41/19.43/19.44 reorganization-segment tests plus 19.21 formation
+ * assignment (issue #52). Units are explicitly synthetic fixtures (canonical
+ * counter/OA data is blocked); all mechanics, costs, and timings are
+ * canonical values verified against S1 PDF 29-30 and the S6.1 duplicate
+ * printing on 2026-12-26. The 19.21 tests additionally use the transcribed
+ * German chart 19.33 (S6.6 PDF 32, duplicate S1 PDF 175).
  */
 
 const module_ = new CnaModule();
@@ -234,4 +242,255 @@ test('illegal organization actions are rejected without state change', () => {
     id: 'forged-action-id',
   }, context), /illegal or unknown action ID/);
   assert.equal(state.units.bn?.attachedToUnitId, null);
+});
+
+// ---------------------------------------------------------------------------
+// S1 19.21 formation assignment (issue #52). All units are synthetic fixtures.
+// Chart data is the transcribed German chart 19.33 (S6.6 PDF 32, duplicate
+// S1 PDF 175): row 19.33-row-08 'Ramcke Brigade' allows five
+// 'II-crossed-rectangle' battalions; row 19.33-row-06 'Armored Regiment'
+// allows two 'II-armor-rectangle' battalions; row 19.33-row-01 '5 Le' prints
+// a null-quantity tick mark for 'II-crossed-rectangle' (composition symbol 3).
+
+const RAMCKE_ROW = '19.33-row-08';
+const ARMORED_REGIMENT_ROW = '19.33-row-06';
+const FIVE_LE_ROW = '19.33-row-01';
+
+function parentFormation(overrides: Partial<CNAUnitState> = {}): CNAUnitState {
+  return hq({ formationChartRowId: RAMCKE_ROW, ...overrides });
+}
+
+function crossedBn(overrides: Partial<CNAUnitState> = {}): CNAUnitState {
+  return syntheticUnit({ formationSymbolId: 'II-crossed-rectangle', ...overrides });
+}
+
+function armorBn(overrides: Partial<CNAUnitState> = {}): CNAUnitState {
+  return syntheticUnit({ formationSymbolId: 'II-armor-rectangle', ...overrides });
+}
+
+function assignSeeds(state: CNAState) {
+  return module_.listLegalActions(state).filter(seed => seed.ruleId === CNA_MODULE_RULE_IDS.assignUnit);
+}
+
+function stateAtCursor(units: CNAUnitState[], cursor: PhaseCursor): CNAState {
+  const record: Record<string, CNAUnitState> = {};
+  for (const unit of units) {
+    record[unit.id] = unit;
+  }
+  return makeCnaState(module_, {
+    cursor,
+    initiative: {
+      context: {
+        rommelOnGameMaps: false,
+        germanLandCombatUnitsOnGameMaps: false,
+        rommelInGermanyThisTurn: false,
+        sources: [{ sourceId: 'S1', pdfPage: 78, reference: '60.31 (synthetic fixture)' }],
+      },
+      determination: { turn: 1, winner: 'axis', ratings: { axis: 1, commonwealth: 3 }, rounds: [], predetermined: true },
+    },
+    units: record,
+  });
+}
+
+test('19.21 source data: rule id cna.19.21 registered and chart 6.3 prints no assignment row (0 CP)', () => {
+  assert.equal(CNA_MODULE_RULE_IDS.assignUnit, 'cna.19.21');
+  assert.equal(FORMATION_ASSIGNMENT_RULE_IDS.assignUnit, 'cna.19.21');
+  // Chart 6.3 CP Expenditure Summary (S1 PDF 96) has Detach/Attach/Absorb/TOE-RSP
+  // rows but no assignment row (the lookahead excludes 'attach-assigned-unit',
+  // which is 19.41 attachment, not 19.21 assignment); case 19.21 names no CP cost.
+  assert.ok(CP_COST_ROWS.every(row => !/assign(?!ed)/.test(row.id)));
+  assert.equal(FORMATION_ASSIGNMENT_SOURCES.rule.sourceId, 'S1');
+  assert.equal(FORMATION_ASSIGNMENT_SOURCES.rule.pdfPage, 29);
+  assert.equal(FORMATION_ASSIGNMENT_SOURCES.cpAbsence.pdfPage, 96);
+  assert.equal(FORMATION_ASSIGNMENT_SOURCES.chart.pdfPage, 32);
+});
+
+test('19.21 positive: independent attached battalion is assigned to its parent formation for 0 CP', () => {
+  const parent = parentFormation({ id: 'ramcke' });
+  const bn = crossedBn({ id: 'bn', attachedToUnitId: 'ramcke', hexId: null });
+  const state = stateAtReorganization([parent, bn]);
+  const seeds = assignSeeds(state);
+  assert.equal(seeds.length, 1);
+  const seed = seeds[0];
+  assert.ok(seed);
+  assert.deepEqual(seed.payload, { unitId: 'bn', parentUnitId: 'ramcke' });
+  assert.equal(seed.actor, 'axis');
+
+  const context = new ScriptedRulesContext([]);
+  const next = module_.applyAction(state, toAction(seed), context);
+  assert.equal(next.units.bn?.assignedToUnitId, 'ramcke');
+  // 19.1.3/19.28: attachment and hex are untouched; the assigned unit occupies
+  // its allotted TOE space even if not attached.
+  assert.equal(next.units.bn?.attachedToUnitId, 'ramcke');
+  assert.equal(next.units.bn?.hexId, null);
+  // Chart 6.3 prints no assignment row (S1 PDF 96): 0 CP on both units.
+  assert.equal(next.units.bn?.capability.expendedCp, 0);
+  assert.equal(next.units.ramcke?.capability.expendedCp, 0);
+  assert.equal(effectiveHexId(next, 'bn'), 'C0101');
+  const event = context.events.find(entry => entry.type === 'organization.assigned');
+  assert.ok(event);
+  assert.equal(event.ruleId, 'cna.19.21');
+  assert.deepEqual(event.data, {
+    unitId: 'bn',
+    parentUnitId: 'ramcke',
+    symbolId: 'II-crossed-rectangle',
+    capacity: 5,
+    assignedCount: 1,
+    cpExpended: 0,
+  });
+  assert.doesNotThrow(() => module_.validateState(next));
+  // Multi-action segment: the node stays actionable after assigning.
+  assert.equal(next.phase, 'organization');
+});
+
+test('19.21/19.28 example analog: assigned units occupy TOE space even when not attached; the armored regiment fills up', () => {
+  const parent = parentFormation({ id: 'regt', formationChartRowId: ARMORED_REGIMENT_ROW });
+  // One assigned armored battalion NOT attached (own hex) still counts (19.28).
+  const assignedFar = armorBn({ id: 'a1', assignedToUnitId: 'regt', hexId: 'C0102' });
+  const assignedAttached = armorBn({ id: 'a2', assignedToUnitId: 'regt', attachedToUnitId: 'regt', hexId: null });
+  // Independent attached candidate: with 2 assigned, the regiment (19.3 capacity 2) is full.
+  const candidate = armorBn({ id: 'c', attachedToUnitId: 'regt', hexId: null });
+  const full = stateAtReorganization([parent, assignedFar, assignedAttached, candidate]);
+  assert.deepEqual(assignSeeds(full), []);
+
+  // With only one assigned unit, capacity 2 leaves room for the candidate.
+  const open = stateAtReorganization([parent, assignedFar, candidate]);
+  const seeds = assignSeeds(open);
+  assert.equal(seeds.length, 1);
+  assert.deepEqual(seeds[0]?.payload, { unitId: 'c', parentUnitId: 'regt' });
+});
+
+test('19.21/19.28 negatives: no assign seed when not independent, not attached, wrong side, or eliminated', () => {
+  const parent = parentFormation({ id: 'ramcke' });
+  const other = hq({ id: 'other', hexId: 'C0202' });
+  const alreadyAssigned = crossedBn({ id: 'aa', assignedToUnitId: 'ramcke', attachedToUnitId: 'ramcke', hexId: null });
+  const notAttached = crossedBn({ id: 'na', hexId: 'C0101' });
+  const attachedElsewhere = crossedBn({ id: 'ae', attachedToUnitId: 'other', hexId: null });
+  const enemy = crossedBn({ id: 'en', side: 'commonwealth', attachedToUnitId: 'ramcke', hexId: null });
+  const destroyed = crossedBn({ id: 'dead', attachedToUnitId: 'ramcke', hexId: null, status: 'destroyed' });
+  const state = stateAtReorganization([parent, other, alreadyAssigned, notAttached, attachedElsewhere, enemy, destroyed]);
+  assert.deepEqual(assignSeeds(state), []);
+  // The strict apply-path validator throws StateInvariantError with the reason.
+  assert.throws(() => validateFormationAssignment(state, 'na', 'ramcke'), /not-attached-to-parent/);
+  assert.throws(() => validateFormationAssignment(state, 'aa', 'ramcke'), /not-independent/);
+  assert.throws(() => validateFormationAssignment(state, 'en', 'ramcke'), /side-mismatch/);
+  assert.throws(() => validateFormationAssignment(state, 'dead', 'ramcke'), /unit-eliminated/);
+});
+
+test('19.22/19.23: an eliminated parent receives no assignments', () => {
+  const parent = parentFormation({ id: 'ramcke', status: 'destroyed' });
+  const bn = crossedBn({ id: 'bn', attachedToUnitId: 'ramcke', hexId: null });
+  const state = stateAtReorganization([parent, bn]);
+  assert.deepEqual(assignSeeds(state), []);
+  assert.throws(() => validateFormationAssignment(state, 'bn', 'ramcke'), /parent-eliminated/);
+});
+
+test('19.3 boundary: assignment allowed at capacity-1, blocked at capacity; destroyed assigned units do not count (19.23)', () => {
+  const assigned = (ids: readonly string[], overrides: Partial<CNAUnitState> = {}) =>
+    ids.map((id, i) => crossedBn({ id, assignedToUnitId: 'ramcke', hexId: `C010${i + 2}`, ...overrides }));
+  const candidate = crossedBn({ id: 'cand', attachedToUnitId: 'ramcke', hexId: null });
+
+  // 4 assigned of capacity 5 -> candidate eligible.
+  let state = stateAtReorganization([parentFormation({ id: 'ramcke' }), ...assigned(['a1', 'a2', 'a3', 'a4']), candidate]);
+  assert.equal(assignSeeds(state).length, 1);
+
+  // 5 assigned -> at capacity, no seed.
+  state = stateAtReorganization([parentFormation({ id: 'ramcke' }), ...assigned(['a1', 'a2', 'a3', 'a4', 'a5']), candidate]);
+  assert.deepEqual(assignSeeds(state), []);
+
+  // 5 assigned but one destroyed -> only 4 count (19.23), candidate eligible again.
+  const dead = assigned(['a5'], { status: 'destroyed' })[0];
+  assert.ok(dead);
+  state = stateAtReorganization([parentFormation({ id: 'ramcke' }), ...assigned(['a1', 'a2', 'a3', 'a4']), dead, candidate]);
+  assert.equal(assignSeeds(state).length, 1);
+});
+
+test('19.21 generation is inert for parents without a transcribed chart row (no seed, no throw)', () => {
+  const parent = hq({ id: 'plain' }); // formationChartRowId unset: counter→row mapping pending
+  const bn = crossedBn({ id: 'bn', attachedToUnitId: 'plain', hexId: null });
+  const state = stateAtReorganization([parent, bn]);
+  assert.doesNotThrow(() => module_.listLegalActions(state));
+  assert.deepEqual(assignSeeds(state), []);
+});
+
+test('19.21 loud missing-data failures: formation-symbol, formation-chart-row, formation-chart-quantity', () => {
+  const expectMissing = (state: CNAState, dataId: string) => {
+    assert.throws(() => module_.listLegalActions(state), (err: unknown) => {
+      assert.ok(err instanceof MissingCanonicalDataError);
+      assert.equal(err.dataId, dataId);
+      return true;
+    });
+  };
+  const parent = parentFormation({ id: 'ramcke' });
+
+  // Candidate attached to a row-bearing parent but without a transcribed symbol.
+  const noSymbol = syntheticUnit({ id: 'ns', attachedToUnitId: 'ramcke', hexId: null });
+  expectMissing(stateAtReorganization([parent, noSymbol]), 'formation-symbol');
+
+  // Parent references a chart row that is not transcribed.
+  const badRow = parentFormation({ id: 'bad', formationChartRowId: '19.33-row-99' });
+  const bn = crossedBn({ id: 'bn', attachedToUnitId: 'bad', hexId: null });
+  expectMissing(stateAtReorganization([badRow, bn]), 'formation-chart-row');
+
+  // Row 19.33-row-01 prints a null-quantity tick for II-crossed-rectangle.
+  const fiveLe = parentFormation({ id: '5le', formationChartRowId: FIVE_LE_ROW });
+  const bn2 = crossedBn({ id: 'bn2', attachedToUnitId: '5le', hexId: null });
+  expectMissing(stateAtReorganization([fiveLe, bn2]), 'formation-chart-quantity');
+
+  // An already-assigned unit without a symbol makes capacity accounting loud.
+  const assignedNoSymbol = syntheticUnit({ id: 'ans', assignedToUnitId: 'ramcke', hexId: 'C0102' });
+  const bn3 = crossedBn({ id: 'bn3', attachedToUnitId: 'ramcke', hexId: null });
+  expectMissing(stateAtReorganization([parent, assignedNoSymbol, bn3]), 'formation-symbol');
+});
+
+test('19.21 assign-unit seeds are generated only at the reorganization segment', () => {
+  const parent = parentFormation({ id: 'ramcke' });
+  const bn = crossedBn({ id: 'bn', attachedToUnitId: 'ramcke', hexId: null });
+  // Initiative-declaration node (child 0 of the first Operations Stage): not reorganization.
+  const state = stateAtCursor([parent, bn], cursorAt('first-operations-stage', 0));
+  const seeds = module_.listLegalActions(state);
+  assert.ok(seeds.length > 0);
+  assert.ok(!seeds.some(seed => seed.ruleId === CNA_MODULE_RULE_IDS.assignUnit));
+});
+
+test('19.21 forged assign-unit action id is rejected without state change', () => {
+  const parent = parentFormation({ id: 'ramcke' });
+  const bn = crossedBn({ id: 'bn', attachedToUnitId: 'ramcke', hexId: null });
+  const state = stateAtReorganization([parent, bn]);
+  const context = new ScriptedRulesContext([]);
+  assert.throws(() => module_.applyAction(state, {
+    ruleId: CNA_MODULE_RULE_IDS.assignUnit,
+    type: 'assign-unit',
+    actor: 'axis',
+    payload: { unitId: 'bn', parentUnitId: 'ramcke' },
+    id: 'forged-action-id',
+  }, context), /illegal or unknown action ID/);
+  assert.equal(state.units.bn?.assignedToUnitId, null);
+});
+
+test('19.21 segment stays actionable: assigned unit is no longer independent; each eligible pair gets a seed', () => {
+  const p1 = parentFormation({ id: 'ramcke' });
+  const p2 = parentFormation({ id: 'ramcke2', hexId: 'C0202' });
+  const b1 = crossedBn({ id: 'b1', attachedToUnitId: 'ramcke', hexId: null });
+  const b2 = crossedBn({ id: 'b2', attachedToUnitId: 'ramcke', hexId: null });
+  const b3 = crossedBn({ id: 'b3', attachedToUnitId: 'ramcke2', hexId: null });
+  const state = stateAtReorganization([p1, p2, b1, b2, b3]);
+  let seeds = assignSeeds(state);
+  assert.deepEqual(
+    seeds.map(seed => JSON.stringify(seed.payload)).sort(),
+    [
+      JSON.stringify({ unitId: 'b1', parentUnitId: 'ramcke' }),
+      JSON.stringify({ unitId: 'b2', parentUnitId: 'ramcke' }),
+      JSON.stringify({ unitId: 'b3', parentUnitId: 'ramcke2' }),
+    ].sort(),
+  );
+
+  const context = new ScriptedRulesContext([]);
+  const first = seeds.find(seed => (seed.payload as { unitId: string }).unitId === 'b1');
+  assert.ok(first);
+  const next = module_.applyAction(state, toAction(first), context);
+  assert.equal(next.units.b1?.assignedToUnitId, 'ramcke');
+  seeds = assignSeeds(next);
+  assert.ok(!seeds.some(seed => (seed.payload as { unitId: string }).unitId === 'b1'), 'assigned unit is no longer independent (19.28)');
+  assert.equal(seeds.length, 2);
 });

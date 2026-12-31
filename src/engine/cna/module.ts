@@ -91,6 +91,11 @@ import {
   UnimplementedMechanicError,
   validateCNAState,
 } from './state.js';
+import {
+  applyFormationAssignment,
+  assignableFormationPairs,
+  FORMATION_ASSIGNMENT_RULE_IDS,
+} from './formation-assignment.js';
 
 export const CNA_MODULE_RULE_IDS = {
   determineInitiative: INITIATIVE_RULE_IDS.determine,
@@ -99,6 +104,7 @@ export const CNA_MODULE_RULE_IDS = {
   advanceGameTurn: 'cna.64.2',
   attachAssigned: 'cna.6.3.attach-assigned-unit',
   detachUnit: 'cna.6.3.detach-unit',
+  assignUnit: FORMATION_ASSIGNMENT_RULE_IDS.assignUnit,
   passReorganization: 'cna.19.0',
   moveUnit: 'cna.8.11',
   reactUnit: 'cna.8.5',
@@ -1329,11 +1335,15 @@ export class CnaModule implements RulesModule<CNAState> {
   }
 
   /**
-   * S1 19.41/19.43/19.44 reorganization-segment actions. Attach-unassigned
-   * (19.42) is deliberately NOT generated: its limit checks require the
-   * Maximum Attachment Chart (19.5), which is not yet transcribed (see
-   * ATTACH_UNASSIGNED_RULE.blockedOn). The pass action is a flow convention
-   * (project decision, not rule data) ending the any-order segment.
+   * S1 19.41/19.43/19.44 reorganization-segment actions plus 19.21 assignment
+   * of independent units to Parent Formations (rule id cna.19.21; see
+   * formation-assignment.ts). Assign-unit seeds are generated for every
+   * eligible pair and expend 0 CP (chart 6.3 prints no assignment row,
+   * S1 PDF 96). Attach-unassigned (19.42) is deliberately NOT generated:
+   * its limit checks require the Maximum Attachment Chart (19.5), which is
+   * not yet transcribed (see ATTACH_UNASSIGNED_RULE.blockedOn). The pass
+   * action is a flow convention (project decision, not rule data) ending
+   * the any-order segment.
    */
   private reorganizationSeeds(state: Readonly<CNAState>, actionable: ActionableNode): readonly ActionSeed[] {
     const actor = actionable.actor;
@@ -1370,6 +1380,14 @@ export class CnaModule implements RulesModule<CNAState> {
         });
       }
     }
+    for (const pair of assignableFormationPairs(state, actor)) {
+      seeds.push({
+        ruleId: CNA_MODULE_RULE_IDS.assignUnit,
+        type: 'assign-unit',
+        actor,
+        payload: { unitId: pair.unitId, parentUnitId: pair.parentUnitId },
+      });
+    }
     seeds.push({
       ruleId: CNA_MODULE_RULE_IDS.passReorganization,
       type: 'pass-reorganization',
@@ -1403,6 +1421,8 @@ export class CnaModule implements RulesModule<CNAState> {
         return this.mechanicAttachAssigned(state, seed, context);
       case CNA_MODULE_RULE_IDS.detachUnit:
         return this.mechanicDetachUnit(state, seed, context);
+      case CNA_MODULE_RULE_IDS.assignUnit:
+        return this.mechanicAssignUnit(state, seed, context);
       case CNA_MODULE_RULE_IDS.passReorganization:
         return { updates: {} };
       case CNA_MODULE_RULE_IDS.moveUnit:
@@ -1482,6 +1502,39 @@ export class CnaModule implements RulesModule<CNAState> {
       cpExpendedEach: expenditure.results.map(result => result.cpExpended),
       disorganizationPointsEach: expenditure.results.map(result => result.disorganizationPointsEarned),
       breakOffCp,
+    } as unknown as JsonObject);
+    return { updates: { units }, completeNode: false };
+  }
+
+  /**
+   * S1 19.21 (S1 PDF 29): assign an independent, currently-attached unit to
+   * its Parent Formation. Sets `assignedToUnitId` only — attachment and hex
+   * are untouched (19.1.3), and the assigned unit still occupies TOE space
+   * even if not attached (19.28). Expends 0 CP: chart 6.3 prints no
+   * assignment row (S1 PDF 96). Eligibility/capacity are validated by
+   * validateFormationAssignment (19.21/19.28/19.3/19.23); missing chart data
+   * throws MissingCanonicalDataError loudly.
+   */
+  private mechanicAssignUnit(
+    state: Readonly<CNAState>,
+    seed: ActionSeed,
+    context: RulesContext,
+  ): MechanicResult {
+    const payload = seed.payload as { unitId?: unknown; parentUnitId?: unknown };
+    const unitId = payload.unitId;
+    const parentUnitId = payload.parentUnitId;
+    if (typeof unitId !== 'string' || typeof parentUnitId !== 'string') {
+      throw new StateInvariantError('assign-unit requires string unitId and parentUnitId');
+    }
+    const { units, evaluation } = applyFormationAssignment(state, unitId, parentUnitId);
+    context.emit(CNA_MODULE_RULE_IDS.assignUnit, 'organization.assigned', {
+      unitId,
+      parentUnitId,
+      symbolId: evaluation.symbolId,
+      capacity: evaluation.capacity,
+      assignedCount: evaluation.assignedCount + 1,
+      // No chart 6.3 row for assignment (S1 PDF 96): 0 CP.
+      cpExpended: 0,
     } as unknown as JsonObject);
     return { updates: { units }, completeNode: false };
   }

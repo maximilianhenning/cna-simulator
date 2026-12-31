@@ -193,6 +193,22 @@ export interface CNAUnitState {
   hexId: string | null;
   assignedToUnitId: string | null;
   attachedToUnitId: string | null;
+  /**
+   * S1 19.3 (chart 19.31/19.32/19.33): Formation Organization Chart row whose
+   * TOE limits this unit when it is a Parent Formation (e.g. '19.33-row-08').
+   * Optional because the counter→chart-row mapping is not yet transcribed for
+   * all counters; undefined/null = not transcribed, and 19.21 generation is
+   * inert for such parents. Once set, 19.21 evaluation fails loudly with
+   * MissingCanonicalDataError('formation-chart-row') if the row is unknown.
+   */
+  formationChartRowId?: string | null;
+  /**
+   * S1 19.3: chart composition symbolId matching this unit's type (e.g.
+   * 'II-crossed-rectangle'), used for 19.3/19.21 capacity accounting.
+   * undefined/null = not yet transcribed; 19.21 evaluation that needs it
+   * fails loudly with MissingCanonicalDataError('formation-symbol').
+   */
+  formationSymbolId?: string | null;
   capability: CapabilityState;
   stackingPoints: number;
   motorized: boolean;
@@ -772,6 +788,14 @@ function validateUnits(state: Readonly<CNAState>): void {
       throw new StateInvariantError(
         `unit ${unit.id} is attached (19.41 counter removed) but has hexId ${unit.hexId}`,
       );
+    }
+    if (unit.formationChartRowId !== undefined && unit.formationChartRowId !== null &&
+        typeof unit.formationChartRowId !== 'string') {
+      throw new StateInvariantError(`unit ${unit.id} formationChartRowId must be a string or null (19.3)`);
+    }
+    if (unit.formationSymbolId !== undefined && unit.formationSymbolId !== null &&
+        typeof unit.formationSymbolId !== 'string') {
+      throw new StateInvariantError(`unit ${unit.id} formationSymbolId must be a string or null (19.3)`);
     }
     const capability = unit.capability;
     if (!Number.isFinite(capability.cpa) || capability.cpa < 0) {
