@@ -491,6 +491,19 @@ What is now engine-integrated (code + tests + coverage entries):
     `test/mechanics/movement-cycle.test.ts` update and adds chart 6.3/PDF 96;
     PDF 24 is deliberately excluded. PR #84 links issue #89 and remains a draft;
     final worker validation passed and fresh CI is tracked there.
+25. **Operations Stage Engaged-marker expiry implemented (2026-12-31, issue
+    #89):** S1 15.81 (PDF 24 case 15.81, visually verified; cross-referenced from
+    case 8.61 on PDF 15) is implemented in
+    `src/engine/cna/operations-stage-end.ts`
+    (`expireEngagedMarkersAtOperationStageEnd`, rule IDs `cna.15.8`/`cna.15.81`),
+    wired into `CnaModule.applyStageBoundary` so leaving any Operations Stage
+    expires all Engaged markers, clears Contact markers, nulls the break-off
+    stage keys, and emits `engaged-markers.expired`; markers keyed to a foreign
+    stage fail loudly with `StateInvariantError`. 11 tests (10 in
+    `test/mechanics/operations-stage-end.test.ts` plus a non-Operations-stage
+    exit wiring negative in `test/cna-module.test.ts`); `npm test` 566 pass /
+    fail 0, typecheck clean. Items 22 and 24 above record the pre-#89
+    deferral state and are superseded by this entry.
 
 ## Blocked on missing canonical data (exact names)
 
