@@ -551,15 +551,15 @@ type RowSymbolView = {
 const projectSymbol = (s: RowSymbolView) =>
   [s.symbolId, s.glyph, s.echelonMark ?? null, s.printedQuantity ?? null, s.rightMark ?? null, s.orBefore ?? false] as const;
 
-test('chart 19.31 main table (issue #77): rows 1-5 of 14 present in top-to-bottom order with per-row S6.5 PDF 24 sources', () => {
+test('chart 19.31 main table (issues #77/#78): rows 1-10 of 14 present in top-to-bottom order with per-row S6.5 PDF 24 sources', () => {
   const rows = getCommonwealthFormationMainTableRows();
-  assert.equal(rows.length, 5);
-  assert.equal(COMMONWEALTH_FORMATION_MAIN_TABLE_ROWS.length, 5);
+  assert.equal(rows.length, 10);
+  assert.equal(COMMONWEALTH_FORMATION_MAIN_TABLE_ROWS.length, 10);
   assert.deepEqual(
     rows.map(r => r.rowId),
-    ['19.31-row-01', '19.31-row-02', '19.31-row-03', '19.31-row-04', '19.31-row-05'],
+    ['19.31-row-01', '19.31-row-02', '19.31-row-03', '19.31-row-04', '19.31-row-05', '19.31-row-06', '19.31-row-07', '19.31-row-08', '19.31-row-09', '19.31-row-10'],
   );
-  assert.deepEqual(rows.map(r => r.order), [1, 2, 3, 4, 5]);
+  assert.deepEqual(rows.map(r => r.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   for (const r of rows) {
     assert.equal(r.chart, '19.31');
     assert.equal(r.source.sourceId, 'S6.5');
@@ -695,7 +695,113 @@ test('chart 19.31 main table row 5 (issue #77): unit (5) XX crossed-rectangle wi
   assert.equal(c8.quantity, undefined);
 });
 
-test('chart 19.31 main table (issue #77): validator clean for main-table rows and legend; dictionary-referenced row symbols match the legend dictionary', () => {
+test('chart 19.31 main table row 6 (issue #78): unit (2) X armor-rectangle I (GT 1...18), three tank-battalion symbols, no right marks', () => {
+  const r = getCommonwealthFormationMainTableRow('19.31-row-06');
+  assert.equal(r.order, 6);
+  assert.deepEqual(r.unit, {
+    symbolId: 'armored-brigade',
+    glyph: 'armor-rectangle',
+    echelonMark: 'X',
+    printedQuantity: '(2)',
+    quantity: { value: 2, parenthesized: true },
+    organizationType: 'I',
+    gameTurnRange: '(GT 1...18)',
+  });
+  assert.equal(r.composition.length, 3);
+  assert.deepEqual(r.composition.map(projectSymbol), [
+    ['tank-battalion', 'armor-rectangle', 'II', '1', null, false],
+    ['tank-battalion', 'armor-rectangle', 'II', '1', null, false],
+    ['tank-battalion', 'armor-rectangle', 'II', '1', null, false],
+  ]);
+});
+
+test('chart 19.31 main table row 7 (issue #78): unit II(GT 19...70; 92+) printed with NO space and "; " inside the range, three tank-battalions then II crossed-rectangle', () => {
+  const r = getCommonwealthFormationMainTableRow('19.31-row-07');
+  assert.equal(r.order, 7);
+  assert.deepEqual(r.unit, {
+    symbolId: 'armored-brigade',
+    glyph: 'armor-rectangle',
+    echelonMark: 'X',
+    printedQuantity: '(2)',
+    quantity: { value: 2, parenthesized: true },
+    organizationType: 'II',
+    gameTurnRange: '(GT 19...70; 92+)',
+  });
+  assert.equal(r.composition.length, 4);
+  assert.deepEqual(r.composition.map(projectSymbol), [
+    ['tank-battalion', 'armor-rectangle', 'II', '1', null, false],
+    ['tank-battalion', 'armor-rectangle', 'II', '1', null, false],
+    ['tank-battalion', 'armor-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+  ]);
+});
+
+test('chart 19.31 main table row 8 (issue #78): unit III (GT 71...91), three tank-battalions, II crossed-rectangle, artillery-unit', () => {
+  const r = getCommonwealthFormationMainTableRow('19.31-row-08');
+  assert.equal(r.order, 8);
+  assert.deepEqual(r.unit, {
+    symbolId: 'armored-brigade',
+    glyph: 'armor-rectangle',
+    echelonMark: 'X',
+    printedQuantity: '(2)',
+    quantity: { value: 2, parenthesized: true },
+    organizationType: 'III',
+    gameTurnRange: '(GT 71...91)',
+  });
+  assert.equal(r.composition.length, 5);
+  assert.deepEqual(r.composition.map(projectSymbol), [
+    ['tank-battalion', 'armor-rectangle', 'II', '1', null, false],
+    ['tank-battalion', 'armor-rectangle', 'II', '1', null, false],
+    ['tank-battalion', 'armor-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['artillery-unit', 'dot-rectangle', null, '1', null, false],
+  ]);
+});
+
+test('chart 19.31 main table row 9 (issue #78): unit (2) X crossed-rectangle I (GT 1...18), six composition symbols, "or" before symbol 6', () => {
+  const r = getCommonwealthFormationMainTableRow('19.31-row-09');
+  assert.equal(r.order, 9);
+  assert.deepEqual(r.unit, {
+    symbolId: 'X-crossed-rectangle',
+    glyph: 'crossed-rectangle',
+    echelonMark: 'X',
+    printedQuantity: '(2)',
+    quantity: { value: 2, parenthesized: true },
+    organizationType: 'I',
+    gameTurnRange: '(GT 1...18)',
+  });
+  assert.equal(r.composition.length, 6);
+  assert.deepEqual(r.composition.map(projectSymbol), [
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['artillery-unit', 'dot-rectangle', null, '1', null, false],
+    ['anti-tank-regiment', 'triangle-dot-rectangle', 'III', '1', null, false],
+    ['armored-car-unit', 'car-rectangle', null, '1', null, false],
+    ['armored-reconnaissance-unit', 'oval-diagonal-rectangle', null, '1', null, true],
+  ]);
+});
+
+test('chart 19.31 main table row 10 (issue #78): unit (2) X crossed-rectangle II(GT 19...70) printed with NO space, three composition symbols', () => {
+  const r = getCommonwealthFormationMainTableRow('19.31-row-10');
+  assert.equal(r.order, 10);
+  assert.deepEqual(r.unit, {
+    symbolId: 'X-crossed-rectangle',
+    glyph: 'crossed-rectangle',
+    echelonMark: 'X',
+    printedQuantity: '(2)',
+    quantity: { value: 2, parenthesized: true },
+    organizationType: 'II',
+    gameTurnRange: '(GT 19...70)',
+  });
+  assert.equal(r.composition.length, 3);
+  assert.deepEqual(r.composition.map(projectSymbol), [
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['artillery-unit', 'dot-rectangle', null, '1', null, false],
+    ['anti-tank-regiment', 'triangle-dot-rectangle', 'III', '1', null, false],
+  ]);
+});
+
+test('chart 19.31 main table (issues #77/#78): validator clean for main-table rows and legend; dictionary-referenced row symbols match the legend dictionary', () => {
   assert.deepEqual(validateCommonwealthFormationMainTableData(), []);
   assert.deepEqual(validateCommonwealthFormationLegendData(), []);
   for (const row of getCommonwealthFormationMainTableRows()) {
@@ -717,15 +823,17 @@ test('chart 19.31 main table (issue #77): validator clean for main-table rows an
   }
 });
 
-test('chart 19.31 main table (issue #77): row getter resolves rows 1-5 and throws TypeError for untranscribed rows 6-14 and unknown ids', () => {
+test('chart 19.31 main table (issues #77/#78): row getter resolves rows 1-10 and throws TypeError for untranscribed rows 11-14 and unknown ids', () => {
   assert.equal(getCommonwealthFormationMainTableRow('19.31-row-01').order, 1);
   assert.equal(getCommonwealthFormationMainTableRow('19.31-row-05').order, 5);
-  assert.throws(() => getCommonwealthFormationMainTableRow('19.31-row-06'), TypeError);
+  assert.equal(getCommonwealthFormationMainTableRow('19.31-row-06').order, 6);
+  assert.equal(getCommonwealthFormationMainTableRow('19.31-row-10').order, 10);
+  assert.throws(() => getCommonwealthFormationMainTableRow('19.31-row-11'), TypeError);
   assert.throws(() => getCommonwealthFormationMainTableRow('19.31-row-14'), TypeError);
   assert.throws(() => getCommonwealthFormationMainTableRow('nonsense'), TypeError);
 });
 
-test('chart 19.31 (issue #77): source notes record rows 6-14 pending, three-dot GT separator and 92+ open range, row 5 absent org/GT, right-mark and symbolId conventions, absent quantity, unidentified marks', () => {
+test('chart 19.31 (issues #77/#78): source notes record rows 11-14 pending, three-dot GT separator and 92+ open range, row 5 absent org/GT, right-mark and symbolId conventions, absent quantity, unidentified marks, and rows 6-10 conventions', () => {
   const texts = COMMONWEALTH_FORMATION_ORGANIZATION_SOURCE_NOTES.map(n => n.text);
   assert.ok(texts.some(t => t.includes('of 14') && t.includes('NOT transcribed')));
   assert.ok(texts.some(t => t.includes('three dot glyphs') && t.includes('92+')));
@@ -735,4 +843,9 @@ test('chart 19.31 (issue #77): source notes record rows 6-14 pending, three-dot 
   assert.ok(texts.some(t => t.includes('row-local shape-based symbolId')));
   assert.ok(texts.some(t => t.includes('NO quantity digit')));
   assert.ok(texts.some(t => t.includes('Unidentified tiny marks')));
+  // issue #78 notes for rows 6-10
+  assert.ok(texts.some(t => t.includes('rows 6-10') && t.includes('armored-brigade') && t.includes('X-crossed-rectangle')));
+  assert.ok(texts.some(t => t.includes('(GT 19...70; 92+)') && t.includes('NO space')));
+  assert.ok(texts.some(t => t.includes('tank-battalion') && t.includes('II-crossed-rectangle') && t.includes('right-of-box mark')));
+  assert.ok(texts.some(t => t.includes('row 9') && t.includes('symbols 5 and 6')));
 });
