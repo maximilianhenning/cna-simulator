@@ -122,9 +122,25 @@ What is now engine-integrated (code + tests + coverage entries):
     parent generate actions while blocked siblings keep the phase from
     completing and surface as 'cna.unimplemented' pending decisions
     (project convention, visible in state/views).
+  - **19.21 formation assignments (issue #52, 2026-12-31):** new
+    `src/engine/cna/formation-assignment.ts` — eligibility (independent per
+    19.28, currently attached to the parent per 19.21, same side, neither
+    eliminated), capacity from the parent formation's chart 19.33 row as the
+    sum of composition `quantity.value` per symbolId (destroyed/surrendered
+    assigned units excluded per 19.23), 0 CP (chart 6.3 S1 PDF 96 prints no
+    assignment row; 19.21 names no cost). One generator
+    `assignableFormationPairs` + `validateFormationAssignment` shared by
+    human/AI, wired in `module.ts` as rule id `cna.19.21` with serializable
+    `assign-unit` seeds on the reorganization segment and
+    `organization.assigned` events; `state.ts` gains optional
+    `formationChartRowId`/`formationSymbolId` (parents without a row are
+    inert; loud `MissingCanonicalDataError` once set). German chart 19.33
+    rows only; Italian 19.32 / Commonwealth 19.31 main tables and
+    OA/counter→symbol mappings are a data-track handoff.
   - Deliberately NOT implemented: attach-unassigned (19.42) — blocked on the
-    19.5 Maximum Attachment Chart; assignments (19.21) — blocked on the 19.3
-    Formation Organization Chart; absorb replacements (19.68) — blocked on
+    19.5 Maximum Attachment Chart; 19.21 for formations whose chart rows or
+    counter→symbol mappings are not yet transcribed (Italian 19.32,
+    Commonwealth 19.31 main table); absorb replacements (19.68) — blocked on
     section 20.4; 19.41's "at any time" timing beyond the reorganization
     segment; battle groups (19.7).
 
@@ -391,8 +407,10 @@ What is now engine-integrated (code + tests + coverage entries):
     impact on encoded values, so no SI entry was created.
 12. **M2 attach/detach actions NOT implemented (superseded):** section 19 has
     since been transcribed (PDF 28-30) and 19.41/19.43/19.44 are now
-    engine-integrated; see the section-19 bullet above. Still blocked:
-    19.42 (19.5 chart), 19.21 (19.3 chart), 19.68 (section 20.4).
+    engine-integrated; see the section-19 bullet above. 19.21 assignments are
+    engine-integrated for the German chart 19.33 rows (issue #52); still
+    blocked: 19.42 (19.5 chart), 19.21 for untranscribed charts/mappings
+    (Italian 19.32, Commonwealth 19.31 main table), 19.68 (section 20.4).
 13. **Parent formations are units:** CP rows with payer
     'parent-and-acting-unit-each' require the parent to hold capability
     state, so assigned/attached parents reference units (HQ counters), not
@@ -543,8 +561,10 @@ by walking the full canonical path.
    the loud 'counter-characteristics' failures (8.32/8.44/8.45 prohibitions,
    10.15 ZOC threshold, 10.26 negation) into evaluable checks, and the
    **formation charts (19.3/19.5, PDF 173-175)** for attach-unassigned
-   (19.42) and assignments (19.21); **section 20.4 (PDF 31-32)** for
-   absorb-replacements (19.68).
+   (19.42) — assignments (19.21) are engine-integrated on the German 19.33
+   rows (issue #52), still needing Italian 19.32, Commonwealth 19.31
+   main-table rows, and OA/counter→row/symbol mappings; **section 20.4
+   (PDF 31-32)** for absorb-replacements (19.68).
 3. **M4 combat (sections 11-15)** requires CRT chart transcription
    (S1 PDF 97 ff.) with visual verification of every die range.
 4. Each new mechanic needs positive/negative/boundary/golden tests,
