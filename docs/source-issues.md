@@ -160,6 +160,12 @@ Under the user's standing direction, unclear primary data is first checked again
 - **Evidence:** S1 PDF 39 case 27.63 cross-reference text; S1 PDF 111 index; S1 PDF 98 and S1 PDF 103 (the only section-27 charts present, both visually verified against rendered page images during issue #152).
 - **Current handling:** `rollRommelRaidDice()` in `src/engine/cna/desert-raiders.ts` returns the two rolled dice with `table: 'cna.27.92-untranscribed'` rather than inventing table contents; rule ID `cna.27.92` is pinned in `DESERT_RAIDERS_RULE_IDS` with the gap documented. Needs a human ruling — or a source printing that actually contains chart [27.92] — before the Raid on Rommel result can be resolved.
 
+## SI-021 — rule 28.15 Store Point rounding for non-multiples of five Prisoner Points — needs-human
+
+- **Issue:** rule 28.15 (S1 PDF 40) prints "For every five Prisoner Points in a hex, the capturing Player must expend one Store Point per Operations Stage" but does not state how a partial group of fewer than five Prisoner Points rounds (up to one Store Point, or down to zero).
+- **Evidence:** S1 PDF 40, case 28.15 (visually verified against the rendered page image during issue #153); no rounding statement appears anywhere in cases 28.0–28.3 on that page.
+- **Current handling:** `prisonerStorePointsPerOpStage()` in `src/engine/cna/prisoners.ts` returns `Math.ceil(points / 5)` (any group of 1–5 Prisoner Points costs 1 Store Point per Operations Stage); the choice is recorded in the module header and pinned by boundary tests (5 → 1, 6 → 2, 10 → 2, 41 → 9). Needs a human ruling on the intended rounding.
+
 ## Sequence printing resolutions
 
 These are not independent rule changes:
