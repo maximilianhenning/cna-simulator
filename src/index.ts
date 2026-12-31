@@ -17,6 +17,7 @@ export * from './engine/cna/phase-graph.js';
 export * from './engine/cna/prisoners.js';
 export * from './engine/cna/repair.js';
 export * from './engine/cna/reinforcements.js';
+export * from './engine/cna/sgsu.js';
 export * from './engine/cna/state.js';
 export * from './engine/engine.js';
 export * from './engine/events.js';
