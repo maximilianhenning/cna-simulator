@@ -1,7 +1,7 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #33
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
 8.7 rail movement rules module implemented on top of the #32 reaction
 movement; engine wiring deferred to a follow-up issue; draft PR opened by the
 orchestrator).
@@ -16,6 +16,7 @@ After issue #31 review checkpoint: 319/319 Node tests + 33/33 script tests, type
 After issue #31 SI-016/scope cleanup: 318/318 Node tests + 33/33 script tests, typecheck and build clean; final worker validator passed all 9 changed paths; fresh CI is tracked in PR #84.
 After issue #32 (8.5 reaction movement): 418/418 Node tests + 33/33 script tests, typecheck and build clean.
 After issue #33 (8.7 rail movement rules module): 463/463 Node tests + 33/33 script tests, typecheck and build clean.
+After issue #145 (S1 3.0 glossary and unit definitions as frozen canonical data in `src/scenario/mechanics/glossary.ts`): 601/601 Node tests + 6/6 script tests, typecheck and build clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
