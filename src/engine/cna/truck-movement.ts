@@ -10,6 +10,7 @@ import { getHex, requireMap, HEX_DIRECTIONS, ProhibitedTerrainError } from './ma
 import type { CNAMapState, CNAHexState, HexDirection } from './map.js';
 import { evaluateHexEntryCp } from './movement-cost.js';
 import { directionBetween, stackingPointsAt } from './zoc.js';
+import { evaluateRoadSpaceForEntry } from './road-space.js';
 import { breakingOffKeys } from './breaking-off.js';
 import { motorizedCpa } from './cp-economy.js';
 import { CAPABILITY_OFFICIAL_EXAMPLES } from '../../scenario/capability-rules.js';
@@ -244,9 +245,10 @@ export function truckConvoyUnitEligibility(
  * Legality + CP cost of moving one truck-convoy unit one hex (8.98). The
  * convoy-specific restrictions are: destination not enemy-occupied, terrain
  * entry legal for a motorized vehicle (ProhibitedTerrainError -> illegal),
- * 9.14 destination stacking, and the 8.98 CPA cap (expendedCp + cost may
- * NOT exceed cpa). NOT applied here (project convention, see header): 8.17
- * surcharge, ZOC halt, zero-SP cap.
+ * 9.14 destination stacking, the 9.33 Road/Track Stacking Limit (Trucks in
+ * Convoy count against it per 9.29; road-space.ts), and the 8.98 CPA cap
+ * (expendedCp + cost may NOT exceed cpa). NOT applied here (project
+ * convention, see header): 8.17 surcharge, ZOC halt, zero-SP cap.
  */
 export function evaluateTruckConvoyLeg(
   state: Readonly<CNAState>,
@@ -293,6 +295,12 @@ export function evaluateTruckConvoyLeg(
   // 9.14: destination stacking limit.
   if (stackingPointsAt(state, toHexId) + unit.stackingPoints > stackingLimitAt(toHex)) {
     return { legal: false, reason: `9.14 stacking limit exceeded at destination ${toHexId}` };
+  }
+  // 9.33: five-point Road/Track Stacking Limit; 9.29: Trucks in Convoy DO
+  // count against it (convoys are always motorized, 8.91).
+  const roadSpace = evaluateRoadSpaceForEntry(state, map, unit, toHexId);
+  if (!roadSpace.legal) {
+    return { legal: false, reason: roadSpace.reason ?? `9.33 Road/Track Stacking Limit exceeded at destination ${toHexId}` };
   }
   return { legal: true, cost, toHexId, direction };
 }

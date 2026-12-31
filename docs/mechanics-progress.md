@@ -1,14 +1,15 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #33
-8.7 rail movement rules module implemented on top of the #32 reaction
-movement; engine wiring deferred to a follow-up issue; draft PR opened by the
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #35
+9.33 Road/Track Stacking Limit implemented in `src/engine/cna/road-space.ts`
+and wired into move/reaction/truck-convoy generation; PR opened by the
 orchestrator).
 Baseline at session start: 174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
 After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251.
 After M3 movement core: 264/264 tests, typecheck clean.
 After issue #29 (8.2/8.21/8.23 continual movement): 272/272 tests, typecheck clean.
+After issue #35 (9.33 road space): 518/518 Node + 6/6 script tests, typecheck clean.
 After issue #30 (8.22/8.24/8.25 movement-cycle decisions): 280/280 tests, typecheck clean.
 After issue #30 review resolution: 299/299 Node tests + 33/33 script tests, typecheck clean.
 After issue #31 checkpoint: 317/317 Node tests + 33/33 script tests, typecheck clean; PR #84 CI passed.
@@ -329,6 +330,42 @@ What is now engine-integrated (code + tests + coverage entries):
   motorization beyond the printed 8.95 example, case 8.8 (8.88), ZOC/halt
   interaction with convoys, 8.98 same-path group restriction (recorded via
   paths, not enforced).
+- **M3 increment — road-space limits (9.33), issue #35**
+  (`src/engine/cna/road-space.ts`, `src/engine/cna/module.ts`,
+  `src/engine/cna/truck-movement.ts`, `test/mechanics/road-space.test.ts`,
+  2026-12-27): S1 case 9.33 (S1 PDF 17, visually verified 2026-12-27) is
+  implemented in a new module with the limit value taken from the 8.37
+  Terrain Effects Chart Road/Track stacking-limit column, printed footnote 7
+  (S1 PDF 70) — the value 5 already transcribed in `src/scenario/terrain.ts`
+  (no data-track handoff needed). `evaluateRoadSpaceForEntry` returns
+  `{applies, toHexId, surface, usedStackingPoints, limit, legal, reason?}`:
+  it applies only to motorized units entering a Road/Track-surface hex and is
+  legal exactly when friendly SP already there + the mover's SP do not exceed
+  the five-point limit. `roadSpaceStackingAt` counts only same-side,
+  non-destroyed/surrendered parent units at the effective hex — attached
+  first-line trucks excluded and Trucks in Convoy included per 9.29 (S1 PDF
+  17); `roadSpaceLimitAt` fails loudly (`StateInvariantError`) on surfaces
+  without a numeric limit (e.g. railroad 'same-as-terrain'). The check is
+  wired into the shared legal-action generator and validator: 8.11 movement
+  seeds (`tryMoveSeed`), 8.5 reaction seeds (`tryReactionSeed`), the
+  react-unit applier (`mechanicReactUnit`, defense-in-depth mirroring 9.14),
+  and `evaluateTruckConvoyLeg` for truck convoys. 14 tests in
+  `test/mechanics/road-space.test.ts` on labeled synthetic fixtures cover
+  the rule-ID/source pin (incl. terrain.ts road/track limit 5 + footnote 7),
+  loud missing-data failures, stacking-count filtering, n/a cases
+  (non-motorized, non-road destination), the exact boundary (4+1=5 legal,
+  5+1=6 illegal), 9.14 isolation (a road hex on clear base terrain has
+  9.14 limit 6 but 9.33 limit 5, so 2 SP mover + 4 SP = 6 is rejected even
+  though 9.14 allows it), track=road, 8.11/8.5 seed-level positive/negative
+  integration with road cost payment, convoy legs, 9.29 attached-truck
+  exclusion, and a hand-crafted illegal move-unit action rejected with
+  `IllegalActionError` while staying JSON-serializable. `npm test` 518 Node
+  + 6 script tests pass / fail 0, typecheck and build clean. Project reading
+  (recorded, not invented): 9.33's "move around" alternative (enter the hex
+  without the road benefit) has no distinct action mode in the engine, so
+  over the limit the road/track entry is simply not generated — a
+  conservative over-restriction recorded as a follow-up gap, not an official
+  erratum. 9.34 (doc-only) and 9.35 (retreat stacking) remain out of scope.
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 
@@ -535,9 +572,9 @@ by walking the full canonical path.
    "in combat" half and 8.53b/8.54 classification paths failing loudly).
    The recorded queue after #33 (8.7 rail rules module implemented; wiring
    deferred) is **#34 (8.9 trucks and
-   8.18/8.97 timing) — implemented this session, see the M3 increment above**,
-   **#35 (9.33
-   road space)**, **#36 (8.19 Marble Arch)**, and **#37 (weather effects)**. Issue #89 remains
+   8.18/8.97 timing) — implemented, see the M3 increment above**, and
+   **#35 (9.33 road space) — implemented, see the M3 increment above**;
+   **#36 (8.19 Marble Arch)** and **#37 (weather effects)** remain queued. Issue #89 remains
    blocked by #31; follow-ups #72/#73/#74 remain blocked as recorded.
 2. **Counter characteristics transcription** (unit-class data) to convert
    the loud 'counter-characteristics' failures (8.32/8.44/8.45 prohibitions,
