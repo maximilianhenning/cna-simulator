@@ -101,3 +101,32 @@ test('map terrain: Map A columns 01–05 visual batch 1 matches contextual reads
     assert.equal(record?.source.pdfPage, 1, hexId);
   }
 });
+
+test('map terrain: Map A visual batch 4 (issue #223) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    A0210: 'gravel',
+    A0212: 'gravel',
+    A0722: 'rough',
+    A0724: 'rough',
+    A0818: 'salt-marsh',
+    A0820: 'rough',
+    A0821: 'rough',
+    A0822: 'rough',
+    A0916: 'salt-marsh',
+    A1222: 'salt-marsh',
+    A2306: 'clear',
+    A2417: 'sea',
+    A2503: 'clear',
+    A3127: 'sea',
+    A3428: 'coast',
+    A3923: 'sea',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 1, hexId);
+  }
+});

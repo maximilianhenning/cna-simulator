@@ -37,7 +37,7 @@ import {
   initialCursor,
   nextStageInstanceId,
 } from './phase-graph.js';
-import type { CNAReactionTrigger, CNAState, CNATruckMovementState, CNAUnitState } from './state.js';
+import type { CNAReactionTrigger, CNARetreatBeforeAssaultState, CNAState, CNATruckMovementState, CNAUnitState } from './state.js';
 import { applyOperationStageEntryRollover, expendCpForRow, expendCpForRowEach } from './cp-economy.js';
 import {
   isEligibleForContinualMovement,
@@ -77,6 +77,12 @@ import {
   validateTruckMovementSeed,
 } from './truck-movement.js';
 import {
+  RETREAT_RULE_IDS,
+  ensureRetreatBeforeAssaultState,
+  isEligibleForRetreat,
+  retreatMoveWithinCap,
+} from './retreat-before-assault.js';
+import {
   CNA_SETUP_BLOCKERS,
   deriveGraphContext,
   effectiveHexId,
@@ -96,10 +102,12 @@ export const CNA_MODULE_RULE_IDS = {
   passReorganization: 'cna.19.0',
   moveUnit: 'cna.8.11',
   reactUnit: 'cna.8.5',
+  retreatUnit: RETREAT_RULE_IDS.voluntaryMovement,
   moveUnitRail: RAIL_RULE_IDS.railMovement,
   moveTruckConvoy: TRUCK_RULE_IDS.convoyMovement,
   passTruckConvoy: TRUCK_RULE_IDS.passTruckConvoy,
   passMovement: 'cna.8.0',
+  passRetreat: RETREAT_RULE_IDS.voluntary,
   movementCost: 'cna.8.31',
 } as const;
 
@@ -245,6 +253,12 @@ export class CnaModule implements RulesModule<CNAState> {
       // Phase; pending triggers do not survive the segment.
       positioned = { ...positioned, units: cleared, reaction: { pending: [] } };
     }
+    // 13.0: Retreat Before Assault step state lives only within the step;
+    // clear it when the phase leaves 'retreat-before-assault' (e.g. after the
+    // voluntary pass, 13.27).
+    if (state.phase === 'retreat-before-assault' && phase !== 'retreat-before-assault') {
+      positioned = { ...positioned, retreatBeforeAssault: undefined };
+    }
     if (phase === 'movement' && activePlayer !== 'system') {
       const movementCycle = ensurePhaseStartContactSnapshot(
         positioned,
@@ -257,6 +271,14 @@ export class CnaModule implements RulesModule<CNAState> {
       // S1 8.9 (8.18/8.98, S1 PDF 14 / PDF 16): snapshot truck-convoy start
       // hexes and paths when the Truck Convoy Movement Phase is entered.
       positioned = ensureTruckMovementState(positioned);
+    }
+    if (phase === 'retreat-before-assault' && activePlayer !== 'system') {
+      // S1 13.0/13.23 (S1 PDF 21): snapshot each retreating-side unit's
+      // step-start hex and step-start adjacency to enemy combat units when
+      // the Retreat Before Assault step is entered.
+      if (positioned.map !== null) {
+        positioned = ensureRetreatBeforeAssaultState(positioned, activePlayer, positioned.map);
+      }
     }
     const nextState: CNAState = {
       ...positioned,
@@ -298,6 +320,9 @@ export class CnaModule implements RulesModule<CNAState> {
     // `undefined` value would not survive the JSON view clone.
     if (state.truckMovement !== undefined) {
       view.truckMovement = state.truckMovement;
+    }
+    if (state.retreatBeforeAssault !== undefined) {
+      view.retreatBeforeAssault = state.retreatBeforeAssault;
     }
     return view;
   }
@@ -391,6 +416,8 @@ export class CnaModule implements RulesModule<CNAState> {
         return this.movementSeeds(state, actionable);
       case 'truck-convoy-movement':
         return this.truckConvoySeeds(state, actionable);
+      case 'retreat-before-assault':
+        return this.retreatSeeds(state, actionable);
       default:
         return null;
     }
@@ -748,6 +775,141 @@ export class CnaModule implements RulesModule<CNAState> {
     };
   }
 
+  /**
+   * S1 13.0-13.28 Retreat Before Assault step seeds (S1 PDF 21): after all
+   * Barrages, each eligible non-Phasing unit of the acting side (13.0/13.1:
+   * active, unattached, not Pinned [barrage marker — see
+   * retreat-before-assault.ts header], cohesion level above -26, not already
+   * ceased in an enemy ZOC this step per 13.26) may retreat one hex per
+   * action, any order, repeatable, plus a voluntary pass (13.27) ending the
+   * step. Movement consumes CPs (13.21); units beginning the step in an enemy
+   * ZOC pay the 8.6 break-off cost (13.22); units beginning adjacent to an
+   * enemy combat unit may expend unlimited CPs (13.23), all others are capped
+   * at 4 CPs or one hex, whichever is greater (13.24); retreat must cease when
+   * entering an enemy ZOC and may never go ZOC-to-ZOC (13.26). The 8.17
+   * 1.5x-CPA voluntary cap is a Movement Segment rule and is not applied in
+   * this step (13.24 supplies the cap here). Deferred: 13.28 combat effects
+   * on units retreating into attacked/occupied hexes, fuel (13.21) and
+   * Breakdown (13.21) costs for vehicles, and blowing supply dumps (13.25).
+   */
+  private retreatSeeds(state: Readonly<CNAState>, actionable: ActionableNode): readonly ActionSeed[] {
+    const actor = actionable.actor;
+    if (actor === 'system') {
+      throw new StateInvariantError('retreat before assault step requires a player actor');
+    }
+    const map = requireMap(state, CNA_MODULE_RULE_IDS.retreatUnit);
+    const positioned = ensureRetreatBeforeAssaultState(state, actor, map);
+    const retreat = positioned.retreatBeforeAssault as CNARetreatBeforeAssaultState;
+    const cycleIndex = movementCombatCycleIndex(state.cursor);
+    const seeds: ActionSeed[] = [];
+    for (const unit of Object.values(positioned.units)) {
+      if (!isEligibleForRetreat(positioned, unit, actor, retreat)) {
+        continue;
+      }
+      const fromHexId = effectiveHexId(positioned, unit.id) as string;
+      const fromHex = getHex(map, fromHexId);
+      // 13.22/8.6: a unit beginning the move in an enemy ZOC pays the
+      // break-off cost on top of the movement cost.
+      const breakOffCp = evaluateBreakOffForMove(positioned, unit, fromHexId, cycleIndex).cp;
+      for (const direction of HEX_DIRECTIONS) {
+        const toHexId = fromHex.neighbors[direction];
+        if (toHexId === undefined) {
+          continue;
+        }
+        const seed = this.tryRetreatSeed(positioned, map, unit, fromHexId, toHexId, direction, actor, breakOffCp, retreat);
+        if (seed !== null) {
+          seeds.push(seed);
+        }
+      }
+    }
+    seeds.push({ ruleId: CNA_MODULE_RULE_IDS.passRetreat, type: 'pass-retreat', actor, payload: {} });
+    return seeds;
+  }
+
+  /**
+   * One Retreat Before Assault destination (13.2). Like a normal movement
+   * destination — enemy-occupied hexes are excluded, prohibited terrain
+   * yields no seed, stacking limits (9.14/9.31) apply — except: no 8.17
+   * 1.5x-CPA cap (13.24 supplies the retreat cap instead), no 10.29-style
+   * non-combat-unit ZOC-entry restriction, ZOC-to-ZOC retreat is banned
+   * (13.26), and the 13.23/13.24 CP/hex cap is enforced against the step's
+   * accumulated counters.
+   */
+  private tryRetreatSeed(
+    state: Readonly<CNAState>,
+    map: Readonly<CNAMapState>,
+    unit: Readonly<CNAUnitState>,
+    fromHexId: string,
+    toHexId: string,
+    direction: HexDirection,
+    actor: Actor,
+    breakOffCp: number,
+    retreat: Readonly<CNARetreatBeforeAssaultState>,
+  ): ActionSeed | null {
+    const toHex = getHex(map, toHexId);
+    for (const other of Object.values(state.units)) {
+      if (other.side === unit.side || other.status === 'destroyed' || other.status === 'surrendered') {
+        continue;
+      }
+      if (effectiveHexId(state, other.id) === toHexId) {
+        return null;
+      }
+    }
+    if (unit.motorized && (toHex.baseTerrain === 'salt-marsh' || toHex.baseTerrain === 'desert')) {
+      throw new MissingCanonicalDataError(
+        'counter-characteristics',
+        'cna.8.44/8.45',
+        `vehicle-class data is required to evaluate ${toHex.baseTerrain} entry prohibitions (8.32/8.44/8.45) for motorized unit ${unit.id}`,
+      );
+    }
+    let cost: number;
+    try {
+      cost = evaluateHexEntryCp(map, fromHexId, direction, unit, unit.capability.cpa);
+    } catch (error) {
+      if (error instanceof ProhibitedTerrainError) {
+        return null;
+      }
+      throw error;
+    }
+    const enemySide = otherSide(unit.side);
+    const fromControlled = isHexControlledBy(state, fromHexId, enemySide) &&
+      !friendlyCombatUnitPresent(state, fromHexId, unit.side, unit.id);
+    const toControlledRaw = isHexControlledBy(state, toHexId, enemySide);
+    const toControlled = toControlledRaw && !friendlyCombatUnitPresent(state, toHexId, unit.side);
+    // 13.26: no retreat from one enemy ZOC into another.
+    if (fromControlled && toControlled) {
+      return null;
+    }
+    // 13.23/13.24: CP/hex cap for units not beginning the step adjacent to an
+    // enemy combat unit (break-off CPs of 13.22 are charged on top and do not
+    // count toward this cap).
+    const newCp = (retreat.cpExpendedByUnitId[unit.id] ?? 0) + cost;
+    const newHexes = (retreat.hexesMovedByUnitId[unit.id] ?? 0) + 1;
+    if (!retreatMoveWithinCap(retreat, unit.id, newCp, newHexes)) {
+      return null;
+    }
+    const limit = stackingLimitAt(toHex);
+    if (stackingPointsAt(state, toHexId) + unit.stackingPoints > limit) {
+      return null;
+    }
+    if (unit.stackingPoints === 0 && toHex.baseTerrain !== 'major-city') {
+      const zeroSpCount = Object.values(state.units).filter(
+        other => other.stackingPoints === 0 && other.attachedToUnitId === null &&
+          other.status !== 'destroyed' && other.status !== 'surrendered' &&
+          effectiveHexId(state, other.id) === toHexId,
+      ).length;
+      if (zeroSpCount + 1 > 5) {
+        return null;
+      }
+    }
+    return {
+      ruleId: CNA_MODULE_RULE_IDS.retreatUnit,
+      type: 'retreat-unit',
+      actor,
+      payload: { unitId: unit.id, fromHexId, toHexId, direction },
+    };
+  }
+
   private mechanicMoveUnit(state: Readonly<CNAState>, seed: ActionSeed, context: RulesContext): MechanicResult {
     const unitId = seed.payload.unitId;
     const toHexId = seed.payload.toHexId;
@@ -985,6 +1147,188 @@ export class CnaModule implements RulesModule<CNAState> {
   }
 
   /**
+   * S1 13.0-13.28 Retreat Before Assault (S1 PDF 21): the non-Phasing side
+   * voluntarily retreats one eligible unit one hex. CPs for the move are
+   * expended (13.21) plus the 8.6 break-off cost when beginning in an enemy
+   * ZOC (13.22); the 13.23/13.24 cap (unlimited when beginning adjacent to an
+   * enemy combat unit, else 4 CPs or one hex, whichever is greater) and the
+   * 13.26 ZOC rules are re-validated. Entering an enemy ZOC ceases the
+   * retreat for that unit this step (13.26) — recorded in
+   * haltedByZocThisStep. No haltedByZocThisSegment/hasMovedThisSegment flags:
+   * those belong to the Movement Segment (8.14/8.23). Deferred: 13.28 combat
+   * effects, vehicle fuel/Breakdown (13.21), blowing supply dumps (13.25).
+   */
+  private mechanicRetreatUnit(state: Readonly<CNAState>, seed: ActionSeed, context: RulesContext): MechanicResult {
+    const unitId = seed.payload.unitId;
+    const toHexId = seed.payload.toHexId;
+    if (typeof unitId !== 'string' || typeof toHexId !== 'string') {
+      throw new StateInvariantError('retreat-unit requires string unitId and toHexId');
+    }
+    const unit = state.units[unitId];
+    if (!unit) {
+      throw new StateInvariantError(`retreat-unit references unknown unit ${unitId}`);
+    }
+    if (state.activePlayer === 'system') {
+      throw new StateInvariantError('retreat-unit requires a non-system activePlayer (the retreating side)');
+    }
+    if (unit.side !== state.activePlayer) {
+      throw new StateInvariantError(`retreat-unit unit ${unitId} is not of the active retreating side ${state.activePlayer}`);
+    }
+    if (unit.status !== 'active') {
+      throw new StateInvariantError(`retreat-unit unit ${unitId} is not active`);
+    }
+    const map = requireMap(state, CNA_MODULE_RULE_IDS.retreatUnit);
+    const positioned = ensureRetreatBeforeAssaultState(state, state.activePlayer, map);
+    const retreat = positioned.retreatBeforeAssault as CNARetreatBeforeAssaultState;
+    // Re-validate 13.0/13.1/13.26 eligibility (defense in depth; seeds were
+    // generated by the same checks in retreatSeeds).
+    if (!isEligibleForRetreat(positioned, unit, state.activePlayer, retreat)) {
+      throw new StateInvariantError(`retreat-unit unit ${unitId} is not eligible to retreat (13.0/13.1/13.26)`);
+    }
+    const fromHexId = effectiveHexId(positioned, unitId);
+    if (fromHexId === null) {
+      throw new StateInvariantError(`retreat-unit unit ${unitId} is not on the map`);
+    }
+    const direction = directionBetween(map, fromHexId, toHexId);
+    if (direction === null) {
+      throw new StateInvariantError(`retreat-unit ${fromHexId} -> ${toHexId} is not adjacent`);
+    }
+    const toHex = getHex(map, toHexId);
+    // Destination re-validation (mirrors tryRetreatSeed).
+    for (const other of Object.values(positioned.units)) {
+      if (other.side === unit.side || other.status === 'destroyed' || other.status === 'surrendered') {
+        continue;
+      }
+      if (effectiveHexId(positioned, other.id) === toHexId) {
+        throw new StateInvariantError(`retreat-unit destination ${toHexId} is enemy-occupied`);
+      }
+    }
+    if (unit.motorized && (toHex.baseTerrain === 'salt-marsh' || toHex.baseTerrain === 'desert')) {
+      throw new MissingCanonicalDataError(
+        'counter-characteristics',
+        'cna.8.44/8.45',
+        `vehicle-class data is required to evaluate ${toHex.baseTerrain} entry prohibitions (8.32/8.44/8.45) for motorized unit ${unit.id}`,
+      );
+    }
+    let cost: number;
+    try {
+      cost = evaluateHexEntryCp(map, fromHexId, direction, unit, unit.capability.cpa);
+    } catch (error) {
+      if (error instanceof ProhibitedTerrainError) {
+        throw new StateInvariantError(`retreat-unit destination ${toHexId} is prohibited terrain for unit ${unitId}`);
+      }
+      throw error;
+    }
+    const enemySide = otherSide(unit.side);
+    const fromControlled = isHexControlledBy(positioned, fromHexId, enemySide) &&
+      !friendlyCombatUnitPresent(positioned, fromHexId, unit.side, unit.id);
+    const toControlledRaw = isHexControlledBy(positioned, toHexId, enemySide);
+    const toControlled = toControlledRaw && !friendlyCombatUnitPresent(positioned, toHexId, unit.side);
+    if (fromControlled && toControlled) {
+      throw new StateInvariantError(`retreat-unit may not retreat from one enemy ZOC into another (13.26): ${fromHexId} -> ${toHexId}`);
+    }
+    const newCp = (retreat.cpExpendedByUnitId[unitId] ?? 0) + cost;
+    const newHexes = (retreat.hexesMovedByUnitId[unitId] ?? 0) + 1;
+    if (!retreatMoveWithinCap(retreat, unitId, newCp, newHexes)) {
+      throw new StateInvariantError(
+        `retreat-unit ${unitId} exceeds the 13.24 cap (more than ${4} CPs and more than one hex while not beginning the step adjacent to an enemy combat unit)`,
+      );
+    }
+    const limit = stackingLimitAt(toHex);
+    if (stackingPointsAt(positioned, toHexId) + unit.stackingPoints > limit) {
+      throw new StateInvariantError(`retreat-unit destination ${toHexId} exceeds the stacking limit (9.14/9.31)`);
+    }
+    if (unit.stackingPoints === 0 && toHex.baseTerrain !== 'major-city') {
+      const zeroSpCount = Object.values(positioned.units).filter(
+        other => other.stackingPoints === 0 && other.attachedToUnitId === null &&
+          other.status !== 'destroyed' && other.status !== 'surrendered' &&
+          effectiveHexId(positioned, other.id) === toHexId,
+      ).length;
+      if (zeroSpCount + 1 > 5) {
+        throw new StateInvariantError(`retreat-unit destination ${toHexId} exceeds the 0-SP unit limit (9.31)`);
+      }
+    }
+    // 13.22/8.6: retreating out of an enemy ZOC pays the break-off cost.
+    const cycleIndex = movementCombatCycleIndex(state.cursor);
+    const evaluation = evaluateBreakOffForMove(positioned, unit, fromHexId, cycleIndex);
+    const breakOffCp = evaluation.cp;
+    const expenditure = expendCapabilityPoints(unit.capability, cost + breakOffCp);
+    let paidState = evaluation.state;
+    if (evaluation.phaseStartCp > 0) {
+      paidState = {
+        ...paidState,
+        movementCycle: markPhaseStartContactPaid(
+          paidState.movementCycle ?? { phaseStartContact: null },
+          unitId,
+        ),
+      };
+    }
+    const segmentTransition = evaluation.segmentCp > 0
+      ? markSegmentBreakOffPaid(paidState, unitId, fromHexId)
+      : { state: paidState, cleared: [] };
+    paidState = segmentTransition.state;
+    const paidUnit = paidState.units[unitId] as CNAUnitState;
+    const units = {
+      ...paidState.units,
+      [unitId]: {
+        ...paidUnit,
+        capability: expenditure.state,
+        hexId: toHexId,
+      },
+    };
+    // 13.26: entering an enemy ZOC ceases the retreat for this unit this step.
+    const retreatBeforeAssault: CNARetreatBeforeAssaultState = {
+      ...retreat,
+      cpExpendedByUnitId: { ...retreat.cpExpendedByUnitId, [unitId]: newCp },
+      hexesMovedByUnitId: { ...retreat.hexesMovedByUnitId, [unitId]: newHexes },
+      haltedByZocThisStep: toControlled && !retreat.haltedByZocThisStep.includes(unitId)
+        ? [...retreat.haltedByZocThisStep, unitId]
+        : retreat.haltedByZocThisStep,
+    };
+    context.emit(CNA_MODULE_RULE_IDS.retreatUnit, 'combat.retreated', {
+      unitId,
+      fromHexId,
+      toHexId,
+      cp: cost,
+      breakOffCp,
+      phaseStartCp: evaluation.phaseStartCp,
+      segmentCp: evaluation.segmentCp,
+      breakOffStatus: evaluation.status,
+      disorganizationPointsEarned: expenditure.disorganizationPointsEarned,
+      ceasedInEnemyZoc: toControlled,
+    });
+    if (breakOffCp > 0) {
+      const usePhaseStartRule = evaluation.phaseStartCp > 0 && evaluation.phaseStartCp >= evaluation.segmentCp;
+      const ruleId = usePhaseStartRule
+        ? MOVEMENT_CYCLE_RULE_IDS.breakContactAtPhaseStart
+        : evaluation.status === 'engaged' ? BREAKING_OFF_RULE_IDS.engaged : BREAKING_OFF_RULE_IDS.contact;
+      context.emit(ruleId, usePhaseStartRule ? 'combat.retreat-break-contact' : 'combat.retreat-break-off', {
+        unitId,
+        fromHexId,
+        cp: breakOffCp,
+        phaseStartCp: evaluation.phaseStartCp,
+        segmentCp: evaluation.segmentCp,
+        status: evaluation.status,
+      });
+    }
+    for (const clearance of segmentTransition.cleared) {
+      context.emit(BREAKING_OFF_RULE_IDS.cleared, 'combat.retreat-break-off-cleared', {
+        unitId,
+        ...clearance,
+      });
+    }
+    return {
+      updates: {
+        units,
+        retreatBeforeAssault,
+        ...(paidState.movementCycle !== undefined ? { movementCycle: paidState.movementCycle } : {}),
+        ...(paidState.breakingOff !== undefined ? { breakingOff: paidState.breakingOff } : {}),
+      },
+      completeNode: false,
+    };
+  }
+
+  /**
    * S1 19.41/19.43/19.44 reorganization-segment actions. Attach-unassigned
    * (19.42) is deliberately NOT generated: its limit checks require the
    * Maximum Attachment Chart (19.5), which is not yet transcribed (see
@@ -1066,6 +1410,10 @@ export class CnaModule implements RulesModule<CNAState> {
       case CNA_MODULE_RULE_IDS.reactUnit:
         return this.mechanicReactUnit(state, seed, context);
       case CNA_MODULE_RULE_IDS.passMovement:
+        return { updates: {} };
+      case CNA_MODULE_RULE_IDS.retreatUnit:
+        return this.mechanicRetreatUnit(state, seed, context);
+      case CNA_MODULE_RULE_IDS.passRetreat:
         return { updates: {} };
       case CNA_MODULE_RULE_IDS.moveTruckConvoy:
         return this.mechanicMoveTruckConvoy(state, seed, context);
