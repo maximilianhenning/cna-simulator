@@ -209,6 +209,26 @@ export interface CNAUnitState {
    * fails loudly with MissingCanonicalDataError('formation-symbol').
    */
   formationSymbolId?: string | null;
+  /**
+   * S1 19.5 (chart 19.5 Maximum Attachment Chart, S6.4 PDF 6): this unit's
+   * chart row key `${side}/${unitType}` (e.g. 'german/Armor Division') whose
+   * printed maximum limits the non-assigned units that may be attached to
+   * this Parent Formation under 19.42. Optional because the counter→chart-
+   * row mapping is not yet transcribed for all counters; undefined/null =
+   * not transcribed, and 19.42 generation is inert for such parents. Once set,
+   * 19.42 evaluation fails loudly with MissingCanonicalDataError
+   * ('maximum-attachment-row') if the key is unknown.
+   */
+  maximumAttachmentRowKey?: string | null;
+  /**
+   * S1 19.5 chart definitions (S6.4 PDF 6): this unit's attachment classes
+   * (e.g. ['tank'], ['infantry'], ['company']) used by the 19.42 class
+   * restrictions printed in the chart cells ('no Tank', '1 Infantry',
+   * '1 Company.', '1 gun class', ...). undefined/null = not yet transcribed;
+   * 19.42 evaluation that needs them fails loudly with
+   * MissingCanonicalDataError('maximum-attachment-class').
+   */
+  attachmentClasses?: readonly string[] | null;
   capability: CapabilityState;
   stackingPoints: number;
   motorized: boolean;
@@ -796,6 +816,15 @@ function validateUnits(state: Readonly<CNAState>): void {
     if (unit.formationSymbolId !== undefined && unit.formationSymbolId !== null &&
         typeof unit.formationSymbolId !== 'string') {
       throw new StateInvariantError(`unit ${unit.id} formationSymbolId must be a string or null (19.3)`);
+    }
+    if (unit.maximumAttachmentRowKey !== undefined && unit.maximumAttachmentRowKey !== null &&
+        typeof unit.maximumAttachmentRowKey !== 'string') {
+      throw new StateInvariantError(`unit ${unit.id} maximumAttachmentRowKey must be a string or null (19.5)`);
+    }
+    if (unit.attachmentClasses !== undefined && unit.attachmentClasses !== null &&
+        (!Array.isArray(unit.attachmentClasses) ||
+         unit.attachmentClasses.some(entry => typeof entry !== 'string'))) {
+      throw new StateInvariantError(`unit ${unit.id} attachmentClasses must be an array of strings or null (19.5)`);
     }
     const capability = unit.capability;
     if (!Number.isFinite(capability.cpa) || capability.cpa < 0) {

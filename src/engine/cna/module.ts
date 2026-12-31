@@ -96,6 +96,11 @@ import {
   assignableFormationPairs,
   FORMATION_ASSIGNMENT_RULE_IDS,
 } from './formation-assignment.js';
+import {
+  applyUnassignedAttachment,
+  attachableUnassignedPairs,
+  UNASSIGNED_ATTACHMENT_RULE_IDS,
+} from './unassigned-attachment.js';
 
 export const CNA_MODULE_RULE_IDS = {
   determineInitiative: INITIATIVE_RULE_IDS.determine,
@@ -105,6 +110,7 @@ export const CNA_MODULE_RULE_IDS = {
   attachAssigned: 'cna.6.3.attach-assigned-unit',
   detachUnit: 'cna.6.3.detach-unit',
   assignUnit: FORMATION_ASSIGNMENT_RULE_IDS.assignUnit,
+  attachUnassigned: UNASSIGNED_ATTACHMENT_RULE_IDS.attachUnassigned,
   passReorganization: 'cna.19.0',
   moveUnit: 'cna.8.11',
   reactUnit: 'cna.8.5',
@@ -1337,13 +1343,16 @@ export class CnaModule implements RulesModule<CNAState> {
   /**
    * S1 19.41/19.43/19.44 reorganization-segment actions plus 19.21 assignment
    * of independent units to Parent Formations (rule id cna.19.21; see
-   * formation-assignment.ts). Assign-unit seeds are generated for every
+   * formation-assignment.ts) and 19.42 attachment of non-assigned units to a
+   * Parent Formation in the same hex (rule id cna.19.42; see
+   * unassigned-attachment.ts). Assign-unit seeds are generated for every
    * eligible pair and expend 0 CP (chart 6.3 prints no assignment row,
-   * S1 PDF 96). Attach-unassigned (19.42) is deliberately NOT generated:
-   * its limit checks require the Maximum Attachment Chart (19.5), which is
-   * not yet transcribed (see ATTACH_UNASSIGNED_RULE.blockedOn). The pass
-   * action is a flow convention (project decision, not rule data) ending
-   * the any-order segment.
+   * S1 PDF 96). Attach-unassigned seeds are generated for every eligible
+   * pair under the chart 19.5 limits and expend 2 CP for EACH of both units
+   * (chart 6.3 row 'attach-unassigned-unit', S1 PDF 96); parents without a
+   * transcribed `maximumAttachmentRowKey` are inert. The pass action is a
+   * flow convention (project decision, not rule data) ending the any-order
+   * segment.
    */
   private reorganizationSeeds(state: Readonly<CNAState>, actionable: ActionableNode): readonly ActionSeed[] {
     const actor = actionable.actor;
@@ -1388,6 +1397,17 @@ export class CnaModule implements RulesModule<CNAState> {
         payload: { unitId: pair.unitId, parentUnitId: pair.parentUnitId },
       });
     }
+    for (const pair of attachableUnassignedPairs(state, actor)) {
+      const unit = state.units[pair.unitId] as CNAUnitState;
+      const parent = state.units[pair.parentUnitId] as CNAUnitState;
+      truckAttachmentBreakOffCp(state, unit, parent);
+      seeds.push({
+        ruleId: CNA_MODULE_RULE_IDS.attachUnassigned,
+        type: 'attach-unassigned',
+        actor,
+        payload: { unitId: pair.unitId, parentUnitId: pair.parentUnitId },
+      });
+    }
     seeds.push({
       ruleId: CNA_MODULE_RULE_IDS.passReorganization,
       type: 'pass-reorganization',
@@ -1423,6 +1443,8 @@ export class CnaModule implements RulesModule<CNAState> {
         return this.mechanicDetachUnit(state, seed, context);
       case CNA_MODULE_RULE_IDS.assignUnit:
         return this.mechanicAssignUnit(state, seed, context);
+      case CNA_MODULE_RULE_IDS.attachUnassigned:
+        return this.mechanicAttachUnassigned(state, seed, context);
       case CNA_MODULE_RULE_IDS.passReorganization:
         return { updates: {} };
       case CNA_MODULE_RULE_IDS.moveUnit:
@@ -1535,6 +1557,47 @@ export class CnaModule implements RulesModule<CNAState> {
       assignedCount: evaluation.assignedCount + 1,
       // No chart 6.3 row for assignment (S1 PDF 96): 0 CP.
       cpExpended: 0,
+    } as unknown as JsonObject);
+    return { updates: { units }, completeNode: false };
+  }
+
+  /**
+   * S1 19.42 (S1 PDF 29): attach a unit not assigned to a Parent Formation to
+   * that Parent Formation in the same hex, during the owning player's
+   * Reorganization Segment only. Subject to 19.4/19.5 limits (chart 19.5,
+   * transcribed as the Maximum Attachment Chart, S6.4 PDF 6) and 19.46
+   * chain counting. Expends 2 CP for EACH of both units — chart 6.3 row
+   * 'attach-unassigned-unit' (S1 PDF 96). Eligibility/limits are validated
+   * by validateUnassignedAttachment; missing chart data throws
+   * MissingCanonicalDataError loudly.
+   */
+  private mechanicAttachUnassigned(
+    state: Readonly<CNAState>,
+    seed: ActionSeed,
+    context: RulesContext,
+  ): MechanicResult {
+    const payload = seed.payload as { unitId?: unknown; parentUnitId?: unknown };
+    const unitId = payload.unitId;
+    const parentUnitId = payload.parentUnitId;
+    if (typeof unitId !== 'string' || typeof parentUnitId !== 'string') {
+      throw new StateInvariantError('attach-unassigned requires string unitId and parentUnitId');
+    }
+    const unit = state.units[unitId];
+    const parent = state.units[parentUnitId];
+    if (!unit || !parent) {
+      throw new StateInvariantError('attach-unassigned references an unknown unit');
+    }
+    const breakOffCp = truckAttachmentBreakOffCp(state, unit, parent);
+    const { units, evaluation, expenditure } = applyUnassignedAttachment(state, unitId, parentUnitId);
+    context.emit(CNA_MODULE_RULE_IDS.attachUnassigned, 'organization.attached', {
+      unitId,
+      parentUnitId,
+      rowKey: evaluation.rowKey,
+      printedMaximum: evaluation.printedMaximum,
+      attachedCount: evaluation.attachedCount + 1,
+      cpExpendedEach: expenditure.results.map(result => result.cpExpended),
+      disorganizationPointsEach: expenditure.results.map(result => result.disorganizationPointsEarned),
+      breakOffCp,
     } as unknown as JsonObject);
     return { updates: { units }, completeNode: false };
   }

@@ -14,7 +14,9 @@ import {
   FORMATION_ASSIGNMENT_RULE_IDS,
   FORMATION_ASSIGNMENT_SOURCES,
   MissingCanonicalDataError,
+  UNASSIGNED_ATTACHMENT_RULE_IDS,
   validateFormationAssignment,
+  validateUnassignedAttachment,
 } from '../src/index.js';
 import type { CNAState, CNAUnitState, PhaseCursor } from '../src/index.js';
 import { StateInvariantError } from '../src/index.js';
@@ -133,7 +135,9 @@ test('19.41 negatives: no attach action when not assigned, not same hex, already
     .filter(seed => seed.ruleId === 'cna.6.3.attach-assigned-unit')
     .map(seed => seed.payload.unitId);
   assert.deepEqual(attachPayloads, []);
-  // attach-unassigned (19.42) is never generated: blocked on the 19.5 chart.
+  // attach-unassigned (19.42) is not generated here: the parent carries no
+  // transcribed chart 19.5 row key, so 19.42 generation is inert (no seed, no throw).
+  assert.ok(!seeds.some(seed => seed.ruleId === CNA_MODULE_RULE_IDS.attachUnassigned));
   assert.ok(!seeds.some(seed => seed.ruleId === 'cna.6.3.attach-unassigned-unit'));
   // Detach is generated for the attached unit only (own side).
   const detachPayloads = seeds
@@ -493,4 +497,184 @@ test('19.21 segment stays actionable: assigned unit is no longer independent; ea
   seeds = assignSeeds(next);
   assert.ok(!seeds.some(seed => (seed.payload as { unitId: string }).unitId === 'b1'), 'assigned unit is no longer independent (19.28)');
   assert.equal(seeds.length, 2);
+});
+
+// ---------------------------------------------------------------------------
+// S1 19.42 unassigned-unit attachment (issue #53). A non-assigned unit in the
+// same hex may attach to a Parent Formation in the owning player's
+// Reorganization Segment, paying 2 CP for EACH of both units (chart 6.3 row
+// 'attach-unassigned-unit', S1 PDF 96), subject to the chart 19.5 Maximum
+// Attachment limits (S6.4 PDF 6; rule text S1 PDF 29-30, duplicate S6.1
+// PDF 29-30) counted by the 19.46 chain. All units are synthetic fixtures;
+// the chart 19.5 rows are the transcribed canonical values.
+
+const BATTLE_GROUP_ROW = 'german/Battle Group'; // chart 19.5: '4 units.'
+const ARMOR_DIVISION_ROW = 'german/Armor Division'; // '1 Brigade and 1 unit or 4 units. No Tank.'
+const ANY_BATTALION_ROW = 'german/any Battalion'; // '1 Company.'
+
+function attachParent(overrides: Partial<CNAUnitState> = {}): CNAUnitState {
+  return hq({ maximumAttachmentRowKey: BATTLE_GROUP_ROW, ...overrides });
+}
+
+function attachSeeds(state: CNAState) {
+  return module_.listLegalActions(state).filter(seed => seed.ruleId === CNA_MODULE_RULE_IDS.attachUnassigned);
+}
+
+test('19.42 source data: rule id cna.19.42, canonical sources, and chart 6.3 row prints 2 CP paid by each of both units', () => {
+  assert.equal(CNA_MODULE_RULE_IDS.attachUnassigned, 'cna.19.42');
+  assert.equal(UNASSIGNED_ATTACHMENT_RULE_IDS.attachUnassigned, 'cna.19.42');
+  const cpRow = CP_COST_ROWS.find(row => row.id === 'attach-unassigned-unit');
+  assert.ok(cpRow, 'chart 6.3 row attach-unassigned-unit (S1 PDF 96)');
+  assert.deepEqual(cpRow.cost, { kind: 'fixed', cp: 2 });
+  assert.equal(cpRow.payer, 'parent-and-acting-unit-each');
+  assert.equal(cpRow.source.sourceId, 'S1');
+  assert.equal(cpRow.source.pdfPage, 96);
+});
+
+test('19.42 positive: same-hex unassigned unit attaches for 2 CP on EACH of both units; assignment state untouched', () => {
+  const parent = attachParent({ id: 'hq' });
+  const bn = syntheticUnit({ id: 'bn', hexId: 'C0101' });
+  const state = stateAtReorganization([parent, bn]);
+  const seeds = attachSeeds(state);
+  assert.equal(seeds.length, 1);
+  const seed = seeds[0];
+  assert.ok(seed);
+  assert.deepEqual(seed.payload, { unitId: 'bn', parentUnitId: 'hq' });
+  assert.equal(seed.actor, 'axis');
+
+  const context = new ScriptedRulesContext([]);
+  const next = module_.applyAction(state, toAction(seed), context);
+  const attached = next.units.bn;
+  assert.ok(attached);
+  assert.equal(attached.attachedToUnitId, 'hq');
+  assert.equal(attached.hexId, null);
+  // 19.42 attaches only; assignment (19.21) is a separate action.
+  assert.equal(attached.assignedToUnitId, null);
+  // Chart 6.3 row 'attach-unassigned-unit' (S1 PDF 96): 2 CP for EACH of both units.
+  assert.equal(attached.capability.expendedCp, 2);
+  assert.equal(next.units.hq?.capability.expendedCp, 2);
+  assert.equal(effectiveHexId(next, 'bn'), 'C0101');
+  const event = context.events.find(entry => entry.type === 'organization.attached' && entry.ruleId === 'cna.19.42');
+  assert.ok(event);
+  assert.deepEqual(event.data?.cpExpendedEach, [2, 2]);
+  assert.equal(event.data?.unitId, 'bn');
+  assert.equal(event.data?.parentUnitId, 'hq');
+  assert.equal(event.data?.rowKey, BATTLE_GROUP_ROW);
+  assert.equal(event.data?.printedMaximum, '4 units.');
+  assert.equal(event.data?.attachedCount, 1);
+  assert.doesNotThrow(() => module_.validateState(next));
+  // Multi-action segment: the node stays actionable; the attached unit is no longer a candidate.
+  assert.equal(next.phase, 'organization');
+  assert.deepEqual(attachSeeds(next), []);
+});
+
+test('19.42 negatives: no seed when not same hex, assigned, already attached, wrong side, eliminated, or self', () => {
+  const parent = attachParent({ id: 'hq' });
+  const farAway = syntheticUnit({ id: 'far', hexId: 'C0102' });
+  const assigned = syntheticUnit({ id: 'asg', assignedToUnitId: 'hq', hexId: 'C0101' });
+  const alreadyAttached = syntheticUnit({ id: 'att', attachedToUnitId: 'hq', hexId: null });
+  const enemy = syntheticUnit({ id: 'en', side: 'commonwealth', hexId: 'C0101' });
+  const destroyed = syntheticUnit({ id: 'dead', hexId: 'C0101', status: 'destroyed' });
+  const state = stateAtReorganization([parent, farAway, assigned, alreadyAttached, enemy, destroyed]);
+  assert.deepEqual(attachSeeds(state), []);
+  // The strict apply-path validator throws StateInvariantError with the reason.
+  assert.throws(() => validateUnassignedAttachment(state, 'far', 'hq'), /not-same-hex/);
+  assert.throws(() => validateUnassignedAttachment(state, 'asg', 'hq'), /not-unassigned/);
+  assert.throws(() => validateUnassignedAttachment(state, 'att', 'hq'), /already-attached/);
+  assert.throws(() => validateUnassignedAttachment(state, 'en', 'hq'), /side-mismatch/);
+  assert.throws(() => validateUnassignedAttachment(state, 'dead', 'hq'), /unit-eliminated/);
+  assert.throws(() => validateUnassignedAttachment(state, 'hq', 'hq'), /same-unit/);
+  // An eliminated parent receives no attachments either.
+  const deadParent = attachParent({ id: 'dhq', status: 'surrendered', hexId: 'C0202' });
+  const ok = syntheticUnit({ id: 'ok', hexId: 'C0202' });
+  const deadState = stateAtReorganization([deadParent, ok]);
+  assert.deepEqual(attachSeeds(deadState), []);
+  assert.throws(() => validateUnassignedAttachment(deadState, 'ok', 'dhq'), /parent-eliminated/);
+});
+
+test('19.5 boundary: attach seed at capacity-1, none at capacity (chart 19.5 counts the 19.46 chain)', () => {
+  const attachedN = (ids: readonly string[]) =>
+    ids.map(id => syntheticUnit({ id, attachedToUnitId: 'hq', hexId: null }));
+  const candidate = syntheticUnit({ id: 'cand', hexId: 'C0101' });
+
+  // '4 units.': 3 attached -> one slot left.
+  let state = stateAtReorganization([attachParent({ id: 'hq' }), ...attachedN(['a1', 'a2', 'a3']), candidate]);
+  const seeds = attachSeeds(state);
+  assert.equal(seeds.length, 1);
+  assert.deepEqual(seeds[0]?.payload, { unitId: 'cand', parentUnitId: 'hq' });
+
+  // 4 attached -> at the printed maximum, no seed.
+  state = stateAtReorganization([attachParent({ id: 'hq' }), ...attachedN(['a1', 'a2', 'a3', 'a4']), candidate]);
+  assert.deepEqual(attachSeeds(state), []);
+
+  // A chained attachment (attached to an attached unit) also counts (19.46).
+  const chained = syntheticUnit({ id: 'ch', attachedToUnitId: 'a1', hexId: null });
+  state = stateAtReorganization([attachParent({ id: 'hq' }), ...attachedN(['a1', 'a2', 'a3']), chained, candidate]);
+  assert.deepEqual(attachSeeds(state), []);
+});
+
+test('19.5 class constraints through the engine: prohibited tank, required Company, loud missing attachment class', () => {
+  // 'No Tank.' (german/Armor Division): a tank candidate gets no seed, an infantry one does.
+  const armorParent = attachParent({ id: 'ad', maximumAttachmentRowKey: ARMOR_DIVISION_ROW });
+  const tank = syntheticUnit({ id: 'tank', hexId: 'C0101', attachmentClasses: ['tank'] });
+  const inf = syntheticUnit({ id: 'inf', hexId: 'C0101', attachmentClasses: ['infantry'] });
+  let state = stateAtReorganization([armorParent, tank, inf]);
+  const payloads = attachSeeds(state).map(seed => (seed.payload as { unitId: string }).unitId).sort();
+  assert.deepEqual(payloads, ['inf']);
+
+  // '1 Company.' (german/any Battalion): an infantry-only candidate lacks the required class.
+  const bnParent = attachParent({ id: 'bn', maximumAttachmentRowKey: ANY_BATTALION_ROW });
+  const infOnly = syntheticUnit({ id: 'io', hexId: 'C0101', attachmentClasses: ['infantry'] });
+  const company = syntheticUnit({ id: 'co', hexId: 'C0101', attachmentClasses: ['company'] });
+  state = stateAtReorganization([bnParent, infOnly, company]);
+  const bnPayloads = attachSeeds(state).map(seed => (seed.payload as { unitId: string }).unitId);
+  assert.deepEqual(bnPayloads, ['co']);
+
+  // A class-constrained row makes a missing/unknown attachment class loud.
+  const noClass = syntheticUnit({ id: 'nc', hexId: 'C0101' });
+  const badClass = syntheticUnit({ id: 'bc', hexId: 'C0101', attachmentClasses: ['hovercraft'] });
+  for (const candidate of [noClass, badClass]) {
+    const s = stateAtReorganization([armorParent, candidate]);
+    assert.throws(() => module_.listLegalActions(s), (err: unknown) => {
+      assert.ok(err instanceof MissingCanonicalDataError);
+      assert.equal(err.dataId, 'maximum-attachment-class');
+      return true;
+    });
+  }
+});
+
+test('19.42 timing: seeds are generated only in the owning player’s Reorganization Segment', () => {
+  const parent = attachParent({ id: 'hq' });
+  const bn = syntheticUnit({ id: 'bn', hexId: 'C0101' });
+  // Initiative-declaration node (child 0 of the first Operations Stage): not reorganization.
+  const early = stateAtCursor([parent, bn], cursorAt('first-operations-stage', 0));
+  const earlySeeds = module_.listLegalActions(early);
+  assert.ok(earlySeeds.length > 0);
+  assert.ok(!earlySeeds.some(seed => seed.ruleId === CNA_MODULE_RULE_IDS.attachUnassigned));
+  // Reorganization segment (child 2, axis first): generated.
+  assert.equal(attachSeeds(stateAtReorganization([parent, bn])).length, 1);
+});
+
+test('19.42 generation is inert for parents without a transcribed chart 19.5 row key (no seed, no throw)', () => {
+  const parent = hq({ id: 'plain' }); // maximumAttachmentRowKey unset: counter→row mapping pending
+  const bn = syntheticUnit({ id: 'bn', hexId: 'C0101' });
+  const state = stateAtReorganization([parent, bn]);
+  assert.doesNotThrow(() => module_.listLegalActions(state));
+  assert.deepEqual(attachSeeds(state), []);
+});
+
+test('19.42 forged attach-unassigned action id is rejected without state change', () => {
+  const parent = attachParent({ id: 'hq' });
+  const bn = syntheticUnit({ id: 'bn', hexId: 'C0101' });
+  const state = stateAtReorganization([parent, bn]);
+  const context = new ScriptedRulesContext([]);
+  assert.throws(() => module_.applyAction(state, {
+    ruleId: CNA_MODULE_RULE_IDS.attachUnassigned,
+    type: 'attach-unassigned',
+    actor: 'axis',
+    payload: { unitId: 'bn', parentUnitId: 'hq' },
+    id: 'forged-action-id',
+  }, context), /illegal or unknown action ID/);
+  assert.equal(state.units.bn?.attachedToUnitId, null);
+  assert.equal(state.units.bn?.capability.expendedCp, 0);
 });
