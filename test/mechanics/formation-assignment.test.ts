@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import {
   assignedSymbolCounts,
+  FORMATION_ASSIGNMENT_PROJECT_RULINGS,
   formationCapacityForSymbol,
 } from '../../src/engine/cna/formation-assignment.js';
 import type { CNAState, CNAUnitState } from '../../src/engine/cna/state.js';
@@ -31,6 +32,7 @@ function unit(overrides: Partial<CNAUnitState>): CNAUnitState {
 }
 
 test('19.3 capacity reads the transcribed chart and fails loudly for an unquantified tick', () => {
+  assert.equal(FORMATION_ASSIGNMENT_PROJECT_RULINGS.parenthesizedQuantityLiteralSum, 'SI-017');
   assert.equal(
     formationCapacityForSymbol(getGermanFormationRow('19.33-row-08'), 'II-crossed-rectangle'),
     5,

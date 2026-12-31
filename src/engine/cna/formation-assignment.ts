@@ -17,11 +17,9 @@
  * number of assigned units of each type. The engine computes capacity as the
  * sum of `quantity.value` over the composition entries of the parent's chart
  * row whose symbolId matches the candidate unit's symbol. The rule text
- * defines no notation for parenthesized quantities (e.g. '(2)'); the
- * `parenthesized` flag is recorded on the chart data but NOT interpreted —
- * summing printed quantity values literally is the literal reading, and the
- * parenthesized-quantity question is escalated as needs-human (see PR body
- * for issue #52). A composition entry printed with no quantity digit at all
+ * defines no notation for parenthesized quantities (e.g. '(2)'); SI-017
+ * records the user-directed literal-sum ruling. The `parenthesized` flag is
+ * preserved for audit but does not transform the printed quantity value. A composition entry printed with no quantity digit at all
  * (tick mark, chart 19.33 row 19.33-row-01 composition symbol 3) fails loudly
  * with MissingCanonicalDataError('formation-chart-quantity').
  *
@@ -51,6 +49,10 @@ import { MissingCanonicalDataError } from './state.js';
 
 export const FORMATION_ASSIGNMENT_RULE_IDS = {
   assignUnit: 'cna.19.21',
+} as const;
+
+export const FORMATION_ASSIGNMENT_PROJECT_RULINGS = {
+  parenthesizedQuantityLiteralSum: 'SI-017',
 } as const;
 
 export const FORMATION_ASSIGNMENT_SOURCES = {
@@ -129,7 +131,7 @@ function resolveFormationSymbol(unit: Readonly<CNAUnitState>): string {
  * over composition entries with that symbolId. A matching entry printed with
  * no quantity digit (null quantity, tick mark) makes the capacity
  * incomputable and fails loudly. The `parenthesized` flag is recorded on the
- * chart data but not interpreted (needs-human; see module doc comment).
+ * chart data but not transformed (SI-017 literal-sum ruling).
  */
 export function formationCapacityForSymbol(row: GermanFormationRow, symbolId: string): number {
   let capacity = 0;

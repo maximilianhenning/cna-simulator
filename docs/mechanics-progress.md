@@ -4,7 +4,8 @@ This log is owned by the mechanics session(s). The map session owns
 `docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
 8.7 rail movement rules module implemented on top of the #32 reaction
 movement; engine wiring deferred to a follow-up issue; draft PR opened by the
-orchestrator).
+orchestrator). 2026-12-31 issue #146: S1 11.0 combat system rules module
+implemented and tested (see history line below).
 Baseline at session start: 174/174 tests, typecheck clean. After M0+M1: 207/207. After M2: 224/224.
 After section-19 actions: 233/233. After SI-015 fractional CP: 242/242. After map + TEC evaluation: 251/251.
 After M3 movement core: 264/264 tests, typecheck clean.
@@ -18,6 +19,7 @@ After issue #32 (8.5 reaction movement): 418/418 Node tests + 33/33 script tests
 After issue #33 (8.7 rail movement rules module): 463/463 Node tests + 33/33 script tests, typecheck and build clean.
 After issue #145 (S1 3.0 glossary and unit definitions as frozen canonical data in `src/scenario/mechanics/glossary.ts`): 601/601 Node tests + 6/6 script tests, typecheck and build clean.
 After issue #147 (S1 13.0–13.28 retreat before assault, S1 PDF 21): 615/615 Node tests + 6/6 script tests, typecheck and build clean.
+After issue #146 (S1 11.0 combat system: chart [11.4] verbatim data in `src/scenario/mechanics/combat-calculations.ts` + rules module `src/engine/cna/combat.ts` with the 11.35 official example as golden vector, CP charges 11.21–11.27, strength calculations 11.31–11.38): 654/654 Node tests + 6/6 script tests, typecheck and build clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -548,6 +550,19 @@ What is now engine-integrated (code + tests + coverage entries):
     `test/mechanics/movement-cycle.test.ts` update and adds chart 6.3/PDF 96;
     PDF 24 is deliberately excluded. PR #84 links issue #89 and remains a draft;
     final worker validation passed and fresh CI is tracked there.
+25. **Operations Stage Engaged-marker expiry implemented (2026-12-31, issue
+    #89):** S1 15.81 (PDF 24 case 15.81, visually verified; cross-referenced from
+    case 8.61 on PDF 15) is implemented in
+    `src/engine/cna/operations-stage-end.ts`
+    (`expireEngagedMarkersAtOperationStageEnd`, rule IDs `cna.15.8`/`cna.15.81`),
+    wired into `CnaModule.applyStageBoundary` so leaving any Operations Stage
+    expires all Engaged markers, clears Contact markers, nulls the break-off
+    stage keys, and emits `engaged-markers.expired`; markers keyed to a foreign
+    stage fail loudly with `StateInvariantError`. 11 tests (10 in
+    `test/mechanics/operations-stage-end.test.ts` plus a non-Operations-stage
+    exit wiring negative in `test/cna-module.test.ts`); `npm test` 566 pass /
+    fail 0, typecheck clean. Items 22 and 24 above record the pre-#89
+    deferral state and are superseded by this entry.
 
 ## Blocked on missing canonical data (exact names)
 

@@ -19,7 +19,7 @@ import {
   seasonForGameTurn,
   weatherForDice,
 } from '../src/index.js';
-import type { ActionSeed, CNAState } from '../src/index.js';
+import type { ActionSeed, CNAState, CNAUnitState } from '../src/index.js';
 import {
   checkpointAt,
   cursorAt,
@@ -30,6 +30,27 @@ import {
 } from './cna-fixtures.js';
 
 const module_ = new CnaModule();
+
+function syntheticUnit(overrides: Partial<CNAUnitState> = {}): CNAUnitState {
+  return {
+    id: 'synthetic-unit',
+    side: 'axis',
+    label: 'Synthetic Unit (synthetic fixture)',
+    hexId: 'C0101',
+    assignedToUnitId: null,
+    attachedToUnitId: null,
+    capability: { cpa: 8, expendedCp: 0, cohesionLevel: 0 },
+    stackingPoints: 1,
+    motorized: false,
+    engineer: false,
+    conductingTraining: false,
+    rawDefensiveCaPoints: 12,
+    combatUnit: true,
+    haltedByZocThisSegment: false,
+    status: 'active',
+    ...overrides,
+  };
+}
 
 function determination(turn: number, winner: 'axis' | 'commonwealth') {
   return {
@@ -339,6 +360,52 @@ test('end-of-game-turn advances the turn and resets per-turn state', () => {
   assert.equal(next.cursor.stageInstanceId, 'initiative-determination');
   assert.ok(context.events.some(event => event.type === 'game-turn.advanced'));
   assert.equal(context.drawCount, 0);
+});
+
+test('15.81 wiring negative: leaving a non-Operations stage emits no Engaged-marker expiry', () => {
+  // S1 15.81 (PDF 24) expiry is wired into applyStageBoundary only when the
+  // leaving stage is an Operations Stage. The positive path (leaving an
+  // Operations Stage through applyAction) is not drivable in tests yet
+  // because Operations Stage children are unimplemented, so this test pins
+  // the negative wiring: a stage-scoped marker survives a non-Operations
+  // stage exit untouched and no 'engaged-markers.expired' event is emitted.
+  const u1 = syntheticUnit({ id: 'u1', side: 'axis', hexId: 'C0101' });
+  const u2 = syntheticUnit({ id: 'u2', side: 'commonwealth', hexId: 'C0201' });
+  const marker = {
+    id: 'break-off-1',
+    status: 'contact' as const,
+    hexId: 'C0101',
+    enemyUnitId: 'u2',
+    segmentKey: '5:end-of-game-turn:0:0',
+    operationStageKey: '5:end-of-game-turn',
+    paid: false,
+  };
+  const breakingOff = {
+    segmentKey: '5:end-of-game-turn:0:0',
+    operationStageKey: '5:end-of-game-turn',
+    nextMarkerId: 1,
+  };
+  const state = makeCnaState(module_, {
+    turn: 5,
+    operationStage: 3,
+    cursor: cursorAt('end-of-game-turn'),
+    initiative: {
+      context: stateAtWeather().initiative.context,
+      determination: determination(5, 'commonwealth'),
+    },
+    operationStageOrder: { playerA: 'commonwealth', playerB: 'axis' },
+    units: { u1: { ...u1, breakOffMarkers: [marker] }, u2 },
+    breakingOff,
+  });
+  assert.doesNotThrow(() => module_.validateState(state));
+  const seed = findSeed(module_.listLegalActions(state), 'cna.64.2');
+  const context = new ScriptedRulesContext([]);
+  const next = module_.applyAction(state, toAction(seed), context);
+  assert.ok(context.events.some(event => event.type === 'game-turn.advanced'));
+  assert.equal(context.events.some(event => event.type === 'engaged-markers.expired'), false);
+  assert.deepEqual(next.breakingOff, breakingOff);
+  assert.deepEqual(next.units.u1?.breakOffMarkers ?? [], [marker]);
+  assert.doesNotThrow(() => module_.validateState(next));
 });
 
 test('campaign end at Game-Turn 111 fails loudly on missing Section 64 victory data', () => {

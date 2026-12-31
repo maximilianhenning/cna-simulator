@@ -59,6 +59,10 @@ import {
   truckDetachmentBreakOff,
 } from './breaking-off.js';
 import {
+  OPERATIONS_STAGE_END_RULE_IDS,
+  expireEngagedMarkersAtOperationStageEnd,
+} from './operations-stage-end.js';
+import {
   mergeReactionTriggers,
   REACTION_RULE_IDS,
   reactionTriggersForMove,
@@ -1714,14 +1718,32 @@ export class CnaModule implements RulesModule<CNAState> {
     if (operationStage === undefined) {
       throw new StateInvariantError(`unknown stage instance '${nextStageId}'`);
     }
+    // S1 15.81: Engaged markers are removed at the end of the Operations
+    // Stage. The incoming state still carries the leaving stage's cursor, so
+    // exiting an Operations Stage expires its markers and resets the
+    // stage-scoped break-off keys before the next stage's boundary state is
+    // built.
+    let entering = state;
+    const leavingStageId = state.cursor.stageInstanceId;
+    if (OPERATIONS_STAGE_IDS.has(leavingStageId)) {
+      const expiry = expireEngagedMarkersAtOperationStageEnd(state);
+      entering = expiry.state;
+      if (expiry.expired.length > 0) {
+        context.emit(OPERATIONS_STAGE_END_RULE_IDS.engagedMarkerExpiry, 'engaged-markers.expired', {
+          leavingStageId,
+          operationStageKey: expiry.operationStageKey,
+          expired: expiry.expired.map(marker => ({ ...marker })),
+        });
+      }
+    }
     const boundaryState: CNAState = OPERATIONS_STAGE_IDS.has(nextStageId)
       ? {
-          ...state,
+          ...entering,
           operationStage,
           operationStageOrder: null,
           flags: { landSupportMissionsAssigned: false, combatOccurredThisOperationStage: false },
         }
-      : { ...state, operationStage };
+      : { ...entering, operationStage };
     // S1 6.16 + 6.24.1: idle reorganization is evaluated and expended CP
     // resets on entry to each Operations Stage (no-op for other stages).
     const rollover = applyOperationStageEntryRollover(boundaryState, nextStageId);
