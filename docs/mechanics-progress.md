@@ -1,7 +1,7 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #148 S1 17.0 Morale implemented as rules module + chart [17.4] data in `src/scenario/mechanics/morale.ts`; previously issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
 8.7 rail movement rules module implemented on top of the #32 reaction
 movement; engine wiring deferred to a follow-up issue; draft PR opened by the
 orchestrator). 2026-12-31 issue #146: S1 11.0 combat system rules module
@@ -20,6 +20,7 @@ After issue #33 (8.7 rail movement rules module): 463/463 Node tests + 33/33 scr
 After issue #145 (S1 3.0 glossary and unit definitions as frozen canonical data in `src/scenario/mechanics/glossary.ts`): 601/601 Node tests + 6/6 script tests, typecheck and build clean.
 After issue #147 (S1 13.0–13.28 retreat before assault, S1 PDF 21): 615/615 Node tests + 6/6 script tests, typecheck and build clean.
 After issue #146 (S1 11.0 combat system: chart [11.4] verbatim data in `src/scenario/mechanics/combat-calculations.ts` + rules module `src/engine/cna/combat.ts` with the 11.35 official example as golden vector, CP charges 11.21–11.27, strength calculations 11.31–11.38): 654/654 Node tests + 6/6 script tests, typecheck and build clean.
+After issue #148 (S1 17.0 Morale: chart [17.4] verbatim 26-row data + 17.2x assault morale resolution (incl. 17.22 golden example, 17.26 SURR exceptions, 17.27 battleCohesion, 17.28 Rommel), 17.3 training helpers (17.33–17.35), 17.5 voluntary surrender (17.54–17.56) in `src/scenario/mechanics/morale.ts`; SI-018 chart 17.4 row −4 roll-56 gap and SI-019 chart 17.6 values filed needs-human): 689/689 Node tests + 6/6 script tests, typecheck and build clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
