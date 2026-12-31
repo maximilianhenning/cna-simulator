@@ -12,6 +12,7 @@ export * from './engine/cna/module.js';
 export * from './engine/cna/movement-cost.js';
 export * from './engine/cna/zoc.js';
 export * from './engine/cna/phase-graph.js';
+export * from './engine/cna/reinforcements.js';
 export * from './engine/cna/state.js';
 export * from './engine/engine.js';
 export * from './engine/events.js';
