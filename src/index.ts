@@ -8,6 +8,7 @@ export * from './engine/actions.js';
 export * from './engine/cna/aircraft.js';
 export * from './engine/cna/cp-economy.js';
 export * from './engine/cna/desert-raiders.js';
+export * from './engine/cna/flight.js';
 export * from './engine/cna/formation-assignment.js';
 export * from './engine/cna/map.js';
 export * from './engine/cna/module.js';
