@@ -2,16 +2,17 @@ import type { SourceReference } from '../campaign.js';
 
 /**
  * Chart 19.31 "Commonwealth Formation Organization Chart" — legend columns
- * and main-table formation rows 1–10 (issues #77 and #78).
+ * and main-table formation rows 1–14 (issues #77, #78, and #79).
  *
  * Bounded batches: issue #4 transcribed the nine legend/key entries printed in
  * the LEFT column; issue #76 transcribed the nine legend/key entries printed in
  * the RIGHT column and consolidated both columns into one 18-entry dictionary
  * (`COMMONWEALTH_FORMATION_LEGEND`). Each column is transcribed top to
- * bottom. Issue #77 transcribed the main-table formation rows 1–5 of 14 and
- * issue #78 the rows 6–10, counted top to bottom, into
- * `COMMONWEALTH_FORMATION_MAIN_TABLE_ROWS`; rows 11–14 remain for a
- * follow-up issue. No duplicate printing of this page
+ * bottom. Issue #77 transcribed the main-table formation rows 1–5 of 14,
+ * issue #78 the rows 6–10, and issue #79 the rows 11–14 — counted top to
+ * bottom — into `COMMONWEALTH_FORMATION_MAIN_TABLE_ROWS`, completing the
+ * 14-row main table together with the whole-chart validation (14 formation
+ * rows + 18 legend entries). No duplicate printing of this page
  * was assigned to these batches; the duplicate-check handoff is recorded in
  * COMMONWEALTH_FORMATION_ORGANIZATION_SOURCE_NOTES.
  *
@@ -29,7 +30,7 @@ export const COMMONWEALTH_FORMATION_ORGANIZATION_SOURCES = {
   mainTable: {
     sourceId: 'S6.5',
     pdfPage: 24,
-    reference: 'chart 19.31 Commonwealth Formation Organization Chart, main table, formation rows 1–10 of 14 (counted top to bottom; rows 11–14 not yet transcribed — follow-up issue)',
+    reference: 'chart 19.31 Commonwealth Formation Organization Chart, main table, formation rows 1–14 of 14 (counted top to bottom; issues #77/#78/#79)',
   },
   ruleContext: {
     sourceId: 'S1',
@@ -757,7 +758,7 @@ export const COMMONWEALTH_FORMATION_ORGANIZATION_SOURCE_NOTES: readonly Commonwe
     source: COMMONWEALTH_FORMATION_ORGANIZATION_SOURCES.chart,
   },
   {
-    text: 'Bounded scope (issues #77 and #78): main-table formation rows 1-10 of 14 are transcribed in COMMONWEALTH_FORMATION_MAIN_TABLE_ROWS, counted top to bottom, each with its own per-row source (S6.5 PDF 24, "main table, formation row N of 14"). Rows 11-14 are NOT transcribed and are left to a follow-up issue; the legend batches (#4/#76) are unchanged. No duplicate printing of this page was assigned to these batches.',
+    text: 'Bounded scope (issues #77, #78, and #79): main-table formation rows 1-14 of 14 are transcribed in COMMONWEALTH_FORMATION_MAIN_TABLE_ROWS, counted top to bottom, each with its own per-row source (S6.5 PDF 24, "main table, formation row N of 14"). Issue #79 completed rows 11-14 and the whole-chart validation (14 formation rows + 18 legend entries); the legend batches (#4/#76) are unchanged. No duplicate printing of this page was assigned to these batches.',
     source: COMMONWEALTH_FORMATION_ORGANIZATION_SOURCES.mainTable,
   },
   {
@@ -800,12 +801,32 @@ export const COMMONWEALTH_FORMATION_ORGANIZATION_SOURCE_NOTES: readonly Commonwe
     text: '"or" alternative, row 9 (issue #78): the word "or" prints between composition symbols 5 and 6 of row 9 (between armored-car-unit and armored-reconnaissance-unit), recorded via orBefore on armored-reconnaissance-unit, preserving printed symbol order exactly. No other row 6-10 prints "or".',
     source: COMMONWEALTH_FORMATION_ORGANIZATION_SOURCES.mainTable,
   },
+  {
+    text: 'Row unit cells, rows 11-14 (issue #79, visually verified against S6.5 PDF 24): row 11 prints "(2) [X crossed-rectangle]" followed by "III (GT 71...91)" (space between the letter and the range, as in row 8); the "(2) X crossed-rectangle" print is ambiguous in the dictionary (infantry-brigade-indian-motor vs allied-infantry-brigade), so the row-local symbolId X-crossed-rectangle is used, as in rows 9-10. Rows 12-14 print NO organization-type letter and NO game-turn range: row 12 prints "(3) [X crossed-rectangle]" - the dictionary-unique infantry-brigade-battle-group print (left entry 06) - row 13 prints "(2) [X crossed-rectangle]" (row-local X-crossed-rectangle again), and row 14 prints "(2) [X crossed-rectangle] A" with the suffix "A" printed after the box; the row-unit interface has no suffix field, so the dictionary-unique allied-infantry-brigade symbolId (left entry 08, the only crossed-rectangle X (2) entry carrying suffix "A") is used and the printed "A" is recorded in the row notes.',
+    source: COMMONWEALTH_FORMATION_ORGANIZATION_SOURCES.mainTable,
+  },
+  {
+    text: 'Row 12 composition, 10 symbols left to right (issue #79): symbols 1-3 are "1 [II crossed-rectangle]" (row-local II-crossed-rectangle), symbol 4 is "1 [dot-rectangle]" (artillery-unit), symbol 5 is a bare triangle-dot-rectangle with NO quantity digit and NO echelon mark (the dictionary right-03 lead print anti-tank-unit), symbol 6 is "1 [triangle-rectangle] III" (light-anti-aircraft-regiment), symbol 7 is a bare crossed-rectangle with NO quantity and NO echelon mark, symbol 8 is a bare car-rectangle with NO quantity, symbol 9 is "1 [oval-diagonal-rectangle]" (armored-reconnaissance-unit), and symbol 10 is a bare empty-rectangle with NO quantity (the dictionary right-09 lead print "unit"). The word "or" prints before composition symbols 7 and 9 only (orBefore). No composition symbol in row 12 prints a right-of-box mark.',
+    source: COMMONWEALTH_FORMATION_ORGANIZATION_SOURCES.mainTable,
+  },
+  {
+    text: 'Row-local symbolIds for unmarked, unquantified prints (issue #79): row 12 composition symbols 7 (crossed-rectangle, no mark, no quantity) and 8 (car-rectangle, no mark, no quantity) match NO dictionary entry - every dictionary crossed-rectangle entry prints an echelon mark and/or a quantity, and the only car-rectangle entry (armored-car-unit) prints quantity "1". They therefore carry row-local shape-based symbolIds none-crossed-rectangle and none-car-rectangle, and ROW_LOCAL_SYMBOL_ID now also accepts the "none-" prefix; the echelon prefixes XX/X/III/II/I are used only when that mark actually prints above the box, so no echelon mark is invented for an unmarked print.',
+    source: COMMONWEALTH_FORMATION_ORGANIZATION_SOURCES.mainTable,
+  },
+  {
+    text: 'Rows 11, 13, and 14 compositions (issue #79): row 11 has 4 symbols - three "1 [II crossed-rectangle]" then one "1 [dot-rectangle]" (artillery-unit); row 13 has 3 symbols - three "1 [II crossed-rectangle]"; row 14 has 6 symbols - three "1 [II crossed-rectangle]", one "1 [dot-rectangle]", then the word "or" (orBefore on symbol 5) before a bare triangle-dot-rectangle with NO quantity and NO echelon mark (anti-tank-unit) and a bare empty-rectangle with NO quantity (unit). Symbols 5-6 of row 14 print NO quantity digit and NO echelon mark. No symbol in rows 11, 13, or 14 prints a right-of-box mark, and rows 11-13 print no "or".',
+    source: COMMONWEALTH_FORMATION_ORGANIZATION_SOURCES.mainTable,
+  },
+  {
+    text: 'Whole-chart validation (issue #79): the chart 19.31 transcription is COMPLETE - 14 main-table formation rows (orders 1-14 contiguous, rowIds 19.31-row-01 ... 19.31-row-14) plus 18 legend entries (nine left-column + nine right-column, 19.31-left-01...09 and 19.31-right-01...09). validateCommonwealthFormationMainTableData() and validateCommonwealthFormationLegendData() return no issues, and every main-table symbol (unit and composition) resolves either in the legend dictionary (glyph/echelonMark/printedQuantity cross-checked against getCommonwealthFormationCompositionSymbol) or as a row-local shape-based symbolId - no unresolved ambiguity remains. This records transcription completion only; mechanics integration of chart 19.31 (S1 PDF 29 / S6.1 PDF 29 rule context) is out of scope for this batch.',
+    source: COMMONWEALTH_FORMATION_ORGANIZATION_SOURCES.mainTable,
+  },
 ];
 
 /* ========================================================================== */
-/* Issues #77/#78 batches: main-table formation rows 1-10 of 14, counted top  */
-/* to bottom (rows 11-14 are out of scope for these batches and left to a     */
-/* follow-up issue). Primary source for every row: S6.5 PDF 24, chart 19.31   */
+/* Issues #77/#78/#79 batches: main-table formation rows 1-14 of 14, counted  */
+/* top to bottom (issue #79 completed rows 11-14 and the whole-chart          */
+/* validation). Primary source for every row: S6.5 PDF 24, chart 19.31       */
 /* main table.                                                                */
 /* ========================================================================== */
 
@@ -948,9 +969,10 @@ const QUANTITY_FIVE: PrintedQuantity = { value: 5, parenthesized: true };
 const QUANTITY_ONE: PrintedQuantity = { value: 1, parenthesized: false };
 
 /**
- * Main-table formation rows 1-10 of 14 of chart 19.31, counted top to bottom
- * (issue #77: rows 1-5; issue #78: rows 6-10; S6.5 PDF 24). Rows 11-14 are
- * not yet transcribed.
+ * Main-table formation rows 1-14 of 14 of chart 19.31, counted top to bottom
+ * (issue #77: rows 1-5; issue #78: rows 6-10; issue #79: rows 11-14 and the
+ * whole-chart validation; S6.5 PDF 24). The full 14-row main table is
+ * transcribed.
  */
 export const COMMONWEALTH_FORMATION_MAIN_TABLE_ROWS: readonly CommonwealthFormationRow[] = [
   mainTableRow({
@@ -1196,6 +1218,102 @@ export const COMMONWEALTH_FORMATION_MAIN_TABLE_ROWS: readonly CommonwealthFormat
       'No composition symbol prints a right-of-box mark and no "or" separator prints in this row.',
     ],
   }),
+  mainTableRow({
+    rowId: '19.31-row-11',
+    order: 11,
+    unit: {
+      symbolId: 'X-crossed-rectangle',
+      glyph: 'crossed-rectangle',
+      echelonMark: 'X',
+      printedQuantity: '(2)',
+      quantity: QUANTITY_TWO,
+      organizationType: 'III',
+      gameTurnRange: '(GT 71...91)',
+    },
+    composition: [
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'artillery-unit', glyph: 'dot-rectangle', printedQuantity: '1', quantity: QUANTITY_ONE },
+    ],
+    notes: [
+      'Unit cell prints "(2) [X crossed-rectangle]" followed by "III (GT 71...91)" (space between the letter and the range, as in row 8); the (2) X crossed-rectangle print is ambiguous in the dictionary, so the row-local symbolId X-crossed-rectangle is used, as in rows 9-10.',
+      'No composition symbol prints a right-of-box mark and no "or" separator prints in this row.',
+    ],
+  }),
+  mainTableRow({
+    rowId: '19.31-row-12',
+    order: 12,
+    unit: {
+      symbolId: 'infantry-brigade-battle-group',
+      glyph: 'crossed-rectangle',
+      echelonMark: 'X',
+      printedQuantity: '(3)',
+      quantity: { value: 3, parenthesized: true },
+    },
+    composition: [
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'artillery-unit', glyph: 'dot-rectangle', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'anti-tank-unit', glyph: 'triangle-dot-rectangle' },
+      { symbolId: 'light-anti-aircraft-regiment', glyph: 'triangle-rectangle', echelonMark: 'III', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'none-crossed-rectangle', glyph: 'crossed-rectangle', orBefore: true },
+      { symbolId: 'none-car-rectangle', glyph: 'car-rectangle' },
+      { symbolId: 'armored-reconnaissance-unit', glyph: 'oval-diagonal-rectangle', printedQuantity: '1', quantity: QUANTITY_ONE, orBefore: true },
+      { symbolId: 'unit', glyph: 'empty-rectangle' },
+    ],
+    notes: [
+      'Unit cell prints "(3) [X crossed-rectangle]" with NO organization-type letter and NO game-turn range text; the (3) X crossed-rectangle print is dictionary-unique (infantry-brigade-battle-group, left entry 06).',
+      'Composition symbols 5, 7, 8, and 10 print NO quantity digit and NO echelon mark - printedQuantity/quantity/echelonMark absent (undefined), not placeholders. Symbols 5 and 10 match the dictionary right-column lead prints anti-tank-unit (right-03) and unit (right-09); symbols 7 and 8 match no dictionary entry (all dictionary crossed-rectangle entries print a mark and/or quantity; the only car-rectangle entry armored-car-unit prints quantity "1"), so they carry the row-local symbolIds none-crossed-rectangle and none-car-rectangle.',
+      'The word "or" prints before composition symbols 7 and 9 only (orBefore on symbols 7 and 9); printed symbol order is preserved exactly.',
+      'No composition symbol prints a right-of-box mark.',
+    ],
+  }),
+  mainTableRow({
+    rowId: '19.31-row-13',
+    order: 13,
+    unit: {
+      symbolId: 'X-crossed-rectangle',
+      glyph: 'crossed-rectangle',
+      echelonMark: 'X',
+      printedQuantity: '(2)',
+      quantity: QUANTITY_TWO,
+    },
+    composition: [
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+    ],
+    notes: [
+      'Unit cell prints "(2) [X crossed-rectangle]" with NO organization-type letter and NO game-turn range text (organizationType/gameTurnRange absent, as in row 5); the (2) X crossed-rectangle print is ambiguous in the dictionary, so the row-local symbolId X-crossed-rectangle is used, as in rows 9-11.',
+      'No composition symbol prints a right-of-box mark and no "or" separator prints in this row.',
+    ],
+  }),
+  mainTableRow({
+    rowId: '19.31-row-14',
+    order: 14,
+    unit: {
+      symbolId: 'allied-infantry-brigade',
+      glyph: 'crossed-rectangle',
+      echelonMark: 'X',
+      printedQuantity: '(2)',
+      quantity: QUANTITY_TWO,
+    },
+    composition: [
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'II-crossed-rectangle', glyph: 'crossed-rectangle', echelonMark: 'II', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'artillery-unit', glyph: 'dot-rectangle', printedQuantity: '1', quantity: QUANTITY_ONE },
+      { symbolId: 'anti-tank-unit', glyph: 'triangle-dot-rectangle', orBefore: true },
+      { symbolId: 'unit', glyph: 'empty-rectangle' },
+    ],
+    notes: [
+      'Unit cell prints "(2) [X crossed-rectangle] A" - the suffix "A" prints after the box - with NO organization-type letter and NO game-turn range text. The row-unit interface has no suffix field, so the dictionary-unique allied-infantry-brigade symbolId (left entry 08, the only crossed-rectangle X (2) entry carrying suffix "A") is used and the printed "A" is recorded here.',
+      'Composition symbols 5 and 6 print NO quantity digit and NO echelon mark - printedQuantity/quantity/echelonMark absent (undefined). Symbol 5 is the dictionary right-03 lead print anti-tank-unit and symbol 6 the dictionary right-09 lead print unit.',
+      'The word "or" prints before composition symbol 5 only (orBefore on symbol 5); no right-of-box mark prints in this row.',
+    ],
+  }),
 ];
 
 export function getCommonwealthFormationMainTableRows(): readonly CommonwealthFormationRow[] {
@@ -1225,14 +1343,22 @@ const MAIN_TABLE_GLYPHS: readonly CompositionSymbolGlyph[] = [
   'empty-rectangle',
 ];
 
-const ROW_LOCAL_SYMBOL_ID = /^(XX|X|III|II|I)-[a-z]/;
+/**
+ * Row-local shape-based symbolIds: `{echelonMark}-{glyph}` when an echelon
+ * mark prints above the box (XX-armor-rectangle, X-crossed-rectangle,
+ * II-crossed-rectangle, …), or `none-{glyph}` when the row prints NO echelon
+ * mark at all (issue #79: none-crossed-rectangle, none-car-rectangle in row
+ * 12) — the echelon prefix is only used when that mark actually prints, so
+ * no echelon mark is invented for an unmarked print.
+ */
+const ROW_LOCAL_SYMBOL_ID = /^(XX|X|III|II|I|none)-[a-z]/;
 
 /**
- * Structural validation for the chart 19.31 main-table rows transcribed so
- * far (issue #77): unique rowIds, contiguous orders from 1, chart tag, per-row
- * S6.5 PDF 24 main-table source, non-empty composition, printedQuantity /
- * quantity consistency, known glyphs, and a cross-check of every
- * dictionary-referenced symbolId against the legend dictionary (glyph,
+ * Structural validation for the chart 19.31 main-table rows (issues #77/#78/
+ * #79 — all 14 rows transcribed): unique rowIds, contiguous orders from 1,
+ * chart tag, per-row S6.5 PDF 24 main-table source, non-empty composition,
+ * printedQuantity / quantity consistency, known glyphs, and a cross-check of
+ * every dictionary-referenced symbolId against the legend dictionary (glyph,
  * echelonMark, printedQuantity must match); symbolIds that do not resolve in
  * the dictionary must be row-local shape-based ids.
  */

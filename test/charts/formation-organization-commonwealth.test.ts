@@ -551,15 +551,15 @@ type RowSymbolView = {
 const projectSymbol = (s: RowSymbolView) =>
   [s.symbolId, s.glyph, s.echelonMark ?? null, s.printedQuantity ?? null, s.rightMark ?? null, s.orBefore ?? false] as const;
 
-test('chart 19.31 main table (issues #77/#78): rows 1-10 of 14 present in top-to-bottom order with per-row S6.5 PDF 24 sources', () => {
+test('chart 19.31 main table (issues #77/#78/#79): rows 1-14 of 14 present in top-to-bottom order with per-row S6.5 PDF 24 sources', () => {
   const rows = getCommonwealthFormationMainTableRows();
-  assert.equal(rows.length, 10);
-  assert.equal(COMMONWEALTH_FORMATION_MAIN_TABLE_ROWS.length, 10);
+  assert.equal(rows.length, 14);
+  assert.equal(COMMONWEALTH_FORMATION_MAIN_TABLE_ROWS.length, 14);
   assert.deepEqual(
     rows.map(r => r.rowId),
-    ['19.31-row-01', '19.31-row-02', '19.31-row-03', '19.31-row-04', '19.31-row-05', '19.31-row-06', '19.31-row-07', '19.31-row-08', '19.31-row-09', '19.31-row-10'],
+    ['19.31-row-01', '19.31-row-02', '19.31-row-03', '19.31-row-04', '19.31-row-05', '19.31-row-06', '19.31-row-07', '19.31-row-08', '19.31-row-09', '19.31-row-10', '19.31-row-11', '19.31-row-12', '19.31-row-13', '19.31-row-14'],
   );
-  assert.deepEqual(rows.map(r => r.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.deepEqual(rows.map(r => r.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
   for (const r of rows) {
     assert.equal(r.chart, '19.31');
     assert.equal(r.source.sourceId, 'S6.5');
@@ -801,7 +801,106 @@ test('chart 19.31 main table row 10 (issue #78): unit (2) X crossed-rectangle II
   ]);
 });
 
-test('chart 19.31 main table (issues #77/#78): validator clean for main-table rows and legend; dictionary-referenced row symbols match the legend dictionary', () => {
+test('chart 19.31 main table row 11 (issue #79): unit (2) X crossed-rectangle III (GT 71...91), three II crossed-rectangles then artillery-unit', () => {
+  const r = getCommonwealthFormationMainTableRow('19.31-row-11');
+  assert.equal(r.order, 11);
+  assert.deepEqual(r.unit, {
+    symbolId: 'X-crossed-rectangle',
+    glyph: 'crossed-rectangle',
+    echelonMark: 'X',
+    printedQuantity: '(2)',
+    quantity: { value: 2, parenthesized: true },
+    organizationType: 'III',
+    gameTurnRange: '(GT 71...91)',
+  });
+  assert.equal(r.composition.length, 4);
+  assert.deepEqual(r.composition.map(projectSymbol), [
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['artillery-unit', 'dot-rectangle', null, '1', null, false],
+  ]);
+});
+
+test('chart 19.31 main table row 12 (issue #79): unit (3) X crossed-rectangle battle group with NO org/GT, 10 composition symbols, "or" before symbols 7 and 9, symbols 5/7/8/10 without quantity or mark', () => {
+  const r = getCommonwealthFormationMainTableRow('19.31-row-12');
+  assert.equal(r.order, 12);
+  assert.deepEqual(r.unit, {
+    symbolId: 'infantry-brigade-battle-group',
+    glyph: 'crossed-rectangle',
+    echelonMark: 'X',
+    printedQuantity: '(3)',
+    quantity: { value: 3, parenthesized: true },
+  });
+  assert.equal(r.unit.organizationType, undefined);
+  assert.equal(r.unit.gameTurnRange, undefined);
+  assert.equal(r.composition.length, 10);
+  assert.deepEqual(r.composition.map(projectSymbol), [
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['artillery-unit', 'dot-rectangle', null, '1', null, false],
+    ['anti-tank-unit', 'triangle-dot-rectangle', null, null, null, false],
+    ['light-anti-aircraft-regiment', 'triangle-rectangle', 'III', '1', null, false],
+    ['none-crossed-rectangle', 'crossed-rectangle', null, null, null, true],
+    ['none-car-rectangle', 'car-rectangle', null, null, null, false],
+    ['armored-reconnaissance-unit', 'oval-diagonal-rectangle', null, '1', null, true],
+    ['unit', 'empty-rectangle', null, null, null, false],
+  ]);
+  for (const i of [4, 6, 7, 9]) {
+    const s = r.composition[i];
+    assert.ok(s !== undefined);
+    assert.equal(s.printedQuantity, undefined);
+    assert.equal(s.quantity, undefined);
+    assert.equal(s.echelonMark, undefined);
+  }
+});
+
+test('chart 19.31 main table row 13 (issue #79): unit (2) X crossed-rectangle with NO org/GT, three II crossed-rectangles', () => {
+  const r = getCommonwealthFormationMainTableRow('19.31-row-13');
+  assert.equal(r.order, 13);
+  assert.deepEqual(r.unit, {
+    symbolId: 'X-crossed-rectangle',
+    glyph: 'crossed-rectangle',
+    echelonMark: 'X',
+    printedQuantity: '(2)',
+    quantity: { value: 2, parenthesized: true },
+  });
+  assert.equal(r.unit.organizationType, undefined);
+  assert.equal(r.unit.gameTurnRange, undefined);
+  assert.equal(r.composition.length, 3);
+  assert.deepEqual(r.composition.map(projectSymbol), [
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+  ]);
+});
+
+test('chart 19.31 main table row 14 (issue #79): unit (2) X crossed-rectangle printed with suffix "A" (dictionary allied-infantry-brigade), 6 composition symbols, "or" before symbol 5', () => {
+  const r = getCommonwealthFormationMainTableRow('19.31-row-14');
+  assert.equal(r.order, 14);
+  assert.deepEqual(r.unit, {
+    symbolId: 'allied-infantry-brigade',
+    glyph: 'crossed-rectangle',
+    echelonMark: 'X',
+    printedQuantity: '(2)',
+    quantity: { value: 2, parenthesized: true },
+  });
+  assert.equal(r.unit.organizationType, undefined);
+  assert.equal(r.unit.gameTurnRange, undefined);
+  assert.ok(r.notes.some(n => n.includes('"A"') && n.includes('suffix')));
+  assert.equal(r.composition.length, 6);
+  assert.deepEqual(r.composition.map(projectSymbol), [
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['II-crossed-rectangle', 'crossed-rectangle', 'II', '1', null, false],
+    ['artillery-unit', 'dot-rectangle', null, '1', null, false],
+    ['anti-tank-unit', 'triangle-dot-rectangle', null, null, null, true],
+    ['unit', 'empty-rectangle', null, null, null, false],
+  ]);
+});
+
+test('chart 19.31 main table (issues #77/#78/#79): validator clean for main-table rows and legend; dictionary-referenced row symbols match the legend dictionary', () => {
   assert.deepEqual(validateCommonwealthFormationMainTableData(), []);
   assert.deepEqual(validateCommonwealthFormationLegendData(), []);
   for (const row of getCommonwealthFormationMainTableRows()) {
@@ -817,25 +916,28 @@ test('chart 19.31 main table (issues #77/#78): validator clean for main-table ro
         assert.equal(s.echelonMark ?? null, dict.echelonMark ?? null, `${row.rowId}/${s.symbolId} echelonMark`);
         assert.equal(s.printedQuantity ?? null, dict.printedQuantity ?? null, `${row.rowId}/${s.symbolId} printedQuantity`);
       } else {
-        assert.match(s.symbolId, /^(XX|X|III|II|I)-[a-z]/, `${row.rowId}/${s.symbolId} must be a row-local shape-based id`);
+        assert.match(s.symbolId, /^(XX|X|III|II|I|none)-[a-z]/, `${row.rowId}/${s.symbolId} must be a row-local shape-based id`);
       }
     }
   }
 });
 
-test('chart 19.31 main table (issues #77/#78): row getter resolves rows 1-10 and throws TypeError for untranscribed rows 11-14 and unknown ids', () => {
+test('chart 19.31 main table (issues #77/#78/#79): row getter resolves rows 1-14 and throws TypeError for row 15 and unknown ids', () => {
   assert.equal(getCommonwealthFormationMainTableRow('19.31-row-01').order, 1);
   assert.equal(getCommonwealthFormationMainTableRow('19.31-row-05').order, 5);
   assert.equal(getCommonwealthFormationMainTableRow('19.31-row-06').order, 6);
   assert.equal(getCommonwealthFormationMainTableRow('19.31-row-10').order, 10);
-  assert.throws(() => getCommonwealthFormationMainTableRow('19.31-row-11'), TypeError);
-  assert.throws(() => getCommonwealthFormationMainTableRow('19.31-row-14'), TypeError);
+  assert.equal(getCommonwealthFormationMainTableRow('19.31-row-11').order, 11);
+  assert.equal(getCommonwealthFormationMainTableRow('19.31-row-12').order, 12);
+  assert.equal(getCommonwealthFormationMainTableRow('19.31-row-13').order, 13);
+  assert.equal(getCommonwealthFormationMainTableRow('19.31-row-14').order, 14);
+  assert.throws(() => getCommonwealthFormationMainTableRow('19.31-row-15'), TypeError);
   assert.throws(() => getCommonwealthFormationMainTableRow('nonsense'), TypeError);
 });
 
-test('chart 19.31 (issues #77/#78): source notes record rows 11-14 pending, three-dot GT separator and 92+ open range, row 5 absent org/GT, right-mark and symbolId conventions, absent quantity, unidentified marks, and rows 6-10 conventions', () => {
+test('chart 19.31 (issues #77/#78/#79): source notes record whole-chart completion, three-dot GT separator and 92+ open range, row 5 absent org/GT, right-mark and symbolId conventions, absent quantity, unidentified marks, rows 6-10 and rows 11-14 conventions', () => {
   const texts = COMMONWEALTH_FORMATION_ORGANIZATION_SOURCE_NOTES.map(n => n.text);
-  assert.ok(texts.some(t => t.includes('of 14') && t.includes('NOT transcribed')));
+  assert.ok(texts.some(t => t.includes('rows 1-14 of 14') && t.includes('#79')));
   assert.ok(texts.some(t => t.includes('three dot glyphs') && t.includes('92+')));
   assert.ok(texts.some(t => t.includes('NO organization-type letter')));
   assert.ok(texts.some(t => t.includes('rightMark') && t.includes('as printed')));
@@ -848,4 +950,33 @@ test('chart 19.31 (issues #77/#78): source notes record rows 11-14 pending, thre
   assert.ok(texts.some(t => t.includes('(GT 19...70; 92+)') && t.includes('NO space')));
   assert.ok(texts.some(t => t.includes('tank-battalion') && t.includes('II-crossed-rectangle') && t.includes('right-of-box mark')));
   assert.ok(texts.some(t => t.includes('row 9') && t.includes('symbols 5 and 6')));
+  // issue #79 notes for rows 11-14 and whole-chart validation
+  assert.ok(texts.some(t => t.includes('rows 11-14') && t.includes('III (GT 71...91)') && t.includes('infantry-brigade-battle-group') && t.includes('allied-infantry-brigade')));
+  assert.ok(texts.some(t => t.includes('Row 12 composition, 10 symbols') && t.includes('symbols 7 and 9')));
+  assert.ok(texts.some(t => t.includes('none-crossed-rectangle') && t.includes('none-car-rectangle') && t.includes('none-')));
+  assert.ok(texts.some(t => t.includes('Rows 11, 13, and 14 compositions') && t.includes('orBefore on symbol 5')));
+  assert.ok(texts.some(t => t.includes('Whole-chart validation') && t.includes('14 main-table formation rows') && t.includes('18 legend entries') && t.includes('transcription') && t.includes('out of scope')));
+});
+
+test('chart 19.31 whole chart (issue #79): complete transcription validated - 14 main-table formation rows, 18 legend entries, validator clean, every symbol resolved', () => {
+  const rows = getCommonwealthFormationMainTableRows();
+  assert.equal(rows.length, 14);
+  assert.equal(COMMONWEALTH_FORMATION_LEGEND.length, 18);
+  assert.equal(COMMONWEALTH_FORMATION_LEGEND_LEFT_COLUMN.length, 9);
+  assert.equal(COMMONWEALTH_FORMATION_LEGEND_RIGHT_COLUMN.length, 9);
+  assert.deepEqual(validateCommonwealthFormationMainTableData(), []);
+  assert.deepEqual(validateCommonwealthFormationLegendData(), []);
+  for (const row of rows) {
+    for (const s of [row.unit, ...row.composition]) {
+      let dict: ReturnType<typeof getCommonwealthFormationCompositionSymbol> | undefined;
+      try {
+        dict = getCommonwealthFormationCompositionSymbol(s.symbolId);
+      } catch {
+        dict = undefined;
+      }
+      if (dict === undefined) {
+        assert.match(s.symbolId, /^(XX|X|III|II|I|none)-[a-z]/, `${row.rowId}/${s.symbolId} must resolve to the dictionary or a row-local shape-based id`);
+      }
+    }
+  }
 });
