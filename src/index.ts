@@ -41,3 +41,4 @@ export * from './scenario/map-manifest.js';
 export * from './scenario/map-features.js';
 export * from './scenario/organization-rules.js';
 export * from './scenario/mechanics/glossary.js';
+export * from './scenario/mechanics/morale.js';
