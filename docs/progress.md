@@ -40,7 +40,7 @@ session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 
 ## Terrain dataset (`MAP_TERRAIN_VERIFIED`)
 
-3,202 hexes total: **788 visually verified** + **2,414 classifier-auto-accept**
+3,186 hexes total: **772 visually verified** + **2,414 classifier-auto-accept**
 (clearly marked as not visually verified). The earlier 2,000+ goal is exceeded,
 but this is base-terrain coverage only, not complete map coverage.
 
@@ -52,12 +52,12 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 
 | Section | Manifest | Base recorded | Visual | Classifier | Missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1,520 | 472 | 62 | 410 | 1,048 | 1 |
-| B | 1,608 | 636 | 119 | 517 | 972 | 10 |
+| A | 1,520 | 456 | 46 | 410 | 1,064 | 1 |
+| B | 1,608 | 646 | 129 | 517 | 962 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
 | E | 1,428 | 586 | 110 | 476 | 842 | 0 |
-| **Total** | **7,821** | **3,202** | **788** | **2,414** | **4,619** | **12** |
+| **Total** | **7,821** | **3,196** | **782** | **2,414** | **4,625** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -603,12 +603,12 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 
 | Section | Manifest hexes | Base recorded | Visual | Classifier | Base missing | Outside lattice |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1,520 | 472 | 62 | 410 | 1,048 | 1 |
-| B | 1,608 | 636 | 119 | 517 | 972 | 10 |
+| A | 1,520 | 456 | 46 | 410 | 1,064 | 1 |
+| B | 1,608 | 646 | 129 | 517 | 962 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
 | E | 1,428 | 586 | 110 | 476 | 842 | 0 |
-| **Total** | **7,821** | **3,202** | **788** | **2,414** | **4,619** | **12** |
+| **Total** | **7,821** | **3,196** | **782** | **2,414** | **4,625** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -879,6 +879,27 @@ low-confidence candidate batch 4 matches contextual reads"). No classifier
 thresholds changed; no new auto-accepts. Two further candidates (`B3923`,
 `B5502`) were skipped unread this session (image budget); they remain
 unrecorded for a later batch.
+
+### Issue #224 Map B rare-class/low-confidence batch 5 (10 reads, 2026-12-29)
+
+Ten remaining Map B low-confidence classifier candidates (ascending negative
+ratios after the #187 batch-4 reads, all previously verified hexes and earlier
+batches excluded) were verified with high-zoom contextual crops (±160 px at 3×
+upscale) from the 200 DPI S6.10 PDF 2 (S1 PDF 189) 90° CW render, read against
+the printed TERRAIN KEY on S6.10 PDF 1 (S1 PDF 188): 5 Clear (B2417, B3421,
+B2822, B3212, B1914 — all rough→clear corrections with the olive blobs
+belonging to neighbors B2318/B2821 or the green wadi being an overlay), 3
+Gravel (B4523, B5420 confirmed; B5418 coast→gravel correction, no blue fill),
+1 Desert (B0510 salt-marsh→desert correction); 8 of 10 classifier predictions
+corrected. All 10 hexes were unrecorded before this batch, so Map B records grow
+636 → 646 (visual 119 → 129, classifier 517 unchanged; missing 972 → 962;
+totals 3,186 → 3,196 base, 772 → 782 visual, 4,635 → 4,625 missing). Focused
+test added in `test/map-terrain/section-b.test.ts` ("Map B rare-class/
+low-confidence candidate batch 5 matches contextual reads"). No classifier
+thresholds changed; no new auto-accepts. Ten further candidates (B3802, B2730,
+B4222, B2721, B2534, B2933, B5225, B3424, B3132, B4512) were ranked but left
+unread this session (image-read budget); they remain unrecorded for a later
+batch.
 
 ### Issue #28 Map D desert/salt-marsh batch (20 reads, 2026-12-29)
 
@@ -1345,51 +1366,6 @@ fail 0), `npm run typecheck`, and `npm run build` all pass (2026-12-30).
 Next-batch queue for columns 06–10 recorded in the PR body (14 candidates remain:
 `A0613`, `A0614`, `A0712`, `A0724`, `A0821`, `A0823`, `A0916`, `A0917`,
 `A0921`, `A0924`, `A0925`, `A1017`, `A1022`, `A1024`).
-
-### Issue #223 Map A base-terrain visual batch 4 (2026-12-31)
-
-Sixteen Map A hexes were verified with high-zoom contextual crops (±160 px,
-3× upscale) from the S6.10 PDF 1 Map A render (150 DPI, 90° CW rotation;
-duplicate S1 PDF 188), each read against the printed TERRAIN KEY on the same
-page. Crops were centered on the printed labels using the documented
-off-by-one lattice (`A{pc}{pr}` → r90 pixel `cell(pc+1, pr+1)`,
-`cell(c,r) = (round(81.4*c+51), round(93.75*r + (-69 if c even else -22.125)))`);
-the printed label matched the hexId in every crop. All 16 records are
-committed in `src/scenario/map-terrain/section-a.ts` with
-`verification: 'visual-tile'`, source S6.10 pdfPage 1. **Date stamp:** the
-batch ran 2026-12-31 UTC but the `verifiedAt` whitelist in
-`test/map-terrain/shared.test.ts` ends at 2026-12-29, so per the issue-#187
-convention all 16 records are stamped `verifiedAt: '2026-12-29'`; the
-whitelist needs extending by the map-shared owner before later stamps can be
-used. Results:
-
-- **gravel (2):** `A0210`, `A0212` (gold fill with orange pebble stipple =
-  Gravel per TERRAIN KEY; classifier confirmed both, ratios −1.820/−1.432).
-- **rough (5):** `A0722`, `A0724`, `A0820`, `A0821`, `A0822` (olive-brown
-  fill, cream patches at hex edges = Rough per TERRAIN KEY; classifier
-  confirmed 4, corrected 1 salt-marsh→rough `A0722` ratio −0.243).
-- **salt-marsh (3):** `A0818`, `A0916`, `A1222` (pale fill with branching
-  yellow channels = Salt Marsh per TERRAIN KEY; classifier confirmed 2,
-  corrected 1 rough→salt-marsh `A1222` ratio −0.362).
-- **clear (2):** `A2306`, `A2503` (plain cream, no terrain symbol = Clear;
-  both classifier salt-marsh corrections, ratios 0.934/0.596).
-- **sea (3):** `A2417`, `A3127`, `A3923` (uniform solid light blue = Sea;
-  classifier corrections from rough/rough/coast, ratios −1.649/0.576/n.a.).
-- **coast (1):** `A3428` (blue coastline crossing the hex, sea blue north /
-  cream south = Coast; classifier rough→coast correction, ratio −0.240).
-
-Classifier cross-check (`python3 scripts/hash-hex-tiles.py --section A
---classify-all`): **7 agreements** (gravel `A0210`, `A0212`; rough `A0724`,
-`A0820`, `A0821`, `A0822`; salt-marsh `A0818`, `A0916`) and **9
-corrections**. Two candidates were skipped as ambiguous/off-map (`A3418`,
-`A3802` — crops landed on the cities table / TERRAIN KEY margin) rather than
-guessed. No new record replaced an existing one (none of the 16 hexIds had a
-prior entry), so the Map A record count grows 456 → 472 (visual-tile 46 → 62,
-classifier-auto-accept 410 unchanged) and `MAP_TERRAIN_VERIFIED` grows
-3,186 → 3,202 (visual 772 → 788; classifier-auto-accept 2,414 unchanged;
-missing 4,635 → 4,619). Focused batch-4 test added in
-`test/map-terrain/section-a.test.ts`. `npm test`, `npm run typecheck`, and
-`npm run build` all pass (2026-12-31).
 
 ## Facility-rule evidence
 
