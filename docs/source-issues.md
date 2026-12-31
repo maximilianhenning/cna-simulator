@@ -142,6 +142,18 @@ Under the user's standing direction, unclear primary data is first checked again
 - **Project ruling, 2026-12-31:** the user selected the **literal-sum reading**. Capacity is the sum of the printed `quantity.value` for every matching composition symbol. The `parenthesized` flag remains recorded for audit, but it does not apply a multiplier, exclusion, or other transformation. This is an explicit project decision, **not official errata**.
 - **Current handling:** `formationCapacityForSymbol()` implements that literal sum and `FORMATION_ASSIGNMENT_PROJECT_RULINGS` records SI-017. A composition entry with no printed quantity at all, such as the row-01 tick mark, still fails loudly with `MissingCanonicalDataError`; SI-017 does not invent a value for it.
 
+## SI-018 — chart [17.4] row −4 prints no cell covering roll 56 — needs-human
+
+- **Issue:** chart [17.4] (Morale Modifier Table, S1 PDF 100 top-left) transcribes cleanly for 25 of 26 rows: each covers all 36 valid two-dice rolls (11–66, digits 1–6). Row −4, however, prints cells covering only 35 rolls — valid roll **56** falls in a gap between the printed "42…55" and "61…66" cells. The printed gap is transcribed literally; it is not yet ruled what result roll 56 in row −4 should produce.
+- **Evidence:** S1 PDF 100, top-left chart, row labeled −4; verified against zoomed renders of the page (row −4 gap re-checked at 800 dpi during issue #148). Arithmetic cross-check: all other rows sum to exactly 36 valid rolls, row −4 sums to 35 with the single missing roll 56.
+- **Current handling:** `moraleChartResult(-4, 56)` in `src/scenario/mechanics/morale.ts` throws a `RangeError` citing SI-018 rather than inventing a result; `validateMoraleChartData()` pins the gap (row −4 must cover exactly 35 rolls with 56 absent). Needs a human ruling on the intended cell before any close-assault integration consumes that cell.
+
+## SI-019 — chart [17.6] (Training) values read inconsistently — needs-human
+
+- **Issue:** chart [17.6] (S1 PDF 100, top-right) prints the Operations Stages of training required per unit type (17.34). Two independent zoomed reads of the same page disagreed on at least two entries (Commando read as 12 vs 10; a Commonwealth entry read as 6 vs 12). Because the conflict could not be resolved from the available renders, the values are **not transcribed**.
+- **Evidence:** S1 PDF 100, top-right chart; conflicting zoomed renders recorded during issue #148 (page-image reading was unavailable in the worker session, so no third read could be taken).
+- **Current handling:** `trainingStagesRequiredByChart17_6()` in `src/scenario/mechanics/morale.ts` throws an `Error` citing SI-019 instead of returning invented values. The rest of 17.3 (17.33 no-CP rule, 17.34 +1-per-completed-period capped at designated Basic Morale, 17.35 ≥ ½ TOE presence) is implemented and tested independently of the chart values. Needs a human re-read of S1 PDF 100.
+
 ## Sequence printing resolutions
 
 These are not independent rule changes:
