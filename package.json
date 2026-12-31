@@ -13,6 +13,8 @@
     "test": "npm run build && find dist/test -name '*.test.js' -print0 | sort -z | xargs -0 -r node --test && npm run test:scripts",
     "test:scripts": "node --test scripts/*.test.mjs",
     "verify:sources": "node scripts/verify-source-cache.mjs",
+    "scope:build": "npm run build && node scripts/build-scope-baseline.mjs --source-commit $(git rev-parse HEAD)",
+    "scope:validate": "node scripts/validate-scope-baseline.mjs",
     "cache:chunks": "node scripts/rulebook-chunks.mjs ensure",
     "cache:render": "node scripts/rulebook-chunks.mjs render",
     "cache:fetch": "node scripts/build-component-cache.mjs fetch",

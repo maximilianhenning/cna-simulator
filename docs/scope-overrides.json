@@ -1,0 +1,119 @@
+{
+  "schema": "cna-scope-overrides-v1",
+  "sectionOverrides": {
+    "22": {
+      "sourceText": "S1 PDF 34–35",
+      "implementation": "`src/engine/cna/repair.ts`: pure rules leaf with source-attributed helpers and loud missing-chart failures",
+      "tests": "`test/mechanics/repair.test.ts`",
+      "statusText": "Implemented as a pure rules leaf module (no `module.ts` action wiring yet); docs/rules-coverage.md and docs/mechanics-progress.md updates remain outstanding from legacy issue #151"
+    }
+  },
+  "broadDataIssueSections": {
+    "173": [4, 19],
+    "174": [4, 5, 6, 8, 9, 10, 19, 56, 64],
+    "175": [4],
+    "176": [8, 15]
+  },
+  "phaseIssueMap": {
+    "35": "movement",
+    "36": "movement",
+    "37": "movement",
+    "50": "movement",
+    "51": "movement",
+    "53": "reorganization",
+    "54": "reorganization",
+    "55": "reorganization",
+    "56": "reorganization",
+    "61": "position-determination",
+    "62": "barrage",
+    "63": "retreat-before-assault",
+    "64": "anti-armor",
+    "65": "close-assault",
+    "66": "close-assault",
+    "72": "movement-combat",
+    "73": "movement",
+    "74": "combat",
+    "189": "reorganization",
+    "192": "commonwealth-rail-movement"
+  },
+  "implementedPhaseNodeIds": [
+    "initiative-determination",
+    "initiative-declaration",
+    "weather-determination",
+    "end-of-game-turn"
+  ],
+  "packages": [
+    {
+      "id": "CLI-ACTION-SCHEMA",
+      "kind": "project-component",
+      "title": "Define the CLI action and query schema for implemented CNA actions",
+      "track": "cli",
+      "status": "ready",
+      "sourceRefs": [
+        { "sourceId": "docs", "pdfPage": null, "reference": "docs/architecture.md and docs/NEXT-SESSION-PROMPT.md section 4: engine/CLI/persistence/AI separation and shared legal-action contract" }
+      ],
+      "acceptance": [
+        "Inventory the currently implemented CNA legal-action generators and referee/player views; mark every unimplemented action as awaiting mechanics rather than inventing it.",
+        "Define serializable CLI command/query envelopes, stable action IDs, active-player and pending-decision representation, deterministic output, and versioned error handling.",
+        "Add positive, negative, boundary, and replay tests using explicitly synthetic fixtures.",
+        "Update docs/architecture.md and the structured baseline, then run the full verification suite."
+      ],
+      "dependsOn": [],
+      "details": { "component": "cli" }
+    },
+    {
+      "id": "AI-POLICY-MATRIX",
+      "kind": "project-component",
+      "title": "Write the canonical AI policy matrix for implemented CNA decisions",
+      "track": "ai",
+      "status": "ready",
+      "sourceRefs": [
+        { "sourceId": "docs", "pdfPage": null, "reference": "docs/architecture.md and docs/balance-reporting.md: canonical policy, unfinished reporting, and policy-limitation requirements" }
+      ],
+      "acceptance": [
+        "Enumerate every decision exposed by currently implemented legal-action generators and assign a canonical policy ID, deterministic choice rule, and limitation note.",
+        "Mark decisions whose mechanics are not implemented as awaiting mechanics; do not substitute generic random policy for canonical CNA policy.",
+        "Add seeded policy tests and report pass loops, invalid actions, and avoided systems as limitations rather than balance evidence.",
+        "Update docs/balance-reporting.md and the structured baseline, then run the full verification suite."
+      ],
+      "dependsOn": ["CLI-ACTION-SCHEMA"],
+      "details": { "component": "ai" }
+    },
+    {
+      "id": "SETUP-OA-LINKING",
+      "kind": "project-component",
+      "title": "Link existing OA, deployment, formation-chart, and counter records",
+      "track": "data",
+      "status": "ready",
+      "sourceRefs": [
+        { "sourceId": "docs", "pdfPage": null, "reference": "docs/rules-coverage.md sections 4.0, 19.0, and 60.0; existing initial-deployment, Italian OA, formation-chart, and counter-characteristics records" }
+      ],
+      "acceptance": [
+        "Map each existing initial-deployment group and OA row to its source-supported formation-chart row and counter-characteristics record; leave unresolved mappings loud and explicitly listed.",
+        "Add referential-integrity and official-example tests without inventing identifiers, quantities, or parent formation relationships.",
+        "Record every unresolved mapping as a new structured baseline package with its source page and required evidence.",
+        "Update the structured baseline and applicable coverage docs, then run the full verification suite."
+      ],
+      "dependsOn": [],
+      "details": { "component": "official-setup" }
+    },
+    {
+      "id": "REPLAY-CANONICAL-GOLDEN-PATH",
+      "kind": "project-component",
+      "title": "Extend checkpoint and replay verification to a source-linked CNA golden path",
+      "track": "mechanics",
+      "status": "blocked",
+      "sourceRefs": [
+        { "sourceId": "docs", "pdfPage": null, "reference": "docs/rules-coverage.md save/load replay row and validation gates; docs/NEXT-SESSION-PROMPT.md section 4" }
+      ],
+      "acceptance": [
+        "Define a golden path using only implemented canonical mechanics and label every synthetic fixture or shortcut explicitly.",
+        "Verify versioned checkpoint/load, seeded RNG restoration, append-only events, and divergence detection across the complete path.",
+        "Record uncovered mechanics as baseline blockers; do not present the path as full-campaign validation.",
+        "Update the structured baseline with the evidence and exact remaining blockers."
+      ],
+      "dependsOn": ["CLI-ACTION-SCHEMA"],
+      "details": { "component": "replay" }
+    }
+  ]
+}

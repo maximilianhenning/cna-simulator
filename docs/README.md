@@ -16,8 +16,18 @@ in `maximilianhenning/cna-simulator-orchestrator`.
 | Doc | Purpose | Owner |
 |-----|---------|-------|
 | [`AUTOMATION.md`](AUTOMATION.md) | Coordination contract: roles, task board, labels, merge authority, engineering rules | Shared |
+| [`scope-baseline.md`](scope-baseline.md) | Generated human report for the authoritative project scope | Scope |
+| [`scope-baseline.json`](scope-baseline.json) | Structured packages, dependencies, sources, status, and completion evidence | Scope |
+| [`scope-overrides.json`](scope-overrides.json) | Curated mappings and evidence-backed package overrides | Scope |
 | [`automation/ownership.json`](automation/ownership.json) | Machine-readable file ownership map | Shared |
 | [`automation/roles.md`](automation/roles.md) | Legacy manual-worker role prompts (superseded by the orchestrator) | Shared |
+
+The baseline covers all 65 rule sections, eight validation gates, maps, OA/setup,
+CLI, AI, replay, and full-campaign validation. Detail is evidence-backed rather
+than invented: unsupported future work remains `awaiting-source` or
+`awaiting-decomposition`. The JSON and its tracked inputs are authoritative; the
+Markdown report is generated and must not be hand-edited. Run `npm run scope:build`
+after structured data changes and `npm run scope:validate` to verify both outputs.
 
 ## Progress and resume state
 
@@ -58,4 +68,7 @@ in `maximilianhenning/cna-simulator-orchestrator`.
 | Path | Purpose |
 |------|---------|
 | [`automation/ownership.json`](automation/ownership.json) | File ownership by track |
+| [`scope-baseline.json`](scope-baseline.json) | Authoritative structured scope packages and evidence |
+| [`scope-overrides.json`](scope-overrides.json) | Curated scope mappings and package overrides |
+| [`scope-legacy-issues.json`](scope-legacy-issues.json) | Public issue snapshot used for deterministic legacy reconciliation |
 | [`automation/progress-log.md`](automation/progress-log.md) | Coordinator/setup log entries only |

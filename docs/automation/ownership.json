@@ -11,6 +11,9 @@
     "docs/automation/roles.md",
     "docs/rules-coverage.md",
     "docs/source-issues.md",
+    "docs/scope-overrides.json",
+    "docs/scope-baseline.json",
+    "docs/scope-baseline.md",
     "package.json",
     "tsconfig.json"
   ],
@@ -124,6 +127,17 @@
     "docs/balance-reporting.md",
     "docs/mechanics-progress.md",
     "docs/automation/progress-log-mechanics.md"
+  ],
+  "scope": [
+    "docs/scope-overrides.json",
+    "docs/scope-legacy-issues.json",
+    "docs/scope-baseline.json",
+    "docs/scope-baseline.md",
+    "scripts/build-scope-baseline.mjs",
+    "scripts/scope-baseline.mjs",
+    "scripts/scope-baseline.test.mjs",
+    "scripts/validate-scope-baseline.mjs",
+    "docs/automation/progress-log.md"
   ],
   "ai": [
     "src/ai/",

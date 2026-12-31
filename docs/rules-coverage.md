@@ -4,6 +4,8 @@
 
 **The simulator is incomplete and the official campaign is not yet playable.** Deterministic engine primitives, synthetic-tested checkpoints/replay, generic autonomous/batch infrastructure, and isolated canonical data/helpers exist. The official setup, complete campaign mechanics, canonical CNA AI policies, and full-game validation have not been implemented. Source decisions and any remaining blockers are tracked in [source-issues.md](source-issues.md). The generic `src/ai/*` runner and reports are tested only with synthetic modules and are not canonical rules coverage or balance evidence.
 
+The [structured scope baseline](scope-baseline.json) and [generated scope report](scope-baseline.md) are the authoritative package ledger for all 65 sections and eight validation gates. This coverage matrix remains the case-level evidence input; it is not a substitute for structured decomposition. Update the baseline inputs and run `npm run scope:build` and `npm run scope:validate` whenever scope or completion evidence changes.
+
 Current canonical fragments, none of which constitutes a playable scenario:
 
 - `src/scenario/convoys.ts`: S1 Cases 56.4–56.5 data and capacity calculation; tests in `test/campaign-rules.test.ts`.

@@ -2,7 +2,12 @@
 
 Last updated: 2026-12-31 (base commit `9f120b6`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2; issue #16, Map C columns 47–49 Tobruk coast batch, 20 reads; issue #17, Map C columns 50–52 Tobruk coast batch, 20 reads; issue #18, Map E clear/desert candidate batch 1, 20 reads; issue #19, Map E clear/desert candidate batch 2, 20 reads; issue #21, Map E rough/salt-marsh/coast candidate batch 2, 20 reads; issue #225, Map E rare-class + low-confidence batch, 20 reads). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
-`docs/map-coordinate-system.md`, and `docs/progress.md`. Update it at every commit.
+`docs/map-coordinate-system.md`, and `docs/scope-baseline.md`. Update it at every commit.
+
+The [structured scope baseline](scope-baseline.json) is the authoritative work-package
+ledger. Map inventory changes must update the structured inputs and regenerate the
+baseline with `npm run scope:build`, then pass `npm run scope:validate`; do not edit
+the generated Markdown report directly.
 
 ## Vision budget protocol
 

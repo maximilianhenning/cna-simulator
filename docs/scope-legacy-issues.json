@@ -1,0 +1,578 @@
+{
+  "schema": "cna-scope-legacy-issues-v1",
+  "fetchedAt": "2026-12-31T18:47:21.292Z",
+  "openPrIssueNumbers": [
+    35,
+    53,
+    154
+  ],
+  "issues": [
+    {
+      "number": 192,
+      "title": "M3 8.7: wire rail movement into movement cycle (follow-up)",
+      "body": "## Scope\n**Wire rail movement into the movement cycle / game engine** for case 8.7. This is the follow-up to the rail movement rules module — build on that module, do not re-implement it.\n\n## Source\nS1 PDF 14–16; the rail movement module from the prior task; existing movement-cycle interfaces.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and `docs/mechanics-progress.md` before editing.\n- Integrate the rail movement module with the movement cycle using the shared legal-action generator and validator.\n- Add integration tests covering rail movement within a full movement cycle, including official examples as golden test vectors.\n- Stay within mechanics ownership. Record any required data handoff in the PR body.\n- Update `docs/rules-coverage.md`, `docs/mechanics-progress.md`, and append `docs/automation/progress-log-mechanics.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n\n## Dependencies\ndepends-on: #33\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/33"
+      ],
+      "updatedAt": "2026-12-30T08:10:19Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/192"
+    },
+    {
+      "number": 191,
+      "title": "Counters 4.46c: transcribe German characteristics engineer/recon rows and key (follow-up)",
+      "body": "## Scope\nTranscribe the German **engineer/reconnaissance rows plus the chart key/notes** on chart 4.46c. This is the follow-up to the artillery–anti-tank task — do not re-transcribe earlier rows.\n\n## Source\nPrimary S1 PDF 171 lower bounded region; duplicate S6.6 PDF 28 and S6.5 PDF 26, chart 4.46c.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4 before editing.\n- Visually transcribe only the engineer/reconnaissance rows and chart key/notes. Record the case/chart identifier and PDF page for every entry.\n- Cross-check the listed duplicate printings where available. Escalate ambiguities with `needs-human`; do not guess.\n- Add records to `src/scenario/charts/unit-characteristics-german.ts` and update `test/charts/unit-characteristics-german.test.ts` (same files as the prior task — hence the dependency).\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Update applicable coverage/progress documentation and append one entry to `docs/automation/progress-log-data.md`.\n\n## Dependencies\ndepends-on: #43\n",
+      "labels": [
+        "track/data",
+        "status/ready",
+        "priority/normal",
+        "depends/43"
+      ],
+      "updatedAt": "2026-12-30T08:10:10Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/191"
+    },
+    {
+      "number": 190,
+      "title": "Counters 4.46a: transcribe Commonwealth characteristics rows mm–uu and key (follow-up)",
+      "body": "## Scope\nTranscribe Commonwealth unit-characteristics rows **mm through uu plus the chart key/notes** from chart 4.46a (second half of the continuation). This is the follow-up to the cc–ll task — do not re-transcribe earlier rows.\n\n## Source\nPrimary S1 PDF 168; duplicate S6.5 PDF 23, chart 4.46a continuation.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4 before editing.\n- Visually transcribe only rows mm–uu and the chart key/notes. Record the case/chart identifier and PDF page for every row.\n- Cross-check the listed duplicate printing where available. Escalate ambiguities with `needs-human`; do not guess.\n- Add records to `src/scenario/charts/unit-characteristics-commonwealth.ts` and update `test/charts/unit-characteristics-commonwealth.test.ts` (same files as the cc–ll task — hence the dependency).\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Update applicable coverage/progress documentation and append one entry to `docs/automation/progress-log-data.md`.\n\n## Dependencies\ndepends-on: #39\n",
+      "labels": [
+        "track/data",
+        "status/ready",
+        "priority/normal",
+        "depends/39"
+      ],
+      "updatedAt": "2026-12-30T08:09:59Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/190"
+    },
+    {
+      "number": 189,
+      "title": "Data 19.33: transcribe German formation chart legend, exceptions, and symbols (follow-up)",
+      "body": "## Scope\nTranscribe the German formation chart **legend, named-formation exceptions, and composition symbols** on chart 19.33. This is the follow-up to the formation-rows task — do not re-transcribe the rows.\n\n## Source\n- Primary: S6.6 PDF 32, chart 19.33.\n- Verified duplicate: S1 PDF 175.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4 before editing.\n- Visually transcribe only the legend, exceptions, and symbols from the listed page. Record the case/chart identifier and PDF page for every entry.\n- Cross-check the listed duplicate printing where available. Escalate ambiguities with `needs-human`; do not guess.\n- Add records to `src/scenario/charts/formation-organization-german.ts` and update `test/charts/formation-organization-german.test.ts` (same files as the rows task — hence the dependency).\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Update applicable coverage/progress documentation and append one entry to `docs/automation/progress-log-data.md`.\n\n## Dependencies\ndepends-on: #6\n",
+      "labels": [
+        "track/data",
+        "status/ready",
+        "priority/normal",
+        "depends/6"
+      ],
+      "updatedAt": "2026-12-30T08:09:51Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/189"
+    },
+    {
+      "number": 188,
+      "title": "Map C: base terrain visual verification (731 missing)",
+      "body": "## Scope\nVisually verify base terrain for Map C. Currently 1,208 recorded (417 visual), 731 missing.\n\n## Source\n- Pre-rendered pages in `docs/sources/pages/`: `page-190.jpg` (Map C), `page-188.jpg` (TERRAIN KEY)\n- File: `src/scenario/map-terrain/section-c.ts`\n\n## Method (follow the proven workflow from docs/progress.md)\n1. **Source setup**: Pre-rendered pages are in `docs/sources/pages/`. Copy to `.cache/sources/` if needed. If a page is missing, download S1 PDF and render at 150 DPI.\n2. **Generate classifier candidates**: Run `python3 scripts/hash-hex-tiles.py --section C --classify-all` to produce ranked candidates. Prioritize rare classes (rough, salt-marsh, coast) and low-confidence predictions.\n3. **Verify with contextual crops**: For each candidate, crop ±160px around the hex at 3× upscale. Compare directly against the printed TERRAIN KEY. Do not rely on contact sheets alone — edge contamination causes false positives.\n4. **Record with source attribution**: Add records to `src/scenario/map-terrain/section-c.ts` with `verification: 'visual-tile'`, the source PDF page, and notes describing the visual evidence.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md`, `docs/progress.md`, and `docs/map-coordinate-system.md`\n- [ ] Visually verify up to 20 hexes using high-zoom contextual crops (±160px, 3× upscale)\n- [ ] Prioritize rare classes and classifier-uncertain predictions over bulk clear/sea\n- [ ] Record in `src/scenario/map-terrain/section-c.ts` with `verification: 'visual-tile'`\n- [ ] Update count assertions in `test/map-terrain/section-c.test.ts`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n- [ ] Update `docs/progress.md` with the batch results\n\n## File ownership\n- Only edit: `src/scenario/map-terrain/section-c.ts`, `test/map-terrain/section-c.test.ts`, `docs/progress.md`\n\n---\n*Auto-filed by cna-issuer on 2026-12-30 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/map-section-c",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-30T06:00:09Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/188"
+    },
+    {
+      "number": 176,
+      "title": "Data: transcribe combat crts charts",
+      "body": "## Scope\nTranscribe combat crts from source PDFs.\nAreas: Chart 15.79 Close Assault CRT defender-loss half (case-level), 8.25 repeated combat without movement\n\n## Method\n1. Pre-rendered chart pages (S1 PDF 96-111) are in `.cache/sources/`. Render additional pages as needed.\n2. Read charts at 150 DPI minimum. Cross-reference duplicate printings (S1 vs S6.x).\n3. Record values EXACTLY as printed, including footnote markers.\n4. Add records to the appropriate file in `src/scenario/` or `src/scenario/charts/`.\n5. Update count assertions in matching test files.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/rules-coverage.md`\n- [ ] Transcribe all charts in scope with source attribution (PDF page, chart ID)\n- [ ] Update count assertions in test files\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build` — all must pass\n- [ ] Update `docs/rules-coverage.md`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "track/data",
+        "status/ready",
+        "priority/normal",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:32Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/176"
+    },
+    {
+      "number": 175,
+      "title": "Data: transcribe counter charts charts",
+      "body": "## Scope\nTranscribe counter charts from source PDFs.\nAreas: Chart 4.46a Commonwealth Unit Characteristics (case-level)\n\n## Method\n1. Pre-rendered chart pages (S1 PDF 96-111) are in `.cache/sources/`. Render additional pages as needed.\n2. Read charts at 150 DPI minimum. Cross-reference duplicate printings (S1 vs S6.x).\n3. Record values EXACTLY as printed, including footnote markers.\n4. Add records to the appropriate file in `src/scenario/` or `src/scenario/charts/`.\n5. Update count assertions in matching test files.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/rules-coverage.md`\n- [ ] Transcribe all charts in scope with source attribution (PDF page, chart ID)\n- [ ] Update count assertions in test files\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build` — all must pass\n- [ ] Update `docs/rules-coverage.md`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "track/data",
+        "status/ready",
+        "priority/normal",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:31Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/175"
+    },
+    {
+      "number": 174,
+      "title": "Data: transcribe general charts",
+      "body": "## Scope\nTranscribe general from source PDFs.\nAreas: 4.x Map sections and hex numbering (case-level), Map C layered transcription pilot (case-level), 5.0 Land sequence of play, 6.0 Capability points and cohesion, 8.0 Land movement, 9.0 Stacking, 10.0 Zones of control, 19.5 Maximum Attachment Chart, 56.0 Axis naval convoys, Case / chart, CNA state model + setup blockers, 64.2 game-turn advance + campaign end, 8.11/8.13/8.14/8.17 movement actions + 9.14/9.31 stacking + 10.x ZOC in movement, 8.61/8.62/8.65 segment Contact breaking off, 8.63/8.66 Engaged state and breaking off\n\n## Method\n1. Pre-rendered chart pages (S1 PDF 96-111) are in `.cache/sources/`. Render additional pages as needed.\n2. Read charts at 150 DPI minimum. Cross-reference duplicate printings (S1 vs S6.x).\n3. Record values EXACTLY as printed, including footnote markers.\n4. Add records to the appropriate file in `src/scenario/` or `src/scenario/charts/`.\n5. Update count assertions in matching test files.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/rules-coverage.md`\n- [ ] Transcribe all charts in scope with source attribution (PDF page, chart ID)\n- [ ] Update count assertions in test files\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build` — all must pass\n- [ ] Update `docs/rules-coverage.md`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "track/data",
+        "status/ready",
+        "priority/normal",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:30Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/174"
+    },
+    {
+      "number": 173,
+      "title": "Data: transcribe oa charts charts",
+      "body": "## Scope\nTranscribe oa charts from source PDFs.\nAreas: 4.0 Game equipment and OA system, 19.0 Organization and reorganization, Chart 19.31 Commonwealth Formation Organization Chart, left legend column (case-level)\n\n## Method\n1. Pre-rendered chart pages (S1 PDF 96-111) are in `.cache/sources/`. Render additional pages as needed.\n2. Read charts at 150 DPI minimum. Cross-reference duplicate printings (S1 vs S6.x).\n3. Record values EXACTLY as printed, including footnote markers.\n4. Add records to the appropriate file in `src/scenario/` or `src/scenario/charts/`.\n5. Update count assertions in matching test files.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/rules-coverage.md`\n- [ ] Transcribe all charts in scope with source attribution (PDF page, chart ID)\n- [ ] Update count assertions in test files\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build` — all must pass\n- [ ] Update `docs/rules-coverage.md`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "track/data",
+        "status/ready",
+        "priority/normal",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:30Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/173"
+    },
+    {
+      "number": 172,
+      "title": "Implement 57.0 Commonwealth supply base",
+      "body": "## Scope\nImplement 57.0 Commonwealth supply base per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:29Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/172"
+    },
+    {
+      "number": 171,
+      "title": "Implement 55.0 Ports and supply",
+      "body": "## Scope\nImplement 55.0 Ports and supply per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:28Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/171"
+    },
+    {
+      "number": 170,
+      "title": "Implement 53.0 Trucks and transport",
+      "body": "## Scope\nImplement 53.0 Trucks and transport per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:27Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/170"
+    },
+    {
+      "number": 169,
+      "title": "Implement 52.0 Water",
+      "body": "## Scope\nImplement 52.0 Water per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:27Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/169"
+    },
+    {
+      "number": 168,
+      "title": "Implement 51.0 Stores",
+      "body": "## Scope\nImplement 51.0 Stores per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:26Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/168"
+    },
+    {
+      "number": 167,
+      "title": "Implement 50.0 Ammunition",
+      "body": "## Scope\nImplement 50.0 Ammunition per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:25Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/167"
+    },
+    {
+      "number": 166,
+      "title": "Implement 49.0 Fuel",
+      "body": "## Scope\nImplement 49.0 Fuel per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:25Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/166"
+    },
+    {
+      "number": 165,
+      "title": "Implement 46.0 Anti-aircraft fire",
+      "body": "## Scope\nImplement 46.0 Anti-aircraft fire per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:24Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/165"
+    },
+    {
+      "number": 164,
+      "title": "Implement 45.0 Air-to-air combat",
+      "body": "## Scope\nImplement 45.0 Air-to-air combat per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:23Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/164"
+    },
+    {
+      "number": 163,
+      "title": "Implement 44.0 Malta",
+      "body": "## Scope\nImplement 44.0 Malta per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:22Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/163"
+    },
+    {
+      "number": 162,
+      "title": "Implement 43.0 Axis Italian/Aegean air bases",
+      "body": "## Scope\nImplement 43.0 Axis Italian/Aegean air bases per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:22Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/162"
+    },
+    {
+      "number": 161,
+      "title": "Implement 41.0 Bombing missions",
+      "body": "## Scope\nImplement 41.0 Bombing missions per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:21Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/161"
+    },
+    {
+      "number": 160,
+      "title": "Implement 40.0 Fighter combat",
+      "body": "## Scope\nImplement 40.0 Fighter combat per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:21Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/160"
+    },
+    {
+      "number": 159,
+      "title": "Implement 39.0 Missions",
+      "body": "## Scope\nImplement 39.0 Missions per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:20Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/159"
+    },
+    {
+      "number": 158,
+      "title": "Implement 38.0 Aircraft maintenance",
+      "body": "## Scope\nImplement 38.0 Aircraft maintenance per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-29T06:00:19Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/158"
+    },
+    {
+      "number": 154,
+      "title": "Implement 30.0 Commonwealth Mediterranean fleet",
+      "body": "## Scope\nImplement 30.0 Commonwealth Mediterranean fleet per the rules coverage matrix.\n\n## Acceptance criteria\n- [ ] Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4\n- [ ] Implement with source attribution and tests\n- [ ] Update `docs/rules-coverage.md` and `docs/mechanics-progress.md`\n- [ ] Run `npm test`, `npm run typecheck`, `npm run build`\n\n---\n*Auto-filed by cna-decompose on 2026-12-29 06:00 UTC*\n",
+      "labels": [
+        "status/ready",
+        "needs-human",
+        "priority/normal",
+        "track/mechanics",
+        "auto-decomposed"
+      ],
+      "updatedAt": "2026-12-31T18:30:41Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/154"
+    },
+    {
+      "number": 74,
+      "title": "M4 8.25: enforce Ammunition and CP for repeated combat",
+      "body": "## Summary\n- Implement the combat-resource requirements of S1 8.25 split from #30.\n\n## Details\n- When combat mechanics exist, allow repeated attacks against the same enemy without movement only while the player chooses to continue and each attack has the required Ammunition and CP; generate and validate every attack through the shared action path with deterministic expenditure/events.\n- Add source-linked positive, negative, boundary, and synthetic tests and case-level coverage. Do not invent ammunition values or placeholder combat mechanics.\n- Source: S1 PDF 14 case 8.25 and sections 11–15.\n- Depends on the M4 combat chain ending at #66. PR #69 covers only the existing sequence encoding and intentionally has no closing keyword for the original broad scope.\n\n## Dependencies\ndepends-on: #66\n",
+      "labels": [
+        "status/blocked",
+        "priority/normal",
+        "track/mechanics",
+        "depends/66"
+      ],
+      "updatedAt": "2026-12-27T13:59:12Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/74"
+    },
+    {
+      "number": 73,
+      "title": "M4 8.24: implement Engaged break-off state and 4 CP cost",
+      "body": "## Summary\n- Implement the S1 8.24 Engaged variant split from #30.\n\n## Details\n- Preserve when a position was brought about by an Engaged Assault CRT result and charge 4 CP to break off, including when no enemy ZOC is currently present, through the shared legal-action generator and validator.\n- Integrate with the Contact/Engaged state from #31 and the Assault CRT results from #66; add source-linked positive, negative, boundary, and synthetic tests and case-level coverage.\n- Source: S1 PDF 14 case 8.24, PDF 15–16 cases 8.63/8.66, and section 15.\n- Depends on #31 and #66. PR #69 implements only the phase-start Contact variant and intentionally has no closing keyword for the original broad scope.\n\n## Dependencies\ndepends-on: #31\ndepends-on: #66\n",
+      "labels": [
+        "status/blocked",
+        "priority/normal",
+        "track/mechanics",
+        "depends/31",
+        "depends/66"
+      ],
+      "updatedAt": "2026-12-27T13:59:10Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/73"
+    },
+    {
+      "number": 72,
+      "title": "M3 8.22: wire the player movement-cycle continuation decision",
+      "body": "## Summary\n- Complete the player-facing S1 8.22 continue/end decision that was split from #30 during review.\n\n## Details\n- At the canonical Movement/Combat Phase decision point after the Reserve Release Segment, generate serializable continue/end actions through the shared legal-action generator and validator and supply `cycleContinue` to the phase graph.\n- Add positive, negative, boundary, and synthetic-fixture coverage plus case-level rules coverage; do not bypass blocked segments or invent a reduced-scenario decision point.\n- Source: S1 PDF 14 case 8.22 and the existing movement-combat sequence graph.\n- Blocked on section 18 reserve-release, section 21 breakdown, and sections 11–15 combat mechanics. The existing combat chain ends at #66; reserve-release and breakdown still need coordinated task policies.\n- Splits from #30; PR #69 intentionally has no closing keyword for the original broad scope.\n\n## Dependencies\ndepends-on: #30\ndepends-on: #66\n",
+      "labels": [
+        "status/blocked",
+        "priority/normal",
+        "track/mechanics",
+        "depends/30",
+        "depends/66"
+      ],
+      "updatedAt": "2026-12-27T13:59:07Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/72"
+    },
+    {
+      "number": 66,
+      "title": "M4 section 15: implement close-assault resolution and surrender",
+      "body": "## Scope\nImplement 15.79 attacker/defender resolution, casualties, prisoners, retreat/engagement outcomes, losses, and surrender for section 15 only.\n\n## Source\nS1 PDF 22–26 and PDF 99; completed close-assault CRT and preceding section 15 task.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n\n## Dependencies\ndepends-on: #65\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/65"
+      ],
+      "updatedAt": "2026-12-26T21:06:31Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/66"
+    },
+    {
+      "number": 65,
+      "title": "M4 section 15: implement close-assault assignment and probes",
+      "body": "## Scope\nImplement section 15 participation, assignment, terrain/combined-arms/morale/organization modifiers, and probes only; leave final CRT resolution to the next task.\n\n## Source\nS1 PDF 22–26; preceding combat tasks and completed chart data.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n\n## Dependencies\ndepends-on: #64\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/64"
+      ],
+      "updatedAt": "2026-12-26T21:06:28Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/65"
+    },
+    {
+      "number": 64,
+      "title": "M4 section 14: implement anti-armor combat",
+      "body": "## Scope\nImplement section 14 participation, restrictions, terrain effects, damage, captured equipment, and 14.6 resolution only.\n\n## Source\nS1 PDF 21–22; completed 14.6 CRT and preceding combat tasks.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n\n## Dependencies\ndepends-on: #63\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/63"
+      ],
+      "updatedAt": "2026-12-26T21:06:25Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/64"
+    },
+    {
+      "number": 63,
+      "title": "M4 section 13: implement retreat before assault",
+      "body": "## Scope\nImplement section 13 eligibility, movement, and effects for retreat before assault only.\n\n## Source\nS1 PDF 21; preceding barrage/combat tasks.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n\n## Dependencies\ndepends-on: #62\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/62"
+      ],
+      "updatedAt": "2026-12-26T21:06:23Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/63"
+    },
+    {
+      "number": 62,
+      "title": "M4 section 12: implement barrage plotting and resolution",
+      "body": "## Scope\nImplement section 12 artillery positions, target selection, terrain restrictions, plotting, and 12.6 resolution only.\n\n## Source\nS1 PDF 19–21; completed 12.6 CRT and section 11 task.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n\n## Dependencies\ndepends-on: #61\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/61"
+      ],
+      "updatedAt": "2026-12-26T21:06:20Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/62"
+    },
+    {
+      "number": 61,
+      "title": "M4 section 11: implement combat strength calculations",
+      "body": "## Scope\nImplement section 11 combat characteristics, CP expenditures, and combat-strength calculations only, using the completed counter and CRT data.\n\n## Source\nS1 PDF 18–19; S6.1 section 11; completed counter/CRT tasks.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n\n## Dependencies\ndepends-on: #32\ndepends-on: #51\ndepends-on: #60\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/32",
+        "depends/51",
+        "depends/60"
+      ],
+      "updatedAt": "2026-12-26T21:06:17Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/61"
+    },
+    {
+      "number": 56,
+      "title": "Organization 19.68/20.4: implement absorb-replacements",
+      "body": "## Scope\nImplement replacement absorption under 19.68 and 20.4 using the completed data tasks, including reorganization timing, same-hex assignment, CP/DP, cohesion/state inheritance, limits, and tests.\n\n## Source\nS1 PDF 30–32 and completed replacement/formation data tasks.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n\n## Dependencies\ndepends-on: #55\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/55"
+      ],
+      "updatedAt": "2026-12-26T21:06:02Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/56"
+    },
+    {
+      "number": 55,
+      "title": "Data 20.4: transcribe replacement context from S1 PDF 32",
+      "body": "## Scope\nTranscribe only the replacement-planning/context cases needed to evaluate 20.4 and 19.68 from PDF 32 (20.6–20.77 as applicable); do not transcribe withdrawals or section 21.\n\n## Source\nPrimary S1 PDF 32; duplicate S6.1 PDF 32.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4 before editing.\n- Visually transcribe only the named chart rows from the listed page or bounded page region. OCR is untrusted until checked against the page image; record the case/chart identifier and PDF page for every row.\n- Cross-check the listed duplicate printing where available. Escalate ambiguities with `needs-human`; do not guess or silently resolve them.\n- Add source-linked data modules and tests only in the data track’s ownership, suggesting `src/scenario/charts/replacement-rules.ts` and `test/charts/replacement-rules.test.ts`. Do not edit mechanics integration files or `src/index.ts`; record any export/integration handoff in the PR body.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Update applicable coverage/progress documentation and append one entry to `docs/automation/progress-log.md`.\n- Stop at this task’s boundary; do not continue into neighboring charts, pages, or batches.\n\n## Dependencies\ndepends-on: #54\n",
+      "labels": [
+        "track/data",
+        "status/ready",
+        "priority/normal",
+        "depends/54"
+      ],
+      "updatedAt": "2026-12-26T21:05:59Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/55"
+    },
+    {
+      "number": 54,
+      "title": "Data 20.4: transcribe replacement-use rules from S1 PDF 31",
+      "body": "## Scope\nTranscribe case 20.4 and subcases 20.41–20.49 from PDF 31 only, including replacement assignment, training, movement, and absorption prerequisites; do not transcribe section 20.5.\n\n## Source\nPrimary S1 PDF 31; verified duplicate S6.1 PDF 31.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md` and `docs/NEXT-SESSION-PROMPT.md` section 4 before editing.\n- Visually transcribe only the named chart rows from the listed page or bounded page region. OCR is untrusted until checked against the page image; record the case/chart identifier and PDF page for every row.\n- Cross-check the listed duplicate printing where available. Escalate ambiguities with `needs-human`; do not guess or silently resolve them.\n- Add source-linked data modules and tests only in the data track’s ownership, suggesting `src/scenario/charts/replacement-rules.ts` and `test/charts/replacement-rules.test.ts`. Do not edit mechanics integration files or `src/index.ts`; record any export/integration handoff in the PR body.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Update applicable coverage/progress documentation and append one entry to `docs/automation/progress-log.md`.\n- Stop at this task’s boundary; do not continue into neighboring charts, pages, or batches.\n\n## Dependencies\ndepends-on: #53\n",
+      "labels": [
+        "track/data",
+        "status/ready",
+        "priority/normal",
+        "depends/53"
+      ],
+      "updatedAt": "2026-12-26T21:05:56Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/54"
+    },
+    {
+      "number": 53,
+      "title": "Organization 19.42: implement unassigned-unit attachment",
+      "body": "## Scope\nImplement attachment of non-assigned units under case 19.42 using the completed 19.5 limits and existing attachment state, including timing, CP, capacity, and tests.\n\n## Source\nS1 PDF 29–30, completed 19.5 data, and the preceding assignment task.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n\n## Dependencies\ndepends-on: #52\n",
+      "labels": [
+        "status/ready",
+        "needs-human",
+        "priority/normal",
+        "track/mechanics",
+        "depends/52"
+      ],
+      "updatedAt": "2026-12-31T15:00:37Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/53"
+    },
+    {
+      "number": 51,
+      "title": "M3: integrate counter characteristics into ZOC checks",
+      "body": "## Scope\nWire the transcribed characteristics into ZOC thresholds and negation, especially 10.15 and 10.26, while preserving existing mover-exclusion behavior and adding boundary tests.\n\n## Source\nCompleted counter-chart tasks and S1 PDF 17–18.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n- Do not expand into combat-only ZOC rules.\n## Dependencies\ndepends-on: #50\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/50"
+      ],
+      "updatedAt": "2026-12-26T21:05:48Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/51"
+    },
+    {
+      "number": 50,
+      "title": "M3: integrate counter characteristics into movement prohibitions",
+      "body": "## Scope\nWire the transcribed counter/unit characteristics into movement prohibitions 8.32, 8.44, and 8.45 and replace only the corresponding loud missing-data paths with evaluated checks.\n\n## Source\nCompleted counter-chart tasks and S1 PDF 14–18.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n- Do not change ZOC behavior in this task; that is the following issue.\n## Dependencies\ndepends-on: #37\ndepends-on: #49\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/37",
+        "depends/49"
+      ],
+      "updatedAt": "2026-12-26T21:05:45Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/50"
+    },
+    {
+      "number": 37,
+      "title": "M3 29: implement weather movement effects",
+      "body": "## Scope\nImplement the weather effects on land movement assigned to this M3 remainder task, with explicit case-level coverage for each implemented effect.\n\n## Source\nS1 PDF 14–18 and 41–42; existing weather and movement modules.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n- Do not expand into weather effects on supply, construction, breakdown, or aviation.\n## Dependencies\ndepends-on: #36\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/36"
+      ],
+      "updatedAt": "2026-12-26T21:05:07Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/37"
+    },
+    {
+      "number": 36,
+      "title": "M3 8.19: implement Marble Arch movement effects",
+      "body": "## Scope\nImplement the Marble Arch movement effects for case 8.19 only.\n\n## Source\nS1 PDF 14–16; existing map and movement modules.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n\n## Dependencies\ndepends-on: #35\n",
+      "labels": [
+        "status/ready",
+        "priority/normal",
+        "track/mechanics",
+        "depends/35"
+      ],
+      "updatedAt": "2026-12-26T21:05:04Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/36"
+    },
+    {
+      "number": 35,
+      "title": "M3 9.33: implement road-space limits",
+      "body": "## Scope\nImplement road-space stacking/movement limits for case 9.33 only.\n\n## Source\nS1 PDF 16–17; existing stacking and movement modules.\n\n## Acceptance criteria\n- Read `docs/AUTOMATION.md`, `docs/NEXT-SESSION-PROMPT.md` section 4, and the current `docs/mechanics-progress.md` before editing.\n- Implement only the named cases, using the one legal-action generator and validator shared by human and AI, serializable actions, deterministic events/RNG, explicit state, and loud missing-data failures.\n- Add positive, negative, boundary, and golden/official-example tests where applicable; label synthetic fixtures and do not introduce placeholder mechanics or invented values.\n- Stay within mechanics ownership. Do not edit data/chart modules; record any required data handoff in the PR body.\n- Add case-level entries to `docs/rules-coverage.md`, update `docs/mechanics-progress.md`, and append `docs/automation/progress-log.md`.\n- Run `npm test`, `npm run typecheck`, and `npm run build`.\n- Stop at the named cases; do not expand into adjacent mechanics.\n\n## Dependencies\ndepends-on: #34\n",
+      "labels": [
+        "status/in-flight",
+        "needs-human",
+        "priority/normal",
+        "track/mechanics",
+        "depends/34"
+      ],
+      "updatedAt": "2026-12-30T19:17:52Z",
+      "url": "https://github.com/maximilianhenning/cna-simulator/issues/35"
+    }
+  ]
+}

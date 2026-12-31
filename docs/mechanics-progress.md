@@ -1,7 +1,10 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #157 S1 37.0 Flight implemented as pure rules leaf module `src/engine/cna/flight.ts` + `test/mechanics/flight.test.ts`; previously issue #156 S1 35.0 Squadron ground support units implemented as pure rules leaf module `src/engine/cna/sgsu.ts` + `test/mechanics/sgsu.test.ts`; previously issue #155 S1 34.0 Aircraft implemented as pure rules leaf module `src/engine/cna/aircraft.ts` + `test/mechanics/aircraft.test.ts`; previously issue #152 S1 27.0 Desert raiders and commandos implemented as pure rules leaf module `src/engine/cna/desert-raiders.ts` + `test/mechanics/desert-raiders.test.ts`; previously issue #150 S1 20.0 Reinforcements/replacements/withdrawals implemented as rules leaf module `src/engine/cna/reinforcements.ts` + `test/mechanics/reinforcements.test.ts`; previously issue #149 S1 18.0 Reserve status engine-integrated in `src/engine/cna/reserve-status.ts`; previously issue #148 S1 17.0 Morale implemented as rules module + chart [17.4] data in `src/scenario/mechanics/morale.ts`; previously issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
+`docs/progress.md`; do not edit that file. The [structured scope baseline](scope-baseline.json)
+is authoritative for mechanics package boundaries and dependencies; regenerate it
+with `npm run scope:build` and validate with `npm run scope:validate` after scope or
+completion evidence changes. Last updated: 2026-12-31 (issue #157 S1 37.0 Flight implemented as pure rules leaf module `src/engine/cna/flight.ts` + `test/mechanics/flight.test.ts`; previously issue #156 S1 35.0 Squadron ground support units implemented as pure rules leaf module `src/engine/cna/sgsu.ts` + `test/mechanics/sgsu.test.ts`; previously issue #155 S1 34.0 Aircraft implemented as pure rules leaf module `src/engine/cna/aircraft.ts` + `test/mechanics/aircraft.test.ts`; previously issue #152 S1 27.0 Desert raiders and commandos implemented as pure rules leaf module `src/engine/cna/desert-raiders.ts` + `test/mechanics/desert-raiders.test.ts`; previously issue #150 S1 20.0 Reinforcements/replacements/withdrawals implemented as rules leaf module `src/engine/cna/reinforcements.ts` + `test/mechanics/reinforcements.test.ts`; previously issue #149 S1 18.0 Reserve status engine-integrated in `src/engine/cna/reserve-status.ts`; previously issue #148 S1 17.0 Morale implemented as rules module + chart [17.4] data in `src/scenario/mechanics/morale.ts`; previously issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
 8.7 rail movement rules module implemented on top of the #32 reaction
 movement; engine wiring deferred to a follow-up issue; draft PR opened by the
 orchestrator). 2026-12-31 issue #146: S1 11.0 combat system rules module
@@ -33,10 +36,11 @@ After issue #157 (S1 37.0 Flight, S1 PDF 54–55, page 54 rendered in three colu
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
 `status/ready` + `track/mechanics`, claimed by the cna-orchestrator which
 spawns sandboxed workers. Claim the issue (`status/in-flight` label +
-comment) before editing, work on the policy branch, open a draft PR with
-`Closes #<issue>`, then append `docs/automation/progress-log-mechanics.md` with the PR
-URL. Direct pushes to `main` are superseded by this board process; dependency
-chains (`depends/<n>` labels) gate which issues are claimable.
+comment) before editing, work on the policy branch, then append
+`docs/automation/progress-log-mechanics.md` with the PR URL. Scope-marked issues
+use `Refs #<issue>` and move to `status/review` after merge; unmarked legacy issues
+retain `Closes #<issue>`. Direct pushes to `main` are superseded by this board
+process; dependency chains (`depends/<n>` labels) gate which issues are claimable.
 
 ## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (#29) + phase-start Contact (#30) + segment breaking-off/Contact/Engaged state (#31 draft PR #84) + 8.5 reaction movement (#32) + 18.0 reserve status (#149) engine-integrated
 
