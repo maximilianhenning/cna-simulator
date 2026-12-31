@@ -154,6 +154,12 @@ Under the user's standing direction, unclear primary data is first checked again
 - **Evidence:** S1 PDF 100, top-right chart; conflicting zoomed renders recorded during issue #148 (page-image reading was unavailable in the worker session, so no third read could be taken).
 - **Current handling:** `trainingStagesRequiredByChart17_6()` in `src/scenario/mechanics/morale.ts` throws an `Error` citing SI-019 instead of returning invented values. The rest of 17.3 (17.33 no-CP rule, 17.34 +1-per-completed-period capped at designated Basic Morale, 17.35 ≥ ½ TOE presence) is implemented and tested independently of the chart values. Needs a human re-read of S1 PDF 100.
 
+## SI-020 — chart [27.92] (Raid on Rommel Table) absent from the S1 printing — needs-human
+
+- **Issue:** rule 27.63 (S1 PDF 39) cross-refers the two-dice Raid on Rommel roll to a "Raid on Rommel Table", but no chart [27.92] appears anywhere in the S1 printing: the S1 index (PDF 111) lists only charts [27.91] and [27.93] for section 27, and the section-27 pages (S1 PDF 38–40, 98, 103) contain no Rommel raid table.
+- **Evidence:** S1 PDF 39 case 27.63 cross-reference text; S1 PDF 111 index; S1 PDF 98 and S1 PDF 103 (the only section-27 charts present, both visually verified against rendered page images during issue #152).
+- **Current handling:** `rollRommelRaidDice()` in `src/engine/cna/desert-raiders.ts` returns the two rolled dice with `table: 'cna.27.92-untranscribed'` rather than inventing table contents; rule ID `cna.27.92` is pinned in `DESERT_RAIDERS_RULE_IDS` with the gap documented. Needs a human ruling — or a source printing that actually contains chart [27.92] — before the Raid on Rommel result can be resolved.
+
 ## Sequence printing resolutions
 
 These are not independent rule changes:
