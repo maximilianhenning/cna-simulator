@@ -39,6 +39,7 @@ export interface CNAState extends EngineState {
   railMovement?: CNARailMovementState;
   truckMovement?: CNATruckMovementState;
   retreatBeforeAssault?: CNARetreatBeforeAssaultState | undefined;
+  repair?: CNARepairState | undefined;
   units: Readonly<Record<string, CNAUnitState>>;
   formations: Readonly<Record<string, CNAFormationState>>;
   /** Serializable map datum; null = canonical map data missing (M3 mechanics fail loudly). */
@@ -117,6 +118,95 @@ export interface CNAReactionTrigger {
  */
 export interface CNAReactionState {
   pending: readonly CNAReactionTrigger[];
+}
+
+/**
+ * S1 22.0 Repair (S1 PDF 34–35): vehicle classes for broken-down/destroyed
+ * vehicle markers. Truck classes split Light/Medium/Heavy per the 22.23 field
+ * repair results (S1 PDF 34); armored cars and recce units share the 22.24
+ * die; tanks, guns and SP artillery are repaired by type (22.25/22.33).
+ */
+export const CNA_REPAIR_VEHICLE_CLASSES = [
+  'truck-light',
+  'truck-medium',
+  'truck-heavy',
+  'armored-car',
+  'recce',
+  'tank',
+  'gun',
+  'sp-artillery',
+] as const;
+
+export type CNARepairVehicleClass = (typeof CNA_REPAIR_VEHICLE_CLASSES)[number];
+
+/**
+ * S1 22.14 (S1 PDF 34): the Commonwealth repairs all vehicles together; the
+ * Axis must repair German vehicles separately from Italian, and captured
+ * vehicles separately.
+ */
+export const CNA_REPAIR_VEHICLE_NATIONALITIES = ['commonwealth', 'german', 'italian', 'captured'] as const;
+
+export type CNARepairVehicleNationality = (typeof CNA_REPAIR_VEHICLE_NATIONALITIES)[number];
+
+/**
+ * S1 22.0 (S1 PDF 34): a Broken Down Vehicle / Destroyed Tank marker eligible
+ * for repair. `controlledBy` encodes 22.11 — the only requirement to repair a
+ * vehicle is controlling it, own nationality or not. `typeLabel` is required
+ * for tank/gun/sp-artillery markers because repairs are rolled per type
+ * (22.25/22.33). `towedThisRepairPhase` (22.13c) and `towedThisOperationsStage`
+ * (22.32) track towing; 21.63 (S1 PDF 34): each marker may move 10 CP per
+ * Repair Phase.
+ */
+export interface CNARepairVehicleMarker {
+  id: string;
+  hexId: string;
+  controlledBy: Side;
+  nationality: CNARepairVehicleNationality;
+  vehicleClass: CNARepairVehicleClass;
+  /** TOE type label, e.g. 'PzIV Special'; required for tank/gun/sp-artillery (22.25/22.33). */
+  typeLabel: string | null;
+  toeStrengthPoints: number;
+  /** true = Destroyed Tank (22.4, facility-only, S1 PDF 35); false = Broken Down Vehicle. */
+  destroyed: boolean;
+  towedThisRepairPhase: boolean;
+  towedThisOperationsStage: boolean;
+}
+
+/**
+ * S1 22.3 (S1 PDF 35): Repair Facility bookkeeping. `temporaryFacilityHexIds`
+ * holds Temporary Repair Facilities (constructed per 24.8 or scenario-
+ * designated, 22.31); Major Repair Facilities are Tripoli (the off-map Tripoli
+ * Box), Tobruk (for whoever controls it), and Alexandria and Cairo (all of
+ * their hexes) — no hex IDs are invented here for the off-map Tripoli Box.
+ * `majorCityFortificationReductions` records, per major-city hex, by how many
+ * Fortification Levels the enemy reduced the city (22.34a dieroll modifier).
+ */
+export interface CNARepairState {
+  vehicles: Readonly<Record<string, CNARepairVehicleMarker>>;
+  temporaryFacilityHexIds: readonly string[];
+  majorCityFortificationReductions: Readonly<Record<string, number>>;
+}
+
+/** S1 22.6/22.7 (S1 PDF 35): Desert Tank Delivery Organization / German Mobile Tank Repair Squad. */
+export type CNATankDeliverySquadronKind = 'desert-tank-delivery' | 'german-mobile-tank-repair';
+
+/**
+ * S1 22.6/22.7 (S1 PDF 35): state carried on the TDS / German Mobile Tank
+ * Repair Squad counter unit. 22.61: the Commonwealth receives THREE Tank
+ * Delivery Squadrons; 22.7: ONE German Mobile Tank Repair Squad.
+ */
+export interface CNATankDeliverySquadronState {
+  kind: CNATankDeliverySquadronKind;
+  /** 22.64: up to 3 TOE SPs of tanks held as Reserves (stacking value '0'). */
+  reserveTankToePoints: number;
+  /** 22.65: up to 3 TOE's of tanks towed in addition to Reserves (stacking value '0'). */
+  towedTankToes: number;
+  /** 22.65: a TDS may not attempt Field Repair in a turn in which it tows. */
+  towedThisTurn: boolean;
+  /** 22.66: a TDS that exceeded its CPA may not attempt repairs in the ensuing Operations Stage. */
+  exceededCpa: boolean;
+  /** 22.63: an eliminated TDS returns 8 Game-Turns after elimination. */
+  eliminatedAtTurn: number | null;
 }
 
 /** S1 8.74: the two directions a railroad line may be used in per Operations Stage. */
@@ -262,6 +352,12 @@ export interface CNAUnitState {
   releasedFromReserveAtCycle?: number | null;
   breakOffMarkers?: readonly CNABreakOffMarker[];
   truckLine?: 'first' | 'second' | 'third' | null;
+  /**
+   * S1 22.6/22.7 (S1 PDF 35): present only on Desert Tank Delivery Organization
+   * (Commonwealth, 22.61: three over the game) and German Mobile Tank Repair
+   * Squad (one counter, 22.7) units.
+   */
+  tankDeliverySquadron?: CNATankDeliverySquadronState | null;
 }
 
 export type CNAUnitStatus = 'active' | 'disabled' | 'destroyed' | 'surrendered';
@@ -440,6 +536,7 @@ export function validateCNAState(state: Readonly<CNAState>): void {
   validateRailMovementState(state);
   validateTruckMovementState(state);
   validateRetreatBeforeAssaultState(state);
+  validateRepairState(state);
   validateUnits(state);
   validateAttachmentCycles(state);
   validateFormations(state);
@@ -609,6 +706,55 @@ function validateBreakingOffState(state: Readonly<CNAState>): void {
   }
 }
 
+function validateRepairState(state: Readonly<CNAState>): void {
+  const repair = state.repair;
+  if (repair === undefined) {
+    return;
+  }
+  for (const marker of Object.values(repair.vehicles)) {
+    if (marker.id.length === 0 || repair.vehicles[marker.id] !== marker) {
+      throw new StateInvariantError(`repair vehicle key mismatch for '${marker.id}'`);
+    }
+    if (!isValidHexId(marker.hexId)) {
+      throw new StateInvariantError(`repair vehicle ${marker.id} has invalid hex ID ${marker.hexId}`);
+    }
+    if (marker.controlledBy !== 'axis' && marker.controlledBy !== 'commonwealth') {
+      throw new StateInvariantError(`repair vehicle ${marker.id} has invalid controlling side ${marker.controlledBy}`);
+    }
+    if (!CNA_REPAIR_VEHICLE_NATIONALITIES.includes(marker.nationality)) {
+      throw new StateInvariantError(`repair vehicle ${marker.id} has invalid nationality ${marker.nationality}`);
+    }
+    if (!CNA_REPAIR_VEHICLE_CLASSES.includes(marker.vehicleClass)) {
+      throw new StateInvariantError(`repair vehicle ${marker.id} has invalid vehicle class ${marker.vehicleClass}`);
+    }
+    if (marker.typeLabel !== null && typeof marker.typeLabel !== 'string') {
+      throw new StateInvariantError(`repair vehicle ${marker.id} typeLabel must be a string or null`);
+    }
+    if (!Number.isSafeInteger(marker.toeStrengthPoints) || marker.toeStrengthPoints < 0) {
+      throw new StateInvariantError(`repair vehicle ${marker.id} toeStrengthPoints must be a non-negative safe integer`);
+    }
+    if (typeof marker.destroyed !== 'boolean' || typeof marker.towedThisRepairPhase !== 'boolean' ||
+        typeof marker.towedThisOperationsStage !== 'boolean') {
+      throw new StateInvariantError(`repair vehicle ${marker.id} destroyed/towed flags must be boolean`);
+    }
+  }
+  const seenFacilities = new Set<string>();
+  for (const hexId of repair.temporaryFacilityHexIds) {
+    if (!isValidHexId(hexId) || seenFacilities.has(hexId)) {
+      throw new StateInvariantError(`repair temporary facility list contains invalid or duplicate hex ${hexId}`);
+    }
+    seenFacilities.add(hexId);
+  }
+  for (const [hexId, reduction] of Object.entries(repair.majorCityFortificationReductions)) {
+    if (!isValidHexId(hexId)) {
+      throw new StateInvariantError(`repair fortification reduction key ${hexId} is not a valid hex ID`);
+    }
+    if (!Number.isSafeInteger(reduction) || reduction < 0 || reduction > 3) {
+      throw new StateInvariantError(`repair fortification reduction for ${hexId} must be an integer 0..3 (22.34a)`);
+    }
+  }
+}
+
 function validateReactionState(state: Readonly<CNAState>): void {
   const reaction = state.reaction;
   if (reaction === undefined) {
@@ -755,6 +901,33 @@ function validateUnitBreakOffMarkers(state: Readonly<CNAState>, unit: Readonly<C
   if (unit.truckLine !== undefined && unit.truckLine !== null &&
       !['first', 'second', 'third'].includes(unit.truckLine)) {
     throw new StateInvariantError(`unit ${unit.id} has invalid truck line ${unit.truckLine}`);
+  }
+  if (unit.tankDeliverySquadron !== undefined && unit.tankDeliverySquadron !== null) {
+    const tds = unit.tankDeliverySquadron;
+    if (tds.kind !== 'desert-tank-delivery' && tds.kind !== 'german-mobile-tank-repair') {
+      throw new StateInvariantError(`unit ${unit.id} has invalid tank delivery squadron kind ${tds.kind}`);
+    }
+    if (!Number.isSafeInteger(tds.reserveTankToePoints) || tds.reserveTankToePoints < 0) {
+      throw new StateInvariantError(
+        `unit ${unit.id} tank delivery squadron reserveTankToePoints must be a non-negative safe integer`,
+      );
+    }
+    if (!Number.isSafeInteger(tds.towedTankToes) || tds.towedTankToes < 0) {
+      throw new StateInvariantError(
+        `unit ${unit.id} tank delivery squadron towedTankToes must be a non-negative safe integer`,
+      );
+    }
+    if (typeof tds.towedThisTurn !== 'boolean' || typeof tds.exceededCpa !== 'boolean') {
+      throw new StateInvariantError(
+        `unit ${unit.id} tank delivery squadron towedThisTurn/exceededCpa must be boolean`,
+      );
+    }
+    if (tds.eliminatedAtTurn !== null &&
+        (!Number.isSafeInteger(tds.eliminatedAtTurn) || tds.eliminatedAtTurn < 1)) {
+      throw new StateInvariantError(
+        `unit ${unit.id} tank delivery squadron eliminatedAtTurn must be null or a positive safe integer`,
+      );
+    }
   }
   const markerIds = new Set<string>();
   for (const marker of unit.breakOffMarkers ?? []) {
