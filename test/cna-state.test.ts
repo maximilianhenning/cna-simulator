@@ -194,6 +194,39 @@ test('validateCNAState rejects invalid synthetic units and formations', () => {
   assert.doesNotThrow(() => validateCNAState(withUnit(syntheticUnit())));
 });
 
+test('validateCNAState accepts and rejects Reserve status fields (18.0, S1 PDF 28)', () => {
+  const state = baseState();
+  const withUnit = (unit: CNAUnitState): CNAState => ({ ...state, units: { [unit.id]: unit } });
+  assert.doesNotThrow(() => validateCNAState(withUnit(syntheticUnit({ reserveStatus: 'reserve-I' }))));
+  assert.doesNotThrow(() => validateCNAState(withUnit(syntheticUnit({ reserveStatus: 'reserve-II' }))));
+  assert.doesNotThrow(() => validateCNAState(withUnit(syntheticUnit({ reserveStatus: null }))));
+  assert.doesNotThrow(() => validateCNAState(withUnit(syntheticUnit({
+    reserveStatus: null,
+    releasedFromReserveStatus: 'reserve-II',
+    releasedFromReserveAtCycle: 3,
+  }))));
+  assert.throws(
+    () => validateCNAState(withUnit(syntheticUnit({ reserveStatus: 'reserve-III' as never }))),
+    /reserveStatus/,
+  );
+  assert.throws(
+    () => validateCNAState(withUnit(syntheticUnit({ releasedFromReserveStatus: 'reserve-III' as never }))),
+    /releasedFromReserveStatus/,
+  );
+  assert.throws(
+    () => validateCNAState(withUnit(syntheticUnit({ releasedFromReserveAtCycle: -1 }))),
+    /releasedFromReserveAtCycle/,
+  );
+  assert.throws(
+    () => validateCNAState(withUnit(syntheticUnit({ releasedFromReserveAtCycle: 1.5 }))),
+    /releasedFromReserveAtCycle/,
+  );
+  assert.throws(
+    () => validateCNAState(withUnit(syntheticUnit({ reserveStatus: 'reserve-I', releasedFromReserveStatus: 'reserve-I' }))),
+    /cannot be in Reserve and released from Reserve/,
+  );
+});
+
 test('validateCNAState rejects duplicate setup blockers', () => {
   const state = baseState();
   const blocker = state.setupBlockers[0];
