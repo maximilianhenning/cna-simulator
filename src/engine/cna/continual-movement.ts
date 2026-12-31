@@ -37,9 +37,12 @@ import { HEX_DIRECTIONS, getHex } from './map.js';
  *   eligible at that moment, when its position still equalled its
  *   previous-segment-end position. Re-validation needed when reaction
  *   movement (8.5) can move units between segments.
- * - Deferred (docs/mechanics-progress.md): the Reserve Status exception
- *   (18.0) — reserve status is not yet represented in state; when section
- *   18 is implemented, reserved units must bypass the 8.23 filter.
+ * - 18.25 exception (S1 PDF 28, implemented in reserve-status.ts): a unit
+ *   released from Reserve may move in the immediately subsequent Movement
+ *   Segment even if it is not within two hexes of an enemy unit — checked
+ *   inline below via releasedFromReserveAtCycle to keep this module free
+ *   of a dependency on reserve-status.ts (which depends on movement cycle
+ *   counting defined here).
  */
 
 export const CONTINUAL_MOVEMENT_RULE_IDS = {
@@ -156,6 +159,13 @@ export function isEligibleForContinualMovement(
     return true;
   }
   if (unit.hasMovedThisSegment === true) {
+    return true;
+  }
+  // 18.25 (S1 PDF 28): a unit released from Reserve in the preceding Reserve
+  // Release Segment (releasedFromReserveAtCycle === cycleIndex - 1) may move
+  // in this Movement Segment even beyond two hexes of an enemy unit.
+  if (unit.releasedFromReserveAtCycle !== undefined && unit.releasedFromReserveAtCycle !== null &&
+      cycleIndex === unit.releasedFromReserveAtCycle + 1) {
     return true;
   }
   return withinTwoHexesOfEnemy(state, map, unit);

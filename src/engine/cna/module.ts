@@ -44,6 +44,14 @@ import {
   movementCombatCycleIndex,
 } from './continual-movement.js';
 import {
+  clearReserveStatusAtOperationStageEnd,
+  isFirstReserveReleaseSegment,
+  RESERVE_STATUS_RULE_IDS,
+  reserveIMoveDestinations,
+  reserveVoluntaryCpCap,
+  validateReserveMove,
+} from './reserve-status.js';
+import {
   MOVEMENT_CYCLE_RULE_IDS,
   ensurePhaseStartContactSnapshot,
   markPhaseStartContactPaid,
@@ -115,6 +123,12 @@ export const CNA_MODULE_RULE_IDS = {
   passMovement: 'cna.8.0',
   passRetreat: RETREAT_RULE_IDS.voluntary,
   movementCost: 'cna.8.31',
+  placeInReserve: RESERVE_STATUS_RULE_IDS.designation,
+  flipToReserveII: RESERVE_STATUS_RULE_IDS.firstSegmentReleaseOrFlip,
+  releaseReserveI: RESERVE_STATUS_RULE_IDS.reserveIRelease,
+  releaseReserveII: RESERVE_STATUS_RULE_IDS.reserveIIRelease,
+  moveReserveUnit: RESERVE_STATUS_RULE_IDS.movementEffects,
+  passReserve: RESERVE_STATUS_RULE_IDS.section,
 } as const;
 
 const OPERATIONS_STAGE_IDS = new Set([
@@ -418,6 +432,10 @@ export class CnaModule implements RulesModule<CNAState> {
         }];
       case 'reorganization':
         return this.reorganizationSeeds(state, actionable);
+      case 'reserve-designation':
+        return this.reserveDesignationSeeds(state, actionable);
+      case 'reserve-release':
+        return this.reserveReleaseSeeds(state, actionable);
       case 'movement':
         return this.movementSeeds(state, actionable);
       case 'truck-convoy-movement':
@@ -447,15 +465,114 @@ export class CnaModule implements RulesModule<CNAState> {
   }
 
   /**
+   * S1 18.11/18.12/18.15/18.26 (S1 PDF 28; phase placement 33.0 IV.G S1 PDF
+   * 51 / 48.0 V.G S1 PDF 66) Reserve Designation Phase seeds: place the
+   * Reserve I marker on any of the acting (Phasing) player's own units
+   * (18.11: enemy units may never be designated), 0 CP (18.26), plus a pass
+   * action (flow convention) ending the phase. Units already in Reserve
+   * are skipped. Designation is only ever offered at this node — 18.15
+   * forbids placing units in Reserve during the Movement/Combat Phase.
+   */
+  private reserveDesignationSeeds(state: Readonly<CNAState>, actionable: ActionableNode): readonly ActionSeed[] {
+    const actor = actionable.actor;
+    if (actor === 'system') {
+      throw new StateInvariantError('reserve designation phase requires a player actor');
+    }
+    const seeds: ActionSeed[] = [];
+    for (const unit of Object.values(state.units)) {
+      if (unit.side !== actor) {
+        continue;
+      }
+      if (unit.status === 'destroyed' || unit.status === 'surrendered') {
+        continue;
+      }
+      if (unit.reserveStatus != null) {
+        continue;
+      }
+      seeds.push({
+        ruleId: CNA_MODULE_RULE_IDS.placeInReserve,
+        type: 'place-in-reserve',
+        actor,
+        payload: { unitId: unit.id },
+      });
+    }
+    seeds.push({ ruleId: CNA_MODULE_RULE_IDS.passReserve, type: 'pass-reserve-designation', actor, payload: {} });
+    return seeds;
+  }
+
+  /**
+   * S1 18.13/18.14/18.23/18.24/18.26 (S1 PDF 28) Reserve Release Segment
+   * seeds. In the FIRST Reserve Release Segment of the Movement/Combat Phase
+   * (cycleIndex 0) every Reserve I unit of the acting side must either be
+   * released (18.23) or flipped to Reserve II (18.13) — both seeds are
+   * offered per unit and the pass action is withheld while any of the
+   * actor's units remain Reserve I (18.13 "must"). Reserve II units cannot
+   * be released in the first segment (18.24: subsequent segments only) and
+   * stay in Reserve (18.14). In later segments (cycleIndex >= 1) Reserve II
+   * units may be released (18.24); Reserve I units get no release seed
+   * (18.23: first segment only). Release costs 0 CP (18.26).
+   */
+  private reserveReleaseSeeds(state: Readonly<CNAState>, actionable: ActionableNode): readonly ActionSeed[] {
+    const actor = actionable.actor;
+    if (actor === 'system') {
+      throw new StateInvariantError('reserve release segment requires a player actor');
+    }
+    const firstSegment = isFirstReserveReleaseSegment(movementCombatCycleIndex(state.cursor));
+    const seeds: ActionSeed[] = [];
+    let reserveIRemains = false;
+    for (const unit of Object.values(state.units)) {
+      if (unit.side !== actor) {
+        continue;
+      }
+      if (unit.status === 'destroyed' || unit.status === 'surrendered') {
+        continue;
+      }
+      if (unit.reserveStatus === 'reserve-I') {
+        if (firstSegment) {
+          seeds.push({
+            ruleId: CNA_MODULE_RULE_IDS.releaseReserveI,
+            type: 'release-from-reserve',
+            actor,
+            payload: { unitId: unit.id },
+          });
+          seeds.push({
+            ruleId: CNA_MODULE_RULE_IDS.flipToReserveII,
+            type: 'flip-reserve-ii',
+            actor,
+            payload: { unitId: unit.id },
+          });
+          reserveIRemains = true;
+        }
+      } else if (unit.reserveStatus === 'reserve-II' && !firstSegment) {
+        seeds.push({
+          ruleId: CNA_MODULE_RULE_IDS.releaseReserveII,
+          type: 'release-from-reserve',
+          actor,
+          payload: { unitId: unit.id },
+        });
+      }
+    }
+    if (!reserveIRemains) {
+      seeds.push({ ruleId: CNA_MODULE_RULE_IDS.passReserve, type: 'pass-reserve-release', actor, payload: {} });
+    }
+    return seeds;
+  }
+
+  /**
    * S1 8.11/8.13/8.14/8.17/8.31 movement-segment actions: single-hex moves
    * with TEC cost payment, enemy-occupancy and ZOC restrictions, the 8.17
    * voluntary cap, and destination stacking checks (9.14/9.31), plus a pass
    * action (flow convention) ending the segment. 8.2/8.21/8.23
    * continual-movement eligibility filters which units may move at all:
    * unrestricted in the phasing player's first segment of the Movement and
-   * Combat Phase, two-hex-filtered in later segments (continual-movement.ts).
-   * 8.24 adds a preserved phase-start Contact break-off charge of 2 CP at
-   * cycleIndex 0, counted once toward the 8.17 cap (movement-cycle.ts).
+   * Combat Phase, two-hex-filtered in later segments (continual-movement.ts);
+   * the 18.25 exception lets a unit released from Reserve move in the
+   * immediately subsequent segment. 18.0/18.22 Reserve moves are handled
+   * in the reserve branch below: a Reserve I unit may move ONE hex
+   * regardless of CP expenditure (bypassing the 8.23 eligibility filter),
+   * a Reserve II unit never moves (reserve-status.ts). 8.24 adds a
+   * preserved phase-start Contact break-off charge of 2 CP at cycleIndex 0,
+   * counted once toward the 8.17 cap (movement-cycle.ts).
    * Unit-class terrain prohibitions (8.32/8.44/8.45) and ZOC thresholds
    * (10.15) fail loudly when their counter-characteristics data is missing.
    * S1 8.5 reaction (reaction-movement.ts): pending 8.51 triggers generate
@@ -465,7 +582,7 @@ export class CnaModule implements RulesModule<CNAState> {
    * in rail-movement.ts and exposes moveUnitRail seeds; wiring them into
    * movementSeeds/applyMechanic is a follow-up issue), 9.33 road
    * space, 9.12 HQ stacking values, 10.21c, 10.3 holding off, 8.19 Marble
-   * Arch, weather effects, the 8.23 Reserve Status exception (18.0).
+   * Arch, weather effects.
    * 8.9 trucks are wired separately: 8.18 excludes second/third-line
    * trucks from these seeds, and the Truck Convoy Movement Phase is served
    * by truckConvoySeeds (case 8.9, truck-movement.ts).
@@ -500,6 +617,31 @@ export class CnaModule implements RulesModule<CNAState> {
       }
       if (unit.capability.cohesionLevel <= DISABLED_COHESION_LEVEL) {
         continue;
+      }
+      // S1 18.22 (S1 PDF 28): Reserve status overrides normal movement
+      // rules — a Reserve II unit may NEVER move in a Movement Segment;
+      // a Reserve I unit may move exactly ONE hex regardless of CP
+      // expenditure, even outside the 8.23 two-hex filter, and never into
+      // an enemy-controlled hex (reserve-status.ts). No CP is charged
+      // (18.26; "regardless of CP expenditure" read as a free move).
+      if (unit.reserveStatus === 'reserve-II') {
+        continue; // 18.22
+      }
+      if (unit.reserveStatus === 'reserve-I') {
+        if (unit.hasMovedThisSegment !== true) {
+          const reserveFromHexId = effectiveHexId(state, unit.id);
+          if (reserveFromHexId !== null) {
+            for (const dest of reserveIMoveDestinations(state, map, unit)) {
+              seeds.push({
+                ruleId: CNA_MODULE_RULE_IDS.moveReserveUnit,
+                type: 'move-reserve-unit',
+                actor,
+                payload: { unitId: unit.id, fromHexId: reserveFromHexId, toHexId: dest.toHexId, direction: dest.direction },
+              });
+            }
+          }
+        }
+        continue; // 18.0/18.22 reserve branch bypasses the 8.23 filter
       }
       if (!isEligibleForContinualMovement(state, map, unit, cycleIndex)) {
         continue;
@@ -742,7 +884,16 @@ export class CnaModule implements RulesModule<CNAState> {
     const enemySide = otherSide(unit.side);
     const fromControlled = isHexControlledBy(state, fromHexId, enemySide) &&
       !friendlyCombatUnitPresent(state, fromHexId, unit.side, unit.id);
-    if (unit.capability.cpa <= 10 && unit.capability.expendedCp + cost + breakOffCp > unit.capability.cpa * 1.5) {
+    // S1 18.23(1)/18.24(1) (S1 PDF 28): a unit released from Reserve in
+    // this Operations Stage may not voluntarily exceed its CPA (Reserve I)
+    // or one-half CPA rounded down (Reserve II) that stage — this cap
+    // replaces the 8.17 1.5x cap for such units (reserve-status.ts).
+    const reserveCap = reserveVoluntaryCpCap(unit);
+    if (reserveCap !== null) {
+      if (unit.capability.expendedCp + cost + breakOffCp > reserveCap) {
+        return null; // 18.23(1) / 18.24(1)
+      }
+    } else if (unit.capability.cpa <= 10 && unit.capability.expendedCp + cost + breakOffCp > unit.capability.cpa * 1.5) {
       return null;
     }
     const toControlledRaw = isHexControlledBy(state, toHexId, enemySide);
@@ -1439,9 +1590,243 @@ export class CnaModule implements RulesModule<CNAState> {
         return this.mechanicMoveTruckConvoy(state, seed, context);
       case CNA_MODULE_RULE_IDS.passTruckConvoy:
         return { updates: {} };
+      case CNA_MODULE_RULE_IDS.placeInReserve:
+        return this.mechanicPlaceInReserve(state, seed, actionable, context);
+      case CNA_MODULE_RULE_IDS.flipToReserveII:
+        return this.mechanicFlipToReserveII(state, seed, actionable, context);
+      case CNA_MODULE_RULE_IDS.releaseReserveI:
+      case CNA_MODULE_RULE_IDS.releaseReserveII:
+        return this.mechanicReleaseFromReserve(state, seed, actionable, context);
+      case CNA_MODULE_RULE_IDS.moveReserveUnit:
+        return this.mechanicMoveReserveUnit(state, seed, context);
+      case CNA_MODULE_RULE_IDS.passReserve:
+        return { updates: {} };
       default:
         throw new StateInvariantError(`no mechanic registered for rule ${seed.ruleId} at node '${actionable.node.id}'`);
     }
+  }
+
+  /**
+   * S1 18.11/18.12/18.15/18.26 (S1 PDF 28; phase 33.0 IV.G S1 PDF 51 /
+   * 48.0 V.G S1 PDF 66): place the Reserve I marker on one of the Phasing
+   * player's own units during the Reserve Designation Phase. Only the
+   * Phasing player's units qualify (18.11), designation happens only at this
+   * node (18.15), and it costs 0 CP (18.26). completeNode false so the
+   * player may designate several units before passing.
+   */
+  private mechanicPlaceInReserve(
+    state: Readonly<CNAState>,
+    seed: ActionSeed,
+    actionable: ActionableNode,
+    context: RulesContext,
+  ): MechanicResult {
+    if (actionable.node.id !== 'reserve-designation') {
+      throw new IllegalActionError(`place-in-reserve is only legal in the Reserve Designation Phase (18.15), not at node '${actionable.node.id}'`);
+    }
+    const payload = seed.payload as { unitId: string };
+    if (typeof payload.unitId !== 'string' || payload.unitId.length === 0) {
+      throw new IllegalActionError('place-in-reserve payload requires a non-empty unitId string');
+    }
+    const unit = state.units[payload.unitId];
+    if (unit === undefined) {
+      throw new IllegalActionError(`place-in-reserve: unit '${payload.unitId}' does not exist`);
+    }
+    if (unit.side !== seed.actor) {
+      throw new IllegalActionError(`18.11: only the Phasing player's own units may be placed in Reserve; unit '${unit.id}' belongs to '${unit.side}'`);
+    }
+    if (unit.status === 'destroyed' || unit.status === 'surrendered') {
+      throw new IllegalActionError(`unit '${unit.id}' is ${unit.status} and cannot be placed in Reserve`);
+    }
+    if (unit.reserveStatus != null) {
+      throw new IllegalActionError(`unit '${unit.id}' is already in Reserve (${unit.reserveStatus})`);
+    }
+    const updates: Partial<CNAState> = {
+      units: {
+        ...state.units,
+        [unit.id]: { ...unit, reserveStatus: 'reserve-I' as const },
+      },
+    };
+    context.emit(CNA_MODULE_RULE_IDS.placeInReserve, 'reserve.designated', {
+      unitId: unit.id,
+      reserveStatus: 'reserve-I',
+      cp: 0, // 18.26
+    });
+    return { updates, completeNode: false };
+  }
+
+  /**
+   * S1 18.13/18.21 (S1 PDF 28): during the FIRST Reserve Release Segment of
+   * the Movement/Combat Phase, a Reserve I unit that is not released is
+   * flipped to Reserve II. Costs 0 CP (18.26). completeNode false so the
+   * player can release or flip every Reserve I unit before passing.
+   */
+  private mechanicFlipToReserveII(
+    state: Readonly<CNAState>,
+    seed: ActionSeed,
+    actionable: ActionableNode,
+    context: RulesContext,
+  ): MechanicResult {
+    if (actionable.node.id !== 'reserve-release') {
+      throw new IllegalActionError(`flip-to-reserve-II is only legal in the Reserve Release Segment, not at node '${actionable.node.id}'`);
+    }
+    const payload = seed.payload as { unitId: string };
+    if (typeof payload.unitId !== 'string' || payload.unitId.length === 0) {
+      throw new IllegalActionError('flip-reserve-ii payload requires a non-empty unitId string');
+    }
+    const unit = state.units[payload.unitId];
+    if (unit === undefined) {
+      throw new IllegalActionError(`flip-reserve-ii: unit '${payload.unitId}' does not exist`);
+    }
+    if (unit.side !== seed.actor) {
+      throw new IllegalActionError(`only the Phasing player's own units may be flipped; unit '${unit.id}' belongs to '${unit.side}'`);
+    }
+    if (unit.reserveStatus !== 'reserve-I') {
+      throw new IllegalActionError(`18.13: only Reserve I units may be flipped to Reserve II; unit '${unit.id}' is ${unit.reserveStatus ?? 'not in Reserve'}`);
+    }
+    const cycleIndex = movementCombatCycleIndex(state.cursor);
+    if (!isFirstReserveReleaseSegment(cycleIndex)) {
+      throw new IllegalActionError(`18.13: the flip to Reserve II is only available in the first Reserve Release Segment; current movement cycle ${cycleIndex}`);
+    }
+    const updates: Partial<CNAState> = {
+      units: {
+        ...state.units,
+        [unit.id]: { ...unit, reserveStatus: 'reserve-II' as const },
+      },
+    };
+    context.emit(CNA_MODULE_RULE_IDS.flipToReserveII, 'reserve.flipped-ii', {
+      unitId: unit.id,
+      reserveStatus: 'reserve-II',
+      cp: 0, // 18.26
+    });
+    return { updates, completeNode: false };
+  }
+
+  /**
+   * S1 18.13/18.14/18.23/18.24/18.26 (S1 PDF 28): release a unit from
+   * Reserve. Reserve I releases only in the FIRST Reserve Release Segment
+   * of the Operations Stage (18.23); Reserve II releases only in a
+   * SUBSEQUENT Reserve Release Segment (18.24). The unit is marked
+   * released for this Operations Stage (releasedFromReserveStatus /
+   * releasedFromReserveAtCycle) so that the 18.23(1)/18.24(1) voluntary CP
+   * caps and the 18.25 movement exception can key off it. Release costs
+   * 0 CP (18.26). completeNode false so several units may be released
+   * before passing. The combat restrictions of 18.23(2)/18.24(2)/18.24(3)
+   * are deferred (see docs/mechanics-progress.md).
+   */
+  private mechanicReleaseFromReserve(
+    state: Readonly<CNAState>,
+    seed: ActionSeed,
+    actionable: ActionableNode,
+    context: RulesContext,
+  ): MechanicResult {
+    if (actionable.node.id !== 'reserve-release') {
+      throw new IllegalActionError(`release-from-reserve is only legal in the Reserve Release Segment, not at node '${actionable.node.id}'`);
+    }
+    const payload = seed.payload as { unitId: string };
+    if (typeof payload.unitId !== 'string' || payload.unitId.length === 0) {
+      throw new IllegalActionError('release-from-reserve payload requires a non-empty unitId string');
+    }
+    const unit = state.units[payload.unitId];
+    if (unit === undefined) {
+      throw new IllegalActionError(`release-from-reserve: unit '${payload.unitId}' does not exist`);
+    }
+    if (unit.side !== seed.actor) {
+      throw new IllegalActionError(`only the Phasing player's own units may be released; unit '${unit.id}' belongs to '${unit.side}'`);
+    }
+    if (unit.status === 'destroyed' || unit.status === 'surrendered') {
+      throw new IllegalActionError(`unit '${unit.id}' is ${unit.status} and cannot be released from Reserve`);
+    }
+    const cycleIndex = movementCombatCycleIndex(state.cursor);
+    const firstSegment = isFirstReserveReleaseSegment(cycleIndex);
+    if (unit.reserveStatus === 'reserve-I') {
+      if (!firstSegment || seed.ruleId !== CNA_MODULE_RULE_IDS.releaseReserveI) {
+        throw new IllegalActionError(`18.23: a Reserve I unit may only be released in the first Reserve Release Segment of the Operations Stage; current movement cycle ${cycleIndex}`);
+      }
+    } else if (unit.reserveStatus === 'reserve-II') {
+      if (firstSegment || seed.ruleId !== CNA_MODULE_RULE_IDS.releaseReserveII) {
+        throw new IllegalActionError(`18.24: a Reserve II unit may only be released in a Reserve Release Segment subsequent to the first; current movement cycle ${cycleIndex}`);
+      }
+    } else {
+      throw new IllegalActionError(`unit '${unit.id}' is not in Reserve (${unit.reserveStatus ?? 'no reserve status'})`);
+    }
+    const previous = unit.reserveStatus;
+    const updates: Partial<CNAState> = {
+      units: {
+        ...state.units,
+        [unit.id]: {
+          ...unit,
+          reserveStatus: null,
+          releasedFromReserveStatus: previous,
+          releasedFromReserveAtCycle: cycleIndex,
+        },
+      },
+    };
+    context.emit(seed.ruleId, 'reserve.released', {
+      unitId: unit.id,
+      releasedFrom: previous,
+      cycleIndex,
+      cp: 0, // 18.26
+    });
+    return { updates, completeNode: false };
+  }
+
+  /**
+   * S1 18.22/18.26 (S1 PDF 28): a Reserve I unit moves exactly ONE hex in a
+   * Movement Segment, regardless of CP expenditure (no CP is charged,
+   * 18.26), never into an enemy-controlled hex and never onto an
+   * overstacked hex (validation in reserve-status.ts). A Reserve II unit
+   * may never move. The move sets hasMovedThisSegment so the unit cannot
+   * move twice in one segment. completeNode false.
+   */
+  private mechanicMoveReserveUnit(state: Readonly<CNAState>, seed: ActionSeed, context: RulesContext): MechanicResult {
+    const payload = seed.payload as { unitId: string; fromHexId: string; toHexId: string };
+    if (typeof payload.unitId !== 'string' || typeof payload.fromHexId !== 'string' || typeof payload.toHexId !== 'string') {
+      throw new IllegalActionError('move-reserve-unit payload requires unitId, fromHexId and toHexId strings');
+    }
+    const unit = state.units[payload.unitId];
+    if (unit === undefined) {
+      throw new IllegalActionError(`move-reserve-unit: unit '${payload.unitId}' does not exist`);
+    }
+    if (unit.side !== seed.actor) {
+      throw new IllegalActionError(`only the Phasing player's own units may move; unit '${unit.id}' belongs to '${unit.side}'`);
+    }
+    if (unit.reserveStatus === 'reserve-II') {
+      throw new IllegalActionError('18.22: a Reserve II unit may never move in a Movement Segment');
+    }
+    if (unit.reserveStatus !== 'reserve-I') {
+      throw new IllegalActionError(`18.22: only a Reserve I unit may use the reserve move; unit '${unit.id}' is ${unit.reserveStatus ?? 'not in Reserve'}`);
+    }
+    if (unit.hasMovedThisSegment === true) {
+      throw new IllegalActionError(`18.22: unit '${unit.id}' has already moved this Movement Segment (one hex only)`);
+    }
+    const map = requireMap(state, CNA_MODULE_RULE_IDS.moveReserveUnit);
+    const fromHexId = effectiveHexId(state, unit.id);
+    if (fromHexId === null || fromHexId !== payload.fromHexId) {
+      throw new IllegalActionError(`move-reserve-unit: unit '${unit.id}' is at '${fromHexId ?? 'none'}', not '${payload.fromHexId}'`);
+    }
+    let direction: HexDirection;
+    try {
+      direction = validateReserveMove(state, map, unit, fromHexId, payload.toHexId);
+    } catch (error) {
+      if (error instanceof StateInvariantError) {
+        throw new IllegalActionError(`18.22: illegal reserve move for unit '${unit.id}': ${error.message}`);
+      }
+      throw error;
+    }
+    const updates: Partial<CNAState> = {
+      units: {
+        ...state.units,
+        [unit.id]: { ...unit, hexId: payload.toHexId, hasMovedThisSegment: true },
+      },
+    };
+    context.emit(CNA_MODULE_RULE_IDS.moveReserveUnit, 'movement.reserve-moved', {
+      unitId: unit.id,
+      fromHexId,
+      toHexId: payload.toHexId,
+      direction,
+      cp: 0, // 18.22 "regardless of CP expenditure" + 18.26
+    });
+    return { updates, completeNode: false };
   }
 
   /**
@@ -1733,6 +2118,19 @@ export class CnaModule implements RulesModule<CNAState> {
           leavingStageId,
           operationStageKey: expiry.operationStageKey,
           expired: expiry.expired.map(marker => ({ ...marker })),
+        });
+      }
+      // S1 18.14 (S1 PDF 28): Reserve status (I/II) and the released-from-
+      // Reserve markers are scoped to one Operations Stage — a unit that
+      // remained in Reserve II stays there only until the Operations Stage
+      // ends; at the stage boundary all reserve markers are cleared
+      // (reserve-status.ts).
+      const reserveClearance = clearReserveStatusAtOperationStageEnd(entering);
+      entering = reserveClearance.state;
+      if (reserveClearance.cleared.length > 0) {
+        context.emit(RESERVE_STATUS_RULE_IDS.reserveIIPersistence, 'reserve.status-cleared', {
+          leavingStageId,
+          cleared: reserveClearance.cleared.map(entry => ({ ...entry })),
         });
       }
     }

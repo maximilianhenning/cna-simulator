@@ -235,11 +235,42 @@ export interface CNAUnitState {
    * field; undefined reads as false. Cleared when the Movement Segment ends.
    */
   hasMovedThisSegment?: boolean;
+  /**
+   * S1 18.21/18.12 (S1 PDF 28): Reserve marker on top of the counter —
+   * 'reserve-I' or 'reserve-II'; undefined/null = not in Reserve. Set only in
+   * the Reserve Designation Phase (18.12/18.15), flipped I→II in the first
+   * Reserve Release Segment if not released (18.13), cleared on release
+   * (18.23/18.24) or at the end of the Operations Stage (18.14).
+   */
+  reserveStatus?: CNAReserveStatus | null;
+  /**
+   * S1 18.23/18.24 (S1 PDF 28): the Reserve state the unit was released
+   * from. Stays set for the rest of the Operations Stage and drives the
+   * release restrictions: 18.23(1) voluntary CPA cap = CPA (Reserve I),
+   * 18.24(1) voluntary CPA cap = half CPA rounded down (Reserve II), and
+   * 18.25 the move exception in the immediately subsequent Movement
+   * Segment. Cleared at Operations Stage end (18.14).
+   */
+  releasedFromReserveStatus?: CNAReserveStatus | null;
+  /**
+   * S1 18.25 (S1 PDF 28): movement-combat cycleIndex of the Reserve Release
+   * Segment in which the unit was released. The unit may move in the
+   * immediately subsequent Movement Segment (cycleIndex === value + 1) even
+   * if it is not within two hexes of an enemy unit (exception to 8.23).
+   * Cleared at Operations Stage end (18.14).
+   */
+  releasedFromReserveAtCycle?: number | null;
   breakOffMarkers?: readonly CNABreakOffMarker[];
   truckLine?: 'first' | 'second' | 'third' | null;
 }
 
 export type CNAUnitStatus = 'active' | 'disabled' | 'destroyed' | 'surrendered';
+
+/**
+ * S1 18.21 (S1 PDF 28): the two Reserve states, shown by which side of the
+ * Reserve marker is on top of the counter.
+ */
+export type CNAReserveStatus = 'reserve-I' | 'reserve-II';
 
 export interface CNAFormationState {
   id: string;
@@ -834,6 +865,29 @@ function validateUnits(state: Readonly<CNAState>): void {
     }
     if (unit.hasMovedThisSegment !== undefined && typeof unit.hasMovedThisSegment !== 'boolean') {
       throw new StateInvariantError(`unit ${unit.id} hasMovedThisSegment must be boolean when present`);
+    }
+    if (unit.reserveStatus !== undefined && unit.reserveStatus !== null &&
+        unit.reserveStatus !== 'reserve-I' && unit.reserveStatus !== 'reserve-II') {
+      throw new StateInvariantError(
+        `unit ${unit.id} reserveStatus must be 'reserve-I', 'reserve-II', or null when present (18.21)`,
+      );
+    }
+    if (unit.releasedFromReserveStatus !== undefined && unit.releasedFromReserveStatus !== null &&
+        unit.releasedFromReserveStatus !== 'reserve-I' && unit.releasedFromReserveStatus !== 'reserve-II') {
+      throw new StateInvariantError(
+        `unit ${unit.id} releasedFromReserveStatus must be 'reserve-I', 'reserve-II', or null when present (18.21)`,
+      );
+    }
+    if (unit.releasedFromReserveAtCycle !== undefined && unit.releasedFromReserveAtCycle !== null &&
+        (!Number.isSafeInteger(unit.releasedFromReserveAtCycle) || unit.releasedFromReserveAtCycle < 0)) {
+      throw new StateInvariantError(
+        `unit ${unit.id} releasedFromReserveAtCycle must be a non-negative integer or null when present (18.25)`,
+      );
+    }
+    if (unit.reserveStatus != null && unit.releasedFromReserveStatus != null) {
+      throw new StateInvariantError(
+        `unit ${unit.id} cannot be in Reserve and released from Reserve at once (18.21/18.23/18.24)`,
+      );
     }
     validateUnitBreakOffMarkers(state, unit);
   }
