@@ -1,7 +1,7 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #148 S1 17.0 Morale implemented as rules module + chart [17.4] data in `src/scenario/mechanics/morale.ts`; previously issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #149 S1 18.0 Reserve status engine-integrated in `src/engine/cna/reserve-status.ts`; previously issue #148 S1 17.0 Morale implemented as rules module + chart [17.4] data in `src/scenario/mechanics/morale.ts`; previously issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
 8.7 rail movement rules module implemented on top of the #32 reaction
 movement; engine wiring deferred to a follow-up issue; draft PR opened by the
 orchestrator). 2026-12-31 issue #146: S1 11.0 combat system rules module
@@ -21,6 +21,7 @@ After issue #145 (S1 3.0 glossary and unit definitions as frozen canonical data 
 After issue #147 (S1 13.0–13.28 retreat before assault, S1 PDF 21): 615/615 Node tests + 6/6 script tests, typecheck and build clean.
 After issue #146 (S1 11.0 combat system: chart [11.4] verbatim data in `src/scenario/mechanics/combat-calculations.ts` + rules module `src/engine/cna/combat.ts` with the 11.35 official example as golden vector, CP charges 11.21–11.27, strength calculations 11.31–11.38): 654/654 Node tests + 6/6 script tests, typecheck and build clean.
 After issue #148 (S1 17.0 Morale: chart [17.4] verbatim 26-row data + 17.2x assault morale resolution (incl. 17.22 golden example, 17.26 SURR exceptions, 17.27 battleCohesion, 17.28 Rommel), 17.3 training helpers (17.33–17.35), 17.5 voluntary surrender (17.54–17.56) in `src/scenario/mechanics/morale.ts`; SI-018 chart 17.4 row −4 roll-56 gap and SI-019 chart 17.6 values filed needs-human): 689/689 Node tests + 6/6 script tests, typecheck and build clean.
+After issue #149 (S1 18.0 Reserve status, S1 PDF 28: `src/engine/cna/reserve-status.ts` + `state.ts`/`module.ts`/`continual-movement.ts` wiring, rule IDs cna.18.0–cna.18.26, the printed 18.24 example CPA 10 → cap 5 as a golden vector): 711/711 Node tests + 6/6 script tests, typecheck and build clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -31,7 +32,7 @@ comment) before editing, work on the policy branch, open a draft PR with
 URL. Direct pushes to `main` are superseded by this board process; dependency
 chains (`depends/<n>` labels) gate which issues are claimable.
 
-## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (#29) + phase-start Contact (#30) + segment breaking-off/Contact/Engaged state (#31 draft PR #84) + 8.5 reaction movement (#32) engine-integrated
+## Current state: M0, M1, M2 + section-19 reorganization actions complete; M3 (movement/stacking/ZOC) in progress — movement core + continual-movement eligibility (#29) + phase-start Contact (#30) + segment breaking-off/Contact/Engaged state (#31 draft PR #84) + 8.5 reaction movement (#32) + 18.0 reserve status (#149) engine-integrated
 
 The simulator is still INCOMPLETE and the official campaign is not playable.
 What is now engine-integrated (code + tests + coverage entries):
@@ -108,7 +109,8 @@ What is now engine-integrated (code + tests + coverage entries):
   - Source work: S1 PDF 28-30 read column-by-column (same three-column scan
     layout); 19.4-19.44 cross-checked against S6.1 PDF 29 (agrees exactly).
     Bonus transcription: 17.33-17.37 (Training) and 18.0-18.26 (Reserve
-    Status) on PDF 28. No new SI entries (no ambiguities found).
+    Status) on PDF 28. No new SI entries (no ambiguities found). (18.0-18.26
+    since engine-implemented under issue #149 — see the M4 increment below.)
   - State model refactor: `CNAUnitState.formationId` split into
     `assignedToUnitId` + `attachedToUnitId` (S1 19.1.1/19.1.2) referencing
     parent UNITS (HQ counters) so parents can pay CP; `hexId: null` now means
@@ -210,8 +212,9 @@ What is now engine-integrated (code + tests + coverage entries):
   segment-entry clearing (interpretation decision 16). Source verified
   visually on S1 PDF 14 col 1 and cross-checked against the S6.1 duplicate
   printing (identical); no official example attaches to these cases, so all
-  8 tests are synthetic-fixture tests. Deferred: the 8.23 Reserve Status
-  exception (18.0) until section 18 exists; the sentence-1/sentence-2
+  8 tests are synthetic-fixture tests. The 8.23 Reserve Status exception
+  (18.25) is implemented as of issue #149 (see the M4 increment below); the
+  sentence-1/sentence-2
   "enemy unit"/"enemy combat unit" tension needs a formal SI entry
   (decision 15).
 - **M3 increment — movement-cycle decisions and limits, issue #30**
@@ -388,6 +391,50 @@ What is now engine-integrated (code + tests + coverage entries):
   cap; 13.26 "unavoidable" is realized as no legal destinations; no
   10.29-style non-combat ZOC-entry check.
 
+- **M4 increment — Reserve status, issue #149**
+  (`src/engine/cna/reserve-status.ts`, `src/engine/cna/state.ts`,
+  `src/engine/cna/module.ts`, `src/engine/cna/continual-movement.ts`,
+  `test/mechanics/reserve-status.test.ts`,
+  `test/mechanics/continual-movement.test.ts`, `test/cna-state.test.ts`,
+  2026-12-31): S1 cases 18.0–18.26 (S1 PDF 28, visually verified; phase
+  placement per 33.0 IV.G/IV.H.4 S1 PDF 51 and 48.0 V.G/V.H.4 S1 PDF 66) are
+  implemented and engine-integrated. `CNAReserveStatus` ('reserve-I' |
+  'reserve-II') with optional `reserveStatus` / `releasedFromReserveStatus` /
+  `releasedFromReserveAtCycle` on `CNAUnitState`, validated in
+  `validateCNAState` (18.21 two states; a unit cannot be both in Reserve and
+  released at once). Actions on the 'reserve-designation' node (33.0 IV.G /
+  48.0 V.G): `placeInReserve` (18.12/18.15, Reserve I only in the Reserve
+  Designation Phase) and `flipToReserveII` (18.13 first-segment flip, 18.14
+  persistence). Actions on the 'reserve-release' node (33.0 IV.H.4 / 48.0
+  V.H.4): `releaseFromReserve` — Reserve I only in the FIRST Reserve Release
+  Segment (movement-combat cycleIndex 0, 18.13/18.23) with voluntary CP cap
+  CPA (18.23); Reserve II in any subsequent segment (18.14/18.24) with
+  voluntary CP cap floor(CPA/2) (18.24) — the printed 18.24 example (CPA 10 →
+  5) is encoded as a golden vector; plus `moveReserveUnit` (18.22: Reserve I
+  moves exactly one hex regardless of CP expenditure — realized as a 0 CP
+  charge per 18.26 — and never into an enemy-controlled hex, interpreted via
+  10.23 ZOC negated by 10.26 friendly combat unit, same as 8.14; Reserve II
+  never moves). Placing/releasing costs 0 CP (18.26) and emits
+  `reserve.designated` / `reserve.flipped-ii` / `reserve.released` /
+  `movement.reserve-moved` events; `applyStageBoundary` clears Reserve II
+  persistence at Operations Stage end and emits `reserve.status-cleared`
+  (18.14). 18.25 is wired into `isEligibleForContinualMovement`: a unit
+  released from Reserve in segment N may move in the immediately subsequent
+  Movement Segment (N+1) even if more than 2 hexes from the enemy. 20
+  synthetic-fixture tests in `test/mechanics/reserve-status.test.ts` cover the
+  constants/sources, both release caps (18.23/18.24, incl. the golden 18.24
+  example), first-vs-subsequent segment gating, 18.22 move legality (one hex,
+  0 CP, enemy-controlled-hex ban), 18.25 continual-movement exception, 18.26
+  zero-CP events, 18.14 stage-end clearing, 18.21 validation, and
+  forged-action rejection; plus new blocks in
+  `test/mechanics/continual-movement.test.ts` and `test/cna-state.test.ts`;
+  `npm test` 711 Node + 6 script tests pass / fail 0, typecheck and build
+  clean. Documented deferrals (recorded, not invented): the combat
+  restrictions of 18.23 (one offensive combat action) and 18.24
+  (restrictions 2 and 3) are deferred until the combat engine consumes
+  Reserve state; 18.22 "regardless of CP expenditure" is realized as 0 CP
+  per 18.26.
+
 ## Interpretation decisions made this session (project conventions, not rule data)
 
 1. **createInitialState assembles partial state instead of throwing.**
@@ -506,7 +553,10 @@ What is now engine-integrated (code + tests + coverage entries):
     names the exact blocker. Remaining work for full 8.22: the mechanic
     completing the Reserve Release Segment must return
     `decision: { cycleContinue }` (player's choice per 8.22). Follow-up #72 now
-    owns that supplying player action.
+    owns that supplying player action. Update (issue #149, 2026-12-31): the
+    reserve-release node is now actionable via the implemented release
+    mechanics (cna.18.23/18.24); the frame-completion cycleContinue player
+    choice remains #72 scope.
 19. **Phase-start Contact is preserved (2026-12-27, issue #30 review):** S1
     8.24 attaches the 2 CP obligation to beginning the phase in an enemy ZOC;
     it does not state that a later friendly arrival or 10.26 negation erases
