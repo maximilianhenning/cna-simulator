@@ -1,7 +1,7 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #148 S1 17.0 Morale implemented as rules module + chart [17.4] data in `src/scenario/mechanics/morale.ts`; previously issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
 8.7 rail movement rules module implemented on top of the #32 reaction
 movement; engine wiring deferred to a follow-up issue; draft PR opened by the
 orchestrator). 2026-12-31 issue #146: S1 11.0 combat system rules module
@@ -20,7 +20,6 @@ After issue #33 (8.7 rail movement rules module): 463/463 Node tests + 33/33 scr
 After issue #145 (S1 3.0 glossary and unit definitions as frozen canonical data in `src/scenario/mechanics/glossary.ts`): 601/601 Node tests + 6/6 script tests, typecheck and build clean.
 After issue #147 (S1 13.0–13.28 retreat before assault, S1 PDF 21): 615/615 Node tests + 6/6 script tests, typecheck and build clean.
 After issue #146 (S1 11.0 combat system: chart [11.4] verbatim data in `src/scenario/mechanics/combat-calculations.ts` + rules module `src/engine/cna/combat.ts` with the 11.35 official example as golden vector, CP charges 11.21–11.27, strength calculations 11.31–11.38): 654/654 Node tests + 6/6 script tests, typecheck and build clean.
-After issue #148 (S1 17.0 Morale: chart [17.4] verbatim 26-row data + 17.2x assault morale resolution (incl. 17.22 golden example, 17.26 SURR exceptions, 17.27 battleCohesion, 17.28 Rommel), 17.3 training helpers (17.33–17.35), 17.5 voluntary surrender (17.54–17.56) in `src/scenario/mechanics/morale.ts`; SI-018 chart 17.4 row −4 roll-56 gap and SI-019 chart 17.6 values filed needs-human): 689/689 Node tests + 6/6 script tests, typecheck and build clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -143,8 +142,21 @@ What is now engine-integrated (code + tests + coverage entries):
     rows only. Italian 19.32 / Commonwealth 19.31 chart data is now transcribed
     on `main`; their engine integration and OA/counter→symbol mappings remain a
     follow-up.
-  - Deliberately NOT implemented: attach-unassigned (19.42) — blocked on the
-    19.5 Maximum Attachment Chart; 19.21 engine integration for Italian 19.32
+  - **19.42 attach-unassigned (issue #53, 2026-12-31):** new
+    `src/engine/cna/unassigned-attachment.ts` — an unassigned unit attaches to
+    a parent formation in the same hex, on the owning player's reorganization
+    segment only, costing 2 CP for EACH of both units (chart 6.3 row
+    'attach-unassigned-unit', S1 PDF 96, payer 'parent-and-acting-unit-each'),
+    bounded by the transcribed chart 19.5 Maximum Attachment limits
+    (S6.4 PDF 6) with 19.46 attachment-chain counting (cycle → loud
+    `StateInvariantError`). One generator `unassignedAttachmentSeeds` +
+    `validateUnassignedAttachment` shared by human/AI, wired in `module.ts` as
+    rule id `cna.19.42` with serializable seeds and `organization.attached`
+    events; `state.ts` gains optional `maximumAttachmentRowKey`/
+    `attachmentClasses` (generation inert without the row key; loud
+    `MissingCanonicalDataError` once set). 13 leaf tests + 8 engine tests;
+    full suite 694 pass / 0 fail.
+  - Deliberately NOT implemented: 19.21 engine integration for Italian 19.32
     and Commonwealth 19.31 plus counter→symbol mappings; absorb replacements (19.68) — blocked on
     section 20.4; 19.41's "at any time" timing beyond the reorganization
     segment; battle groups (19.7).
@@ -450,8 +462,9 @@ What is now engine-integrated (code + tests + coverage entries):
 12. **M2 attach/detach actions NOT implemented (superseded):** section 19 has
     since been transcribed (PDF 28-30) and 19.41/19.43/19.44 are now
     engine-integrated; see the section-19 bullet above. 19.21 assignments are
-    engine-integrated for the German chart 19.33 rows (issue #52); still
-    blocked: 19.42 (19.5 chart), 19.21 engine integration for Italian 19.32
+    engine-integrated for the German chart 19.33 rows (issue #52); 19.42
+    attach-unassigned is engine-integrated on the transcribed 19.5 chart
+    (issue #53); still blocked: 19.21 engine integration for Italian 19.32
     and Commonwealth 19.31 plus mappings, 19.68 (section 20.4).
 13. **Parent formations are units:** CP rows with payer
     'parent-and-acting-unit-each' require the parent to hold capability
@@ -615,10 +628,12 @@ by walking the full canonical path.
 2. **Counter characteristics transcription** (unit-class data) to convert
    the loud 'counter-characteristics' failures (8.32/8.44/8.45 prohibitions,
    10.15 ZOC threshold, 10.26 negation) into evaluable checks, and the
-   **formation charts (19.3/19.5, PDF 173-175)** for attach-unassigned
-   (19.42) — assignments (19.21) are engine-integrated on the German 19.33
-   rows (issue #52), with Italian 19.32 / Commonwealth 19.31 engine
-   integration and OA/counter→row/symbol mappings still needed; **section 20.4
+   **formation charts (19.3, PDF 173-175)** for the remaining 19.21 engine
+   integration — assignments (19.21, issue #52) are engine-integrated on the
+   German 19.33 rows and attach-unassigned (19.42, issue #53) now consumes the
+   transcribed 19.5 Maximum Attachment chart, with Italian 19.32 /
+   Commonwealth 19.31 engine integration and OA/counter→row/symbol mappings
+   still needed; **section 20.4
    (PDF 31-32)** for absorb-replacements (19.68).
 3. **M4 combat (sections 11-15)** requires CRT chart transcription
    (S1 PDF 97 ff.) with visual verification of every die range.
