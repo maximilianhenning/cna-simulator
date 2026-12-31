@@ -1,7 +1,7 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-27 (issue #33
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
 8.7 rail movement rules module implemented on top of the #32 reaction
 movement; engine wiring deferred to a follow-up issue; draft PR opened by the
 orchestrator).
@@ -16,6 +16,8 @@ After issue #31 review checkpoint: 319/319 Node tests + 33/33 script tests, type
 After issue #31 SI-016/scope cleanup: 318/318 Node tests + 33/33 script tests, typecheck and build clean; final worker validator passed all 9 changed paths; fresh CI is tracked in PR #84.
 After issue #32 (8.5 reaction movement): 418/418 Node tests + 33/33 script tests, typecheck and build clean.
 After issue #33 (8.7 rail movement rules module): 463/463 Node tests + 33/33 script tests, typecheck and build clean.
+After issue #145 (S1 3.0 glossary and unit definitions as frozen canonical data in `src/scenario/mechanics/glossary.ts`): 601/601 Node tests + 6/6 script tests, typecheck and build clean.
+After issue #147 (S1 13.0–13.28 retreat before assault, S1 PDF 21): 615/615 Node tests + 6/6 script tests, typecheck and build clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -135,12 +137,12 @@ What is now engine-integrated (code + tests + coverage entries):
     `organization.assigned` events; `state.ts` gains optional
     `formationChartRowId`/`formationSymbolId` (parents without a row are
     inert; loud `MissingCanonicalDataError` once set). German chart 19.33
-    rows only; Italian 19.32 / Commonwealth 19.31 main tables and
-    OA/counter→symbol mappings are a data-track handoff.
+    rows only. Italian 19.32 / Commonwealth 19.31 chart data is now transcribed
+    on `main`; their engine integration and OA/counter→symbol mappings remain a
+    follow-up.
   - Deliberately NOT implemented: attach-unassigned (19.42) — blocked on the
-    19.5 Maximum Attachment Chart; 19.21 for formations whose chart rows or
-    counter→symbol mappings are not yet transcribed (Italian 19.32,
-    Commonwealth 19.31 main table); absorb replacements (19.68) — blocked on
+    19.5 Maximum Attachment Chart; 19.21 engine integration for Italian 19.32
+    and Commonwealth 19.31 plus counter→symbol mappings; absorb replacements (19.68) — blocked on
     section 20.4; 19.41's "at any time" timing beyond the reorganization
     segment; battle groups (19.7).
 
@@ -345,6 +347,43 @@ What is now engine-integrated (code + tests + coverage entries):
   motorization beyond the printed 8.95 example, case 8.8 (8.88), ZOC/halt
   interaction with convoys, 8.98 same-path group restriction (recorded via
   paths, not enforced).
+- **M4 increment — retreat before assault, issue #147**
+  (`src/engine/cna/retreat-before-assault.ts`, `src/engine/cna/state.ts`,
+  `src/engine/cna/module.ts`, `test/mechanics/retreat-before-assault.test.ts`,
+  2026-12-31): S1 cases 13.0–13.28 (S1 PDF 21, visually verified) are
+  implemented and engine-integrated at the 'retreat-before-assault' step of
+  the Combat Segment. `retreatSeeds` offers one serializable `retreat-unit`
+  action (rule ID cna.13.21) per eligible unit per legal adjacent hex, repeatable
+  in any order, plus a voluntary `pass-retreat` (cna.13.27) that ends the step.
+  Eligibility (13.0/13.1): non-Phasing side only, active, unattached, cohesion
+  level above −26, not already ceased in an enemy ZOC this step (13.26). Movement
+  consumes CPs (13.21) via the standard `evaluateHexEntryCp`; units beginning
+  the step in an enemy ZOC also pay the 8.6 break-off cost (13.22, wired to
+  the existing `breaking-off.ts` evaluation, emitting
+  `combat.retreat-break-contact` under cna.8.24); units beginning the step
+  adjacent to an enemy combat unit may expend unlimited CPs (13.23, loud
+  `MissingCanonicalDataError` if an adjacent enemy lacks a combat-unit
+  classification), all others are capped at 4 CPs or one hex, whichever is
+  greater (13.24); retreat must cease on entering an enemy ZOC and may never
+  go ZOC→ZOC (13.26, tracked via `haltedByZocThisStep`). `CNARetreatBeforeAssaultState`
+  (operationStageKey, startHexIdByUnitId, adjacentAtStartByUnitId,
+  cpExpendedByUnitId, hexesMovedByUnitId, haltedByZocThisStep) is validated in
+  `validateCNAState`, ensured idempotently by the phase-entry hook and cleared
+  by the phase-exit hook; `mechanicRetreatUnit` emits deterministic
+  `combat.retreated` events with the full cost breakdown. 13 synthetic-fixture
+  tests cover constants/sources, the positive flow, 13.22/13.23/13.24/13.26
+  boundaries (incl. the 6 CP down-escarpment one-hex alternative and the
+  4-CP cap), 13.27 pass, 13.1 negatives, loud missing-data guards, and
+  forged-action rejection; `npm test` 615 Node + 6 script tests pass / fail 0,
+  typecheck and build clean. Documented deferrals (recorded, not invented):
+  the barrage "Pinned" marker (13.0/13.1) is realized as `status === 'active'`
+  until the 12.0 barrage engine exists (8.53b, S1 PDF 15, confirms ZOC
+  presence does not block retreat); 13.28 combat effects on units retreating
+  into attacked/occupied hexes; fuel/breakdown costs for vehicles (13.21);
+  blowing supply dumps (13.25); the 8.17 1.5x-CPA cap is not applied in this
+  step (13.24 supplies the cap); break-off CP is not counted toward the 13.24
+  cap; 13.26 "unavoidable" is realized as no legal destinations; no
+  10.29-style non-combat ZOC-entry check.
 
 ## Interpretation decisions made this session (project conventions, not rule data)
 
@@ -409,8 +448,8 @@ What is now engine-integrated (code + tests + coverage entries):
     since been transcribed (PDF 28-30) and 19.41/19.43/19.44 are now
     engine-integrated; see the section-19 bullet above. 19.21 assignments are
     engine-integrated for the German chart 19.33 rows (issue #52); still
-    blocked: 19.42 (19.5 chart), 19.21 for untranscribed charts/mappings
-    (Italian 19.32, Commonwealth 19.31 main table), 19.68 (section 20.4).
+    blocked: 19.42 (19.5 chart), 19.21 engine integration for Italian 19.32
+    and Commonwealth 19.31 plus mappings, 19.68 (section 20.4).
 13. **Parent formations are units:** CP rows with payer
     'parent-and-acting-unit-each' require the parent to hold capability
     state, so assigned/attached parents reference units (HQ counters), not
@@ -562,8 +601,8 @@ by walking the full canonical path.
    10.15 ZOC threshold, 10.26 negation) into evaluable checks, and the
    **formation charts (19.3/19.5, PDF 173-175)** for attach-unassigned
    (19.42) — assignments (19.21) are engine-integrated on the German 19.33
-   rows (issue #52), still needing Italian 19.32, Commonwealth 19.31
-   main-table rows, and OA/counter→row/symbol mappings; **section 20.4
+   rows (issue #52), with Italian 19.32 / Commonwealth 19.31 engine
+   integration and OA/counter→row/symbol mappings still needed; **section 20.4
    (PDF 31-32)** for absorb-replacements (19.68).
 3. **M4 combat (sections 11-15)** requires CRT chart transcription
    (S1 PDF 97 ff.) with visual verification of every die range.

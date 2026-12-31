@@ -85,9 +85,9 @@ function isEliminated(unit: Readonly<CNAUnitState>): boolean {
 
 /**
  * Resolve the parent formation's chart 19.3 row. Loud when the parent has a
- * row id that is unset (mapping not transcribed) or unknown (only the German
- * 19.33 main-table rows are transcribed so far; Italian 19.32 and the
- * Commonwealth 19.31 main tables are pending the data track).
+ * row id that is unset (mapping not transcribed) or unknown (this module
+ * currently resolves only the German 19.33 main-table rows; Italian 19.32 and
+ * Commonwealth 19.31 engine integration remains a follow-up).
  */
 function resolveFormationRow(parent: Readonly<CNAUnitState>): GermanFormationRow {
   const rowId = parent.formationChartRowId;
@@ -103,7 +103,7 @@ function resolveFormationRow(parent: Readonly<CNAUnitState>): GermanFormationRow
     throw new MissingCanonicalDataError(
       'formation-chart-row',
       FORMATION_ASSIGNMENT_RULE_IDS.assignUnit,
-      `parent unit ${parent.id} references chart row '${rowId}' which is not transcribed (only chart 19.33 German rows exist; Italian 19.32 / Commonwealth 19.31 main tables pending); ` +
+      `parent unit ${parent.id} references chart row '${rowId}' which this module does not resolve (currently only chart 19.33 German rows; Italian 19.32 / Commonwealth 19.31 integration pending); ` +
         `sources: ${FORMATION_ASSIGNMENT_SOURCES.chart.sourceId} PDF ${FORMATION_ASSIGNMENT_SOURCES.chart.pdfPage}`,
     );
   }

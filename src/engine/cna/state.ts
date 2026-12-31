@@ -38,6 +38,7 @@ export interface CNAState extends EngineState {
   reaction?: CNAReactionState;
   railMovement?: CNARailMovementState;
   truckMovement?: CNATruckMovementState;
+  retreatBeforeAssault?: CNARetreatBeforeAssaultState | undefined;
   units: Readonly<Record<string, CNAUnitState>>;
   formations: Readonly<Record<string, CNAFormationState>>;
   /** Serializable map datum; null = canonical map data missing (M3 mechanics fail loudly). */
@@ -149,6 +150,26 @@ export interface CNATruckMovementState {
   operationStageKey: string;
   startHexIdByUnitId: Readonly<Record<string, string>>;
   pathsByUnitId: Readonly<Record<string, readonly string[]>>;
+}
+
+/**
+ * S1 13.0-13.28 Retreat Before Assault step state (S1 PDF 21), keyed to one
+ * Operations Stage like breaking-off keys. startHexIdByUnitId snapshots the
+ * hex each active, unattached unit of the retreating (non-Phasing) side
+ * started the step in; adjacentAtStartByUnitId records whether the unit
+ * began the step adjacent to an enemy combat unit (13.23 unlimited-CP
+ * eligibility); cpExpendedByUnitId / hexesMovedByUnitId accumulate the 13.24
+ * cap counters; haltedByZocThisStep lists units that ceased retreat by
+ * entering an enemy ZOC this step (13.26). Assembled by
+ * ensureRetreatBeforeAssaultState in retreat-before-assault.ts.
+ */
+export interface CNARetreatBeforeAssaultState {
+  operationStageKey: string;
+  startHexIdByUnitId: Readonly<Record<string, string>>;
+  adjacentAtStartByUnitId: Readonly<Record<string, boolean>>;
+  cpExpendedByUnitId: Readonly<Record<string, number>>;
+  hexesMovedByUnitId: Readonly<Record<string, number>>;
+  haltedByZocThisStep: readonly string[];
 }
 
 /**
@@ -387,6 +408,7 @@ export function validateCNAState(state: Readonly<CNAState>): void {
   validateReactionState(state);
   validateRailMovementState(state);
   validateTruckMovementState(state);
+  validateRetreatBeforeAssaultState(state);
   validateUnits(state);
   validateAttachmentCycles(state);
   validateFormations(state);
@@ -640,6 +662,61 @@ function validateTruckMovementState(state: Readonly<CNAState>): void {
     if (start !== undefined && path[0] !== start) {
       throw new StateInvariantError(`truck movement path for ${unitId} must begin at its Operations-Stage start hex (8.98)`);
     }
+  }
+}
+
+function validateRetreatBeforeAssaultState(state: Readonly<CNAState>): void {
+  const retreat = state.retreatBeforeAssault;
+  if (retreat === undefined) {
+    return;
+  }
+  if (retreat.operationStageKey.length === 0) {
+    throw new StateInvariantError('retreat before assault operationStageKey must be non-empty when present (cna.13.0)');
+  }
+  for (const [unitId, hexId] of Object.entries(retreat.startHexIdByUnitId)) {
+    if (state.units[unitId] === undefined) {
+      throw new StateInvariantError(`retreat before assault start-hex snapshot references unknown unit ${unitId}`);
+    }
+    if (!isValidHexId(hexId)) {
+      throw new StateInvariantError(`retreat before assault start-hex snapshot for ${unitId} is not a valid hex ID: ${hexId}`);
+    }
+  }
+  for (const [unitId, adjacent] of Object.entries(retreat.adjacentAtStartByUnitId)) {
+    if (state.units[unitId] === undefined) {
+      throw new StateInvariantError(`retreat before assault adjacency snapshot references unknown unit ${unitId}`);
+    }
+    if (typeof adjacent !== 'boolean') {
+      throw new StateInvariantError(`retreat before assault adjacency snapshot for ${unitId} must be boolean`);
+    }
+    if (retreat.startHexIdByUnitId[unitId] === undefined) {
+      throw new StateInvariantError(`retreat before assault adjacency snapshot for ${unitId} has no start-hex snapshot`);
+    }
+  }
+  for (const [unitId, cp] of Object.entries(retreat.cpExpendedByUnitId)) {
+    if (state.units[unitId] === undefined) {
+      throw new StateInvariantError(`retreat before assault CP expenditure references unknown unit ${unitId}`);
+    }
+    if (!Number.isInteger(cp) || cp < 0) {
+      throw new StateInvariantError(`retreat before assault CP expenditure for ${unitId} must be a non-negative integer`);
+    }
+  }
+  for (const [unitId, hexes] of Object.entries(retreat.hexesMovedByUnitId)) {
+    if (state.units[unitId] === undefined) {
+      throw new StateInvariantError(`retreat before assault hex-movement counter references unknown unit ${unitId}`);
+    }
+    if (!Number.isInteger(hexes) || hexes < 0) {
+      throw new StateInvariantError(`retreat before assault hex-movement counter for ${unitId} must be a non-negative integer`);
+    }
+  }
+  const halted = new Set<string>();
+  for (const unitId of retreat.haltedByZocThisStep) {
+    if (state.units[unitId] === undefined) {
+      throw new StateInvariantError(`retreat before assault ZOC-halt list references unknown unit ${unitId}`);
+    }
+    if (halted.has(unitId)) {
+      throw new StateInvariantError(`retreat before assault ZOC-halt list contains duplicate unit ${unitId}`);
+    }
+    halted.add(unitId);
   }
 }
 

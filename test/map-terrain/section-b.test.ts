@@ -228,3 +228,43 @@ test('map terrain: Map B rare-class/low-confidence candidate batch 4 matches con
     assert.match(findHexTerrain(hexId)?.notes ?? '', /corrected/, hexId);
   }
 });
+
+test('map terrain: Map B rare-class/low-confidence candidate batch 5 matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    B2417: 'clear',
+    B3421: 'clear',
+    B2822: 'clear',
+    B3212: 'clear',
+    B4523: 'gravel',
+    B1914: 'clear',
+    B4623: 'clear',
+    B0510: 'desert',
+    B5420: 'gravel',
+    B5418: 'gravel',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 2, hexId);
+  }
+  assert.match(findHexTerrain('B2417')?.notes ?? '', /TERRAIN KEY Clear/);
+  assert.match(findHexTerrain('B3421')?.notes ?? '', /TERRAIN KEY Clear/);
+  assert.match(findHexTerrain('B2822')?.notes ?? '', /TERRAIN KEY Clear/);
+  assert.match(findHexTerrain('B3212')?.notes ?? '', /TERRAIN KEY Clear/);
+  assert.match(findHexTerrain('B1914')?.notes ?? '', /TERRAIN KEY Clear/);
+  assert.match(findHexTerrain('B4623')?.notes ?? '', /TERRAIN KEY Clear/);
+  assert.match(findHexTerrain('B4523')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B5420')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B5418')?.notes ?? '', /TERRAIN KEY Rock\/Gravel/);
+  assert.match(findHexTerrain('B0510')?.notes ?? '', /TERRAIN KEY Desert/);
+  assert.match(findHexTerrain('B2417')?.notes ?? '', /B2318/);
+  assert.match(findHexTerrain('B2822')?.notes ?? '', /B2821/);
+  assert.match(findHexTerrain('B4623')?.notes ?? '', /B4523/);
+  assert.match(findHexTerrain('B5418')?.notes ?? '', /B5518/);
+  for (const hexId of ['B2417', 'B3421', 'B2822', 'B3212', 'B1914', 'B4623', 'B0510', 'B5418']) {
+    assert.match(findHexTerrain(hexId)?.notes ?? '', /corrected/, hexId);
+  }
+});

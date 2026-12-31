@@ -115,3 +115,36 @@ test('map terrain: Map D desert/salt-marsh batch (issue #28, 2026-12-29) matches
     assert.equal(record?.source.pdfPage, 4, hexId);
   }
 });
+
+test('map terrain: Map D rare-class batch (issue #100, 2026-12-29) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    D3716: 'coast',
+    D3812: 'coast',
+    D2018: 'rough',
+    D2119: 'rough',
+    D2222: 'rough',
+    D2134: 'rough',
+    D2511: 'desert',
+    D2319: 'rough',
+    D3811: 'desert',
+    D2329: 'rough',
+    D2829: 'desert',
+    D0831: 'salt-marsh',
+    D2108: 'salt-marsh',
+    D0834: 'salt-marsh',
+    D0533: 'salt-marsh',
+    D2034: 'salt-marsh',
+    D0817: 'salt-marsh',
+    D1215: 'gravel',
+    D0630: 'gravel',
+    D0431: 'gravel',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 4, hexId);
+  }
+});

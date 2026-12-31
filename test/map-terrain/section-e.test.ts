@@ -154,3 +154,36 @@ test('map terrain: Map E classifier-reevaluation spot-check batch (issue #22, 20
     assert.equal(record?.source.pdfPage, 5, hexId);
   }
 });
+
+test('map terrain: Map E rare-class + low-confidence batch (issue #225, 2026-12-29) matches contextual reads', () => {
+  const expected: Record<string, string> = {
+    E0329: 'clear',
+    E0128: 'clear',
+    E3005: 'clear',
+    E3313: 'clear',
+    E3520: 'rough',
+    E3620: 'rough',
+    E3319: 'rough',
+    E3317: 'rough',
+    E3323: 'rough',
+    E3334: 'rough',
+    E3233: 'rough',
+    E3422: 'rough',
+    E3032: 'rough',
+    E3931: 'rough',
+    E3932: 'rough',
+    E2218: 'salt-marsh',
+    E3412: 'swamp',
+    E4227: 'coast',
+    E4226: 'sea',
+    E4224: 'sea',
+  };
+  for (const [hexId, base] of Object.entries(expected)) {
+    const record = findHexTerrain(hexId);
+    assert.equal(record?.base, base, hexId);
+    assert.equal(record?.verification, 'visual-tile', hexId);
+    assert.equal(record?.verifiedAt, '2026-12-29', hexId);
+    assert.equal(record?.source.sourceId, 'S6.10', hexId);
+    assert.equal(record?.source.pdfPage, 5, hexId);
+  }
+});
