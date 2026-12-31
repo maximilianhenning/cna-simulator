@@ -5,6 +5,7 @@ export * from './ai/policies.js';
 export * from './ai/runner.js';
 export * from './ai/statistics.js';
 export * from './engine/actions.js';
+export * from './engine/cna/aircraft.js';
 export * from './engine/cna/cp-economy.js';
 export * from './engine/cna/desert-raiders.js';
 export * from './engine/cna/formation-assignment.js';
