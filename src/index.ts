@@ -13,6 +13,7 @@ export * from './engine/cna/module.js';
 export * from './engine/cna/movement-cost.js';
 export * from './engine/cna/zoc.js';
 export * from './engine/cna/phase-graph.js';
+export * from './engine/cna/prisoners.js';
 export * from './engine/cna/repair.js';
 export * from './engine/cna/reinforcements.js';
 export * from './engine/cna/state.js';
