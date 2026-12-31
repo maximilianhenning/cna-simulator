@@ -160,11 +160,17 @@ Under the user's standing direction, unclear primary data is first checked again
 - **Evidence:** S1 PDF 39 case 27.63 cross-reference text; S1 PDF 111 index; S1 PDF 98 and S1 PDF 103 (the only section-27 charts present, both visually verified against rendered page images during issue #152).
 - **Current handling:** `rollRommelRaidDice()` in `src/engine/cna/desert-raiders.ts` returns the two rolled dice with `table: 'cna.27.92-untranscribed'` rather than inventing table contents; rule ID `cna.27.92` is pinned in `DESERT_RAIDERS_RULE_IDS` with the gap documented. Needs a human ruling — or a source printing that actually contains chart [27.92] — before the Raid on Rommel result can be resolved.
 
-## SI-021 — rule 28.15 Store Point rounding for non-multiples of five Prisoner Points — needs-human
+## SI-021 — [30.15] "west of hexrow xx29 on Map B" direction vs the glossed [30.23] Derna example — needs-human
 
-- **Issue:** rule 28.15 (S1 PDF 40) prints "For every five Prisoner Points in a hex, the capturing Player must expend one Store Point per Operations Stage" but does not state how a partial group of fewer than five Prisoner Points rounds (up to one Store Point, or down to zero).
-- **Evidence:** S1 PDF 40, case 28.15 (visually verified against the rendered page image during issue #153); no rounding statement appears anywhere in cases 28.0–28.3 on that page.
-- **Current handling:** `prisonerStorePointsPerOpStage()` in `src/engine/cna/prisoners.ts` returns `Math.ceil(points / 5)` (any group of 1–5 Prisoner Points costs 1 Store Point per Operations Stage); the choice is recorded in the module header and pinned by boundary tests (5 → 1, 6 → 2, 10 → 2, 41 → 9). Needs a human ruling on the intended rounding.
+- **Issue:** rule 30.15 (S1 PDF 41) forbids fleet placement "west of hexrow xx29 on Map B", but the glossed bombardment example in 30.23 (S1 PDF 42) places Valiant and Ajax at Derna, which is Map B hex B5925 (eastWest 25). Per the binding coordinate convention in `docs/map-coordinate-system.md` (hex digits 3–4, eastWest, INCREASE EASTWARD — e.g. Tobruk C4807 at 23.98°E vs Sidi Barrani at ~25.9°E; Jalo B0513 21.55°E west of Derna B5925 22.63°E), hexrow xx29 is the eastern limit and "west of xx29" means eastWest < 29, which would make Derna (B5925) a forbidden placement — contradicting the printed 30.23 example that bombards Derna from ships at sea nearby.
+- **Evidence:** S1 PDF 41 case 30.15 text; S1 PDF 42 case 30.23 Derna example; `docs/map-coordinate-system.md` (binding EW-increases-eastward evidence: Tobruk C4807 23.98°E, Sidi Barrani ~25.9°E, Jalo B0513 21.55°E, Derna B5925 22.63°E); `parseHexId` in `src/scenario/map-grid.ts` (digits 3–4 = eastWest).
+- **Current handling:** `isWestOfMapBHexRow29()` in `src/engine/cna/mediterranean-fleet.ts` implements the literal reading `mapSection === 'B' && eastWest < 29` (forbidden), so `shipMayBePlacedInHex('B5925')` (Derna) returns false while 'B6031' and 'B2929' return true; the 30.23 golden `VALIANT_AJAX_DERNA_EXAMPLE_30_23` records target hex 'B5925' only as the bombardment target, not a placement. Needs a human re-read of S1 PDF 41–42 (and possibly the Map B hexrow numbering on the printed map) before Derna-adjacent placement legality can be settled; no values invented.
+
+## SI-022 — [30.36] "below 50%" port-exit ban vs repair-target prose "better than 50%" — needs-human
+
+- **Issue:** rule 30.36 (S1 PDF 42) states a ship whose gun rating is "below 50%" of its face value may not leave port, while the repair prose in 30.3 (S1 PDF 42) describes repair as restoring a ship to "better than 50%" — the two phrasings disagree at exactly 50% (strictly below vs strictly above), leaving the exactly-50% boundary ambiguous.
+- **Evidence:** S1 PDF 42 case 30.36 text; S1 PDF 42 case 30.3 repair paragraph.
+- **Current handling:** `mayLeavePort()` in `src/engine/cna/mediterranean-fleet.ts` implements the literal 30.36 strict reading — a ship at exactly 50% (`gunRating * 2 === faceGunRating`) MAY leave port; only strictly below 50% is blocked. Boundary pinned by tests in `test/mechanics/mediterranean-fleet.test.ts`. Needs a human ruling if the intended boundary is "50% or less may not leave".
 
 ## Sequence printing resolutions
 
