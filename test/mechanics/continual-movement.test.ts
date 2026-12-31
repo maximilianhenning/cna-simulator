@@ -24,8 +24,9 @@ import {
  * 2026-12-27, identical wording). No official rules example is attached to
  * these cases in the rulebook, so all tests below use explicitly synthetic
  * fixtures (synthetic maps, units, and phase cursors); the mechanics
- * exercised are canonical. The 8.23 Reserve Status exception (18.0) is
- * deferred until section 18 is implemented (docs/mechanics-progress.md).
+ * exercised are canonical. The 8.23 Reserve Status exception (18.25,
+ * source: S1 PDF 28) is implemented in continual-movement.ts and tested
+ * below and in test/mechanics/reserve-status.test.ts.
  */
 
 const module_ = new CnaModule();
@@ -244,4 +245,37 @@ test('isEligibleForContinualMovement: cycleIndex 0 unrestricted, later cycles ne
   const movedState = stateAtMovement([movedMover, enemyAt('C0501')], LINE);
   assert.equal(isEligibleForContinualMovement(movedState, LINE, movedMover, 1), true);
   assert.equal(CONTINUAL_MOVEMENT_RULE_IDS.twoHexRule, 'cna.8.23');
+});
+
+test('isEligibleForContinualMovement: 18.25 exception — a unit released from Reserve may move in the immediately subsequent segment even beyond two hexes (S1 PDF 28)', () => {
+  // Enemy four hexes away: 8.23 would block every cycle except via the exception.
+  const enemy = enemyAt('C0501');
+  const released = syntheticUnit({
+    id: 'released',
+    hexId: 'C0101',
+    reserveStatus: null,
+    releasedFromReserveStatus: 'reserve-I',
+    releasedFromReserveAtCycle: 0,
+  });
+  const state = stateAtMovement([released, enemy], LINE);
+  assert.equal(isEligibleForContinualMovement(state, LINE, released, 1), true,
+    '18.25: release cycle 0 → eligible in the immediately subsequent Movement Segment (cycle 1)');
+  assert.equal(isEligibleForContinualMovement(state, LINE, released, 0), true, 'cycle 0 is unrestricted (8.2)');
+  assert.equal(isEligibleForContinualMovement(state, LINE, released, 2), false,
+    '18.25: the exception lapses after the immediately subsequent segment');
+  // Same for a Reserve II release recorded at cycle 1 → exception at cycle 2.
+  const releasedII = syntheticUnit({
+    id: 'released-ii',
+    hexId: 'C0101',
+    reserveStatus: null,
+    releasedFromReserveStatus: 'reserve-II',
+    releasedFromReserveAtCycle: 1,
+  });
+  const stateII = stateAtMovement([releasedII, enemy], LINE);
+  assert.equal(isEligibleForContinualMovement(stateII, LINE, releasedII, 2), true);
+  assert.equal(isEligibleForContinualMovement(stateII, LINE, releasedII, 1), false);
+  // Control: a unit that was never released gets no exception.
+  const plain = syntheticUnit({ id: 'plain', hexId: 'C0101' });
+  const plainState = stateAtMovement([plain, enemy], LINE);
+  assert.equal(isEligibleForContinualMovement(plainState, LINE, plain, 1), false);
 });
