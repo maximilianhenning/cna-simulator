@@ -43,7 +43,10 @@ publishes them via the GitHub API.
   repository.
 - Merge policy is deterministic code (`worker/cna/policy.py`), not model judgment.
 - Pre-merge review catches structural issues CI misses.
-- Worker sessions cap at 512 iterations, 120-minute timeout, compact at 50K tokens.
+- Worker sessions cap at 512 iterations, with a 110-minute agent wait inside a
+  120-minute activity ceiling so timed-out work can be collected.
+- `needs-human` is manual-only: deterministic reconciliation repairs orphaned
+  labels but never clears human escalations automatically.
 - `worker/cna/memory.py` rejects direct PDF reads and binary-shell shortcuts,
   truncates large tool results, and bounds image payloads (24 images / 16MB per session).
 - Dry-run mode available for manual triggers: `{"dry_run": true}`.
