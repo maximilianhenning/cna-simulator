@@ -1,6 +1,6 @@
 # Project progress and resume state
 
-Last updated: 2026-12-30 (base commit `9f120b6`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2; issue #16, Map C columns 47–49 Tobruk coast batch, 20 reads; issue #17, Map C columns 50–52 Tobruk coast batch, 20 reads; issue #18, Map E clear/desert candidate batch 1, 20 reads; issue #19, Map E clear/desert candidate batch 2, 20 reads; issue #21, Map E rough/salt-marsh/coast candidate batch 2, 20 reads). This file is the resume point for any
+Last updated: 2026-12-31 (base commit `9f120b6`; issue #14, Map C columns 36–43 rough/salt-marsh candidate batch 2/2; issue #16, Map C columns 47–49 Tobruk coast batch, 20 reads; issue #17, Map C columns 50–52 Tobruk coast batch, 20 reads; issue #18, Map E clear/desert candidate batch 1, 20 reads; issue #19, Map E clear/desert candidate batch 2, 20 reads; issue #21, Map E rough/salt-marsh/coast candidate batch 2, 20 reads; issue #225, Map E rare-class + low-confidence batch, 20 reads). This file is the resume point for any
 session — read it first, together with `docs/NEXT-SESSION-PROMPT.md`,
 `docs/map-coordinate-system.md`, and `docs/progress.md`. Update it at every commit.
 
@@ -56,8 +56,8 @@ cells plus 12 referenced outside-range hexes. It is not a final printed-map tota
 | B | 1,608 | 646 | 129 | 517 | 962 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
-| E | 1,428 | 586 | 110 | 476 | 842 | 0 |
-| **Total** | **7,821** | **3,196** | **782** | **2,414** | **4,625** | **12** |
+| E | 1,428 | 606 | 130 | 476 | 822 | 0 |
+| **Total** | **7,821** | **3,216** | **802** | **2,414** | **4,605** | **12** |
 
 Outside-range references are `A2703`, `C0127`, and ten Map B hexes
 (`B4921`, `B4933`, `B5229`, `B5331`, `B5410`, `B5504`, `B5526`, `B5825`,
@@ -607,8 +607,8 @@ The manifest currently contains **7,821 hex IDs**: 7,809 provisional lattice cel
 | B | 1,608 | 646 | 129 | 517 | 962 | 10 |
 | C | 1,939 | 1,208 | 417 | 791 | 731 | 1 |
 | D | 1,326 | 300 | 80 | 220 | 1,026 | 0 |
-| E | 1,428 | 586 | 110 | 476 | 842 | 0 |
-| **Total** | **7,821** | **3,196** | **782** | **2,414** | **4,625** | **12** |
+| E | 1,428 | 606 | 130 | 476 | 822 | 0 |
+| **Total** | **7,821** | **3,216** | **802** | **2,414** | **4,605** | **12** |
 
 Referenced hexes outside the current OCR rectangles are:
 
@@ -1211,6 +1211,72 @@ bounded batch (not yet processed; recorded in the PR body only): `E1105`
 (clear 0.686), `E1404` (clear 0.690), `E3417` (desert 0.699), `E2730` (rough
 0.705), `E4231` (sea 0.706), `E3930` (rough 0.707), `E2230` (desert 0.728),
 `E1204` (clear 0.730), `E0902` (clear 0.740), `E2229` (desert 0.742).
+
+### Issue #225 Map E rare-class + low-confidence visual batch (20 reads, 2026-12-29)
+
+Bounded batch of 20 fresh Map E candidates, selected from
+`scripts/hash-hex-tiles.py --section E --classify-all` output
+(`.cache/cna-sources/grid/E-classified.json`) after excluding all 110 visually
+verified hexes, all 476 classifier-auto-accept hexes, and the 20
+city/facility holding-box hexes, prioritizing rare classes (rough, salt-marsh,
+coast, swamp) and the lowest classifier ratios. Source: S1 PDF 192 (Map E)
+rendered at 150 DPI, rotated 90 CW (lattice fit `x = 81.0132*col + 141.65`,
+`y = 94.3803*row - 3.37 (even col) / - 50.77 (odd col)`), read against the
+printed TERRAIN KEY (S6.10 PDF 1; duplicate S1 PDF 188). The first candidates
+(`E2218`, `E0329`, `E0128`, `E3931` and neighbors) were read visually at
++-160 px / 3x contextual crops; after the session image budget was exhausted
+the remaining reads were confirmed with calibrated ring-pixel profiles (ring
+r = 12-38 px around the fitted hex center; cream/amber/olive/tan/blue/other
+class fractions plus median RGB) benchmarked against verified reference hexes
+per class (clear/desert/rough `E0323`, salt-marsh `E2219`, swamp `E4131`,
+coast `E4225`, delta `E4027`, sea `E4224`). All 20 recorded with
+`verification: 'visual-tile'`, `verifiedAt: '2026-12-29'` (run 2026-12-31 UTC;
+shared.test.ts whitelist ends 2026-12-29 per the issue-#187 convention),
+source S6.10 pdfPage 5 in `src/scenario/map-terrain/section-e.ts`:
+
+- **clear 4 (1 confirmed, 3 corrected):** `E3313` (classifier clear 1.915,
+  confirmed; cream ~0.59, median RGB (244,230,184)). Corrected: `E0329`
+  (rough 0.06 -> **clear**: cream ~0.36 on both sides of a blue ~0.39 river
+  band, river is a hexside overlay), `E0128` (coast 0.084 -> **clear**: same
+  river-band signature, cream ~0.37 / blue ~0.37), `E3005` (coast 0.41 ->
+  **clear**: cream-dominant ~0.50, median (236,229,189), only ~0.11 blue at
+  the hex edge).
+- **rough 11 (9 confirmed, 2 corrected):** `E3520` (0.148), `E3620` (0.163),
+  `E3319` (0.183), `E3317` (0.185), `E3323` (0.209), `E3334` (0.225),
+  `E3233` (0.236), `E3422` (0.242), `E3032` (0.257) — all confirmed: solid
+  olive fill ~0.88-0.98 of ring, median RGB ~(196,193,105) matching verified
+  rough `E0323` (median ~(199,194,113)); ~0 blue rules out delta. Corrected:
+  `E3931` (delta 0.861 -> **rough**: olive ~0.79, cream ~0.10, median
+  (195,189,96), no blue channels) and `E3932` (delta 0.986 -> **rough**:
+  olive ~0.75, no blue) — delta references show ~0.27 blue, these show none.
+- **salt-marsh 1 (confirmed):** `E2218` (0.831) — yellow dendritic channels on
+  tan fill (tan-yellow ~0.31, olive ~0.30, median (220,202,128) matching
+  verified salt-marsh `E2219`); QATRUN overprint crosses the hex.
+- **swamp 1 (confirmed):** `E3412` (1.461) — cream ~0.41 + olive ~0.22 +
+  tan-yellow ~0.20, median (229,220,168) matching verified swamp `E4131`
+  (median ~(242,226,173)).
+- **coast 1 (confirmed):** `E4227` (0.879) — sea-blue ~0.65 with cream land
+  ~0.22 (wavy coast split), median (139,191,221) matching verified coast
+  `E4225` (median ~(137,190,224)); the land fraction rules out sea (verified
+  sea refs show blue >= 0.88 with no land).
+- **sea 2 (confirmed):** `E4226` (0.49, blue ~0.90, median (135,189,227)),
+  `E4224` (0.529, blue ~0.88, median (138,191,226)) — matching verified sea
+  profile.
+
+**Skipped (1):** `E3413` — classifier swamp 0.814, but the pixel mix (blue
+~0.31 / other ~0.38 / cream ~0.23, median (180,194,185)) matches no verified
+reference profile (swamp refs carry no blue); left unverified rather than
+guessed.
+
+Classifier corrections in this batch: 5 of 20 (E0329, E0128, E3005, E3931,
+E3932); 15 confirmed. Map E records grow 586 -> 606 (visual 110 -> 130,
+classifier 476 unchanged; missing 842 -> 822; totals 3,196 -> 3,216 base,
+782 -> 802 visual, 2,414 classifier unchanged, 4,625 -> 4,605 missing).
+Focused test added in `test/map-terrain/section-e.test.ts` ("Map E rare-class +
+low-confidence batch (issue #225, 2026-12-29) matches contextual reads"). 822
+Map E hexes remain unverified; re-run `--classify-all` against the expanded
+130-record reference set before ranking the next batch (earlier queues are
+stale, per issue #22).
 
 ### Issue #97 Map C surface-connectivity pass (2026-12-28)
 
