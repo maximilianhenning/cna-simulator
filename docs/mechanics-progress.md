@@ -1,7 +1,7 @@
 # Mechanics layer progress and resume log
 
 This log is owned by the mechanics session(s). The map session owns
-`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #149 S1 18.0 Reserve status engine-integrated in `src/engine/cna/reserve-status.ts`; previously issue #148 S1 17.0 Morale implemented as rules module + chart [17.4] data in `src/scenario/mechanics/morale.ts`; previously issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
+`docs/progress.md`; do not edit that file. Last updated: 2026-12-31 (issue #150 S1 20.0 Reinforcements/replacements/withdrawals implemented as rules leaf module `src/engine/cna/reinforcements.ts` + `test/mechanics/reinforcements.test.ts`; previously issue #149 S1 18.0 Reserve status engine-integrated in `src/engine/cna/reserve-status.ts`; previously issue #148 S1 17.0 Morale implemented as rules module + chart [17.4] data in `src/scenario/mechanics/morale.ts`; previously issue #147 S1 13.0–13.28 retreat before assault engine-integrated; previously issue #145 3.0 glossary/unit definitions canonical data; previously 2026-12-27 issue #33
 8.7 rail movement rules module implemented on top of the #32 reaction
 movement; engine wiring deferred to a follow-up issue; draft PR opened by the
 orchestrator). 2026-12-31 issue #146: S1 11.0 combat system rules module
@@ -22,6 +22,7 @@ After issue #147 (S1 13.0–13.28 retreat before assault, S1 PDF 21): 615/615 No
 After issue #146 (S1 11.0 combat system: chart [11.4] verbatim data in `src/scenario/mechanics/combat-calculations.ts` + rules module `src/engine/cna/combat.ts` with the 11.35 official example as golden vector, CP charges 11.21–11.27, strength calculations 11.31–11.38): 654/654 Node tests + 6/6 script tests, typecheck and build clean.
 After issue #148 (S1 17.0 Morale: chart [17.4] verbatim 26-row data + 17.2x assault morale resolution (incl. 17.22 golden example, 17.26 SURR exceptions, 17.27 battleCohesion, 17.28 Rommel), 17.3 training helpers (17.33–17.35), 17.5 voluntary surrender (17.54–17.56) in `src/scenario/mechanics/morale.ts`; SI-018 chart 17.4 row −4 roll-56 gap and SI-019 chart 17.6 values filed needs-human): 689/689 Node tests + 6/6 script tests, typecheck and build clean.
 After issue #149 (S1 18.0 Reserve status, S1 PDF 28: `src/engine/cna/reserve-status.ts` + `state.ts`/`module.ts`/`continual-movement.ts` wiring, rule IDs cna.18.0–cna.18.26, the printed 18.24 example CPA 10 → cap 5 as a golden vector): 711/711 Node tests + 6/6 script tests, typecheck and build clean.
+After issue #150 (S1 20.0 Reinforcements/replacements/withdrawals, S1 PDF 31–32 + S4 PDF 2 "20.72 correction": `src/engine/cna/reinforcements.ts` + `test/mechanics/reinforcements.test.ts`, rule IDs cna.20.0–cna.20.85, 20 tests; charts 20.3/20.66/20.67/20.78 deferred to track/data): 738/738 Node tests + 6/6 script tests, typecheck and build clean.
 
 **Workflow change (2026-12-27):** mechanics work now goes through the
 automation task board in `docs/AUTOMATION.md` — GitHub issues labeled
@@ -147,8 +148,8 @@ What is now engine-integrated (code + tests + coverage entries):
     follow-up.
   - Deliberately NOT implemented: attach-unassigned (19.42) — blocked on the
     19.5 Maximum Attachment Chart; 19.21 engine integration for Italian 19.32
-    and Commonwealth 19.31 plus counter→symbol mappings; absorb replacements (19.68) — blocked on
-    section 20.4; 19.41's "at any time" timing beyond the reorganization
+    and Commonwealth 19.31 plus counter→symbol mappings; absorb replacements (19.68) — section 20.4 RP
+    mechanics now implemented (issue #150), 19.68 engine integration pending; 19.41's "at any time" timing beyond the reorganization
     segment; battle groups (19.7).
 
 - **SI-015 fractional CP foundation** (M3 prework): source + community checks
@@ -499,7 +500,8 @@ What is now engine-integrated (code + tests + coverage entries):
     engine-integrated; see the section-19 bullet above. 19.21 assignments are
     engine-integrated for the German chart 19.33 rows (issue #52); still
     blocked: 19.42 (19.5 chart), 19.21 engine integration for Italian 19.32
-    and Commonwealth 19.31 plus mappings, 19.68 (section 20.4).
+    and Commonwealth 19.31 plus mappings, 19.68 (20.4 RP mechanics implemented
+    in issue #150; integration pending).
 13. **Parent formations are units:** CP rows with payer
     'parent-and-acting-unit-each' require the parent to hold capability
     state, so assigned/attached parents reference units (HQ counters), not
@@ -669,7 +671,8 @@ by walking the full canonical path.
    (19.42) — assignments (19.21) are engine-integrated on the German 19.33
    rows (issue #52), with Italian 19.32 / Commonwealth 19.31 engine
    integration and OA/counter→row/symbol mappings still needed; **section 20.4
-   (PDF 31-32)** for absorb-replacements (19.68).
+   (PDF 31-32)** implemented in issue #150 (`src/engine/cna/reinforcements.ts`) — absorb-replacements
+   (19.68) integration and charts 20.3/20.66/20.67/20.78 remain.
 3. **M4 combat (sections 11-15)** requires CRT chart transcription
    (S1 PDF 97 ff.) with visual verification of every die range.
 4. Each new mechanic needs positive/negative/boundary/golden tests,
