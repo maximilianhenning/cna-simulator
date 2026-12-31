@@ -7,7 +7,7 @@ import {
   COMBAT_CALCULATIONS_SOURCES,
   getCombatCalculationBlock,
   validateCombatCalculationsData,
-} from '../../src/scenario/charts/combat-calculations.js';
+} from '../../src/scenario/mechanics/combat-calculations.js';
 
 /**
  * Chart [11.4] Land Combat Calculations Summary is transcribed verbatim from

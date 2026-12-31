@@ -7,7 +7,7 @@
  * - 11.2  CP expenditures for combat (11.21-11.27) ..... S1 PDF 19 (+ 6.3 chart, S1 PDF 96)
  * - 11.3  calculation of combat strengths (11.31-11.38) S1 PDF 19
  * - chart [11.4] Land Combat Calculations Summary .... S1 PDF 97, duplicate S6.4 PDF 2
- *   (transcribed verbatim in src/scenario/charts/combat-calculations.ts)
+ *   (transcribed verbatim in src/scenario/mechanics/combat-calculations.ts)
  *
  * This module implements the strength arithmetic, CP charges, and possession
  * predicates of 11.0-11.3. It deliberately does NOT implement die rolls,
