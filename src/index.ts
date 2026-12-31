@@ -6,6 +6,7 @@ export * from './ai/runner.js';
 export * from './ai/statistics.js';
 export * from './engine/actions.js';
 export * from './engine/cna/cp-economy.js';
+export * from './engine/cna/formation-assignment.js';
 export * from './engine/cna/map.js';
 export * from './engine/cna/module.js';
 export * from './engine/cna/movement-cost.js';
